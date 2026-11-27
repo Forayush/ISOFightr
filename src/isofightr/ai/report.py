@@ -67,7 +67,9 @@ from isofightr.sim.stage import Stage
 
 GAME: Final[str] = "game"
 CLASSIC: Final[str] = "classic"
-CHARACTERS: Final[tuple[str, ...]] = ("rook", "bramble", "zephyr", "mote")
+CHARACTERS: Final[tuple[str, ...]] = ("rook", "bramble", "zephyr", "mote", "nimbus")
+SEATS: Final[int] = 4
+"""Players in a free-for-all, mixed-level or team match."""
 STAGES: Final[tuple[str, ...]] = (
     "sky_ruins",
     "final_plateau",
@@ -238,21 +240,28 @@ def _low() -> list[MatchSpec]:
     return out
 
 
+def seats(index: int) -> tuple[str, ...]:
+    """The four characters of a four-player match: with more than four in the roster, one
+    sits out in turn, by the stage's index (D-080)."""
+    return tuple(CHARACTERS[(index + seat) % len(CHARACTERS)] for seat in range(SEATS))
+
+
 def _four() -> list[MatchSpec]:
     out: list[MatchSpec] = []
-    top = tuple(f"cpu:{TOP_LEVEL}" for _ in CHARACTERS)
+    top = tuple(f"cpu:{TOP_LEVEL}" for _ in range(SEATS))
     for index, stage in enumerate(STAGES):
+        seated = seats(index)
         for seed in range(2):
-            out.append(MatchSpec("ffa", stage, stage, CHARACTERS, top, 50 + seed))
+            out.append(MatchSpec("ffa", stage, stage, seated, top, 50 + seed))
         for turn in range(4):
             levels = tuple(f"cpu:{(9, 7, 5, 3)[(slot + turn) % 4]}" for slot in range(4))
-            out.append(MatchSpec("mix", stage, stage, CHARACTERS, levels, 60 + turn))
+            out.append(MatchSpec("mix", stage, stage, seated, levels, 60 + turn))
         out.append(
             MatchSpec(
                 "teams",
                 stage,
                 stage,
-                CHARACTERS,
+                seated,
                 top,
                 70 + index,
                 teams=(0, 0, 1, 1),
@@ -273,10 +282,10 @@ SUITES: Final[tuple[str, ...]] = (
     "teams",
 )
 QUICK_STRIDE: Final[dict[str, int]] = {
-    "ladder": 24,
-    "matrix": 12,
-    "versus": 12,
-    "bots": 16,
+    "ladder": 30,
+    "matrix": 15,
+    "versus": 15,
+    "bots": 20,
     "low": 9,
     "ffa": 11,
     "mix": 22,

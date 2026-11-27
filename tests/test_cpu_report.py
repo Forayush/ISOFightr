@@ -202,11 +202,11 @@ def test_the_suites_are_fixed_and_playable() -> None:
     everything = suites()
     assert everything == suites()
     counts = {suite: sum(1 for spec in everything if spec.suite == suite) for suite in SUITES}
-    assert counts == {
-        "ladder": 120,
-        "matrix": 96,
-        "versus": 96,
-        "bots": 192,
+    assert counts == {  # five characters since D-080
+        "ladder": 150,
+        "matrix": 150,
+        "versus": 150,
+        "bots": 240,
         "low": 72,
         "ffa": 22,
         "mix": 44,
@@ -418,9 +418,7 @@ def synthetic() -> list[MatchReport]:
         "damage_taken": 300.0,
         "damage_given": 300.0,
     }
-    four = [
-        player("cpu:9", c, ticks=3600, hits=10, team_hits=2, falls=5) for c in report.CHARACTERS
-    ]
+    four = [player("cpu:9", c, ticks=3600, hits=10, team_hits=2, falls=5) for c in report.seats(0)]
     four[0].self_destructs = 1
     four[1].hazard_hits = 6
     four[2].near_invincible = 120
@@ -449,7 +447,7 @@ def synthetic() -> list[MatchReport]:
         match_report(
             "teams",
             "sky_ruins",
-            [player("cpu:9", c, hits=10, team_hits=1) for c in report.CHARACTERS],
+            [player("cpu:9", c, hits=10, team_hits=1) for c in report.seats(0)],
             (0, 1),
         ),
     ]

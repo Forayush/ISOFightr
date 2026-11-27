@@ -32,7 +32,6 @@ from pathlib import Path
 
 from isofightr.ai.bots import BOTS
 from isofightr.ai.report import (
-    CHARACTERS,
     GAME,
     SUITES,
     TOP_LEVEL,
@@ -42,6 +41,7 @@ from isofightr.ai.report import (
     make_brain,
     play,
     report_lines,
+    seats,
     suites,
     summarise,
     trace,
@@ -60,7 +60,7 @@ def think_cost(subject: str, level: int = TOP_LEVEL) -> tuple[float, float]:
     """Milliseconds one CPU's think takes per tick with four in a match: the mean, and the
     worst single think after the first tick (which records the move knowledge)."""
     stage = load_stage(COST_STAGE)
-    characters = [load_character(character) for character in CHARACTERS]
+    characters = [load_character(character) for character in seats(0)]
     match = Match.create(stage, characters, seed=COST_SEED, rules=MatchRules(stocks=None))
     cpus = [
         make_brain(f"cpu:{level}", index, COST_SEED, stage, subject)

@@ -218,6 +218,7 @@ CHARACTER_FAMILIES: Final[dict[str, str]] = {
     "bramble": "stone",
     "zephyr": "wind",
     "mote": "rune",
+    "nimbus": "pale",  # cloud and frost (D-080)
 }
 """Colour family of each character's own move effects (others get the default)."""
 DEFAULT_FAMILY: Final[str] = "pale"
