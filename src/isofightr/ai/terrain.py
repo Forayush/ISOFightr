@@ -9,13 +9,36 @@ Pure Python (no ``arcade``), so it is unit tested without a window.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from functools import cache
+from typing import Any
 
 from isofightr import config
 from isofightr.sim.math3d import Vec2, Vec3
 from isofightr.sim.stage import LedgeLine, Stage
+
+
+def per_stage[Result](function: Callable[..., Result]) -> Callable[..., Result]:
+    """Remember a function of a stage (and plain values) by the stage's identity.
+
+    ``functools.cache`` keyed these on the ``Stage`` itself, and a frozen stage hashes
+    every cell, platform and hazard: thousands of hash calls on every lookup, a fifth of
+    the CPU's think (decision D-081). The stage is kept with the result, so its id cannot
+    be reused while the entry lives; an equal stage loaded again is worked out again."""
+    found: dict[tuple[Any, ...], tuple[Stage, Result]] = {}
+
+    def cached(stage: Stage, *values: Any) -> Result:
+        key = (id(stage), *values)
+        entry = found.get(key)
+        if entry is None or entry[0] is not stage:
+            entry = (stage, function(stage, *values))
+            found[key] = entry
+        return entry[1]
+
+    cached.__doc__ = function.__doc__
+    cached.__name__ = function.__name__
+    return cached
+
 
 CELL_CENTRE = 0.5
 
@@ -49,7 +72,7 @@ def closest_point(ledge: LedgeLine, position: Vec2) -> Vec2:
     return ledge.start + along * t
 
 
-@cache
+@per_stage
 def ground_points(stage: Stage) -> tuple[Vec3, ...]:
     """Every place a fighter can stand: the centre of each solid cell's top and of each cell
     a soft platform covers."""
@@ -203,7 +226,7 @@ class Link:
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
-@cache
+@per_stage
 def regions(stage: Stage) -> tuple[Region, ...]:
     """Every region of a stage: solid cells flood-filled by height, then each platform."""
     found: list[Region] = []
@@ -259,7 +282,7 @@ def region_of(stage: Stage, pos: Vec3) -> int | None:
     return best
 
 
-@cache
+@per_stage
 def links(stage: Stage, reach: float, rise: float) -> tuple[tuple[Link, ...], ...]:
     """For each region, the regions a fighter can jump to: within ``reach`` units on the
     ground plane (centre to centre of the nearest cells) and at most ``rise`` higher."""

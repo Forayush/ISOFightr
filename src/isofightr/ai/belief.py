@@ -24,8 +24,8 @@ Pure Python (no ``arcade``), so it is unit tested without a window.
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
-from typing import Final
+from dataclasses import dataclass, fields
+from typing import Any, Final
 
 from isofightr import config
 from isofightr.ai.view import FighterView, WorldView
@@ -120,7 +120,7 @@ class Beliefs:
                 state_frame = tracked.state_frame
             else:
                 state_frame = tracked.state_frame + lag
-        return replace(
+        return _rebuilt(
             tracked,
             state=doing.state,
             state_frame=state_frame,
@@ -152,3 +152,15 @@ class Beliefs:
     def views(self) -> tuple[FighterView, ...]:
         """Every fighter as believed, in player order."""
         return tuple(self._views[index] for index in sorted(self._views))
+
+
+_VIEW_FIELDS: tuple[str, ...] = tuple(field.name for field in fields(FighterView))
+
+
+def _rebuilt(view: FighterView, **changes: Any) -> FighterView:
+    """``dataclasses.replace`` for a view, without its per-call look at every field: the same
+    constructor with the same values, several times faster (it ran 3 times a tick per CPU,
+    a sixth of the CPU's time; decision D-081)."""
+    return FighterView(
+        *[changes[name] if name in changes else getattr(view, name) for name in _VIEW_FIELDS]
+    )

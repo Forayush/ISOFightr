@@ -18,6 +18,7 @@ Pure Python (no ``arcade``), so it is unit tested without a window.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Final
 
@@ -36,7 +37,7 @@ from isofightr.sim.combat.knockback import (
 from isofightr.sim.combat.shield import shieldstun_frames
 from isofightr.sim.fighter import Launch
 from isofightr.sim.input_frame import VERTICAL_DOWN, VERTICAL_NONE, VERTICAL_UP
-from isofightr.sim.math3d import ZERO2, ZERO3, Vec2, Vec3
+from isofightr.sim.math3d import ZERO2, Vec2, Vec3
 from isofightr.sim.move_def import DirectionMode, HitboxDef
 from isofightr.sim.stage import Stage
 
@@ -173,47 +174,62 @@ def coast(
     """Carry on a flight already under way: ``carried`` is the knockback velocity it has
     now, ``fall`` its own vertical speed (negative going down), ``stunned_for`` the hitstun it
     has left. :func:`flight` is this from the moment of the launch."""
+    # Plain floats, every operation in the order the Vec3 version did it (a position plus
+    # the carried velocity plus (0, 0, fall), component by component), so the flight is the
+    # same to the last bit: Vec3 objects were most of this loop's cost (decision D-081).
     movement = character.movement
-    sliding = grounded and carried.z <= 0.0
+    gravity, max_fall = movement.gravity, movement.max_fall
+    slide_loss = combat.KB_DECAY + movement.traction * combat.KB_TRACTION_MULT
+    decay = combat.KB_DECAY
+    stunned_gravity = combat.HITSTUN_GRAVITY_MULT
+    surface_top = stage.surface_top
     zone = stage.blast_zone
-    position = start
+    x_min, x_max, y_min, y_max = zone.x_min, zone.x_max, zone.y_min, zone.y_max
+    z_min, z_max = zone.z_min, zone.z_max
+    cx, cy, cz = carried.x, carried.y, carried.z
+    sliding = grounded and cz <= 0.0
+    px, py, pz = start.x, start.y, start.z
     path: list[Vec3] = []
     ko_frame = land_frame = 0
     for frame in range(1, FLIGHT_FRAMES + 1):
         stunned = frame <= stunned_for
-        speed = carried.length()
+        speed = math.sqrt(cx * cx + cy * cy + cz * cz)
         if sliding:
-            loss = combat.KB_DECAY + movement.traction * combat.KB_TRACTION_MULT
-            carried = ZERO3 if speed <= loss else carried * ((speed - loss) / speed)
-            step = Vec3(carried.x, carried.y, 0.0)
-            ahead = position + step
-            if stage.surface_top(ahead.x, ahead.y) is not None:
-                position = ahead
-                path.append(position)
-                if not stunned or carried == ZERO3:
+            if speed <= slide_loss:
+                cx = cy = cz = 0.0
+            else:
+                keep = (speed - slide_loss) / speed
+                cx, cy, cz = cx * keep, cy * keep, cz * keep
+            ax, ay, az = px + cx, py + cy, pz + 0.0
+            if surface_top(ax, ay) is not None:
+                px, py, pz = ax, ay, az
+                path.append(Vec3(px, py, pz))
+                if not stunned or (cx == 0.0 and cy == 0.0 and cz == 0.0):
                     break
                 continue
             sliding = False  # slid off the edge: it falls from here
         elif speed > 0.0:
-            carried = (
-                ZERO3 if speed <= combat.KB_DECAY else carried * ((speed - combat.KB_DECAY) / speed)
-            )
-        scale = combat.HITSTUN_GRAVITY_MULT if stunned else 1.0
-        fall = max(fall - movement.gravity * scale, -movement.max_fall * scale)
-        position = position + carried + Vec3(0.0, 0.0, fall)
-        path.append(position)
-        if not zone.contains(position):
-            if stunned or position.z >= zone.z_min:
+            if speed <= decay:
+                cx = cy = cz = 0.0
+            else:
+                keep = (speed - decay) / speed
+                cx, cy, cz = cx * keep, cy * keep, cz * keep
+        scale = stunned_gravity if stunned else 1.0
+        fall = max(fall - gravity * scale, -max_fall * scale)
+        px, py, pz = (px + cx) + 0.0, (py + cy) + 0.0, (pz + cz) + fall
+        path.append(Vec3(px, py, pz))
+        if not (x_min <= px <= x_max and y_min <= py <= y_max and z_min <= pz <= z_max):
+            if stunned or pz >= z_min:
                 ko_frame = frame
             break
-        top = stage.surface_top(position.x, position.y)
-        coming_down = carried.z + fall < 0.0
+        top = surface_top(px, py)
+        coming_down = cz + fall < 0.0
         past_start = frame > GROUND_GRACE_FRAMES + 1
-        if past_start and coming_down and top is not None and position.z <= top:
-            path[-1] = Vec3(position.x, position.y, top)
+        if past_start and coming_down and top is not None and pz <= top:
+            path[-1] = Vec3(px, py, top)
             land_frame = frame
             break
-        if not stunned and carried.length() < SETTLED_SPEED:
+        if not stunned and math.sqrt(cx * cx + cy * cy + cz * cz) < SETTLED_SPEED:
             break
     return Flight(tuple(path), stunned_for, ko_frame, land_frame)
 

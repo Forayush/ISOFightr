@@ -45,6 +45,7 @@ from isofightr.ai.style import RANGE_OFFSET, Style, style_for
 from isofightr.ai.terrain import (
     ground_below,
     level_ground_ahead,
+    links,
     over_ground,
     recovery_ledge,
     region_of,
@@ -250,6 +251,12 @@ class CpuController:
                     self._edge_lookahead = max(
                         config.CPU_EDGE_LOOKAHEAD, skid + config.CPU_EDGE_MARGIN
                     )
+            # Which pads its jumps link, for both reaches it routes with: worked out now, on
+            # the first think (match start), not the first time it climbs mid-match, where it
+            # cost 12 to 15 ms (decision D-081).
+            reach, stretched, rise = self._jumps()
+            for distance in (reach, stretched):
+                links(self.stage, round(distance, 2), round(rise, 2))
         self.live = match.stage
         if world is None:
             world = observe(match)
@@ -1494,6 +1501,15 @@ class CpuController:
             return InputFrame(move=direction * config.CPU_WALK_TILT)
         return InputFrame(move=direction)
 
+    def _jumps(self) -> tuple[float, float, float]:
+        """How far its jumps carry it when it plans a route: the reach it trusts, the reach
+        stretched when nothing else gets there, and how high it can climb."""
+        knowledge = self.knowledge[self.player]
+        reach = knowledge.jump_distance * config.CPU_JUMP_REACH_SHARE
+        stretched = knowledge.jump_distance * config.CPU_JUMP_REACH_STRETCH
+        rise = (knowledge.full_hop_rise + knowledge.air_jump_rise) * config.CPU_JUMP_RISE_SHARE
+        return reach, stretched, rise
+
     def _next_hop(self, me: FighterView, goal: Vec3) -> tuple[Vec3, Vec3] | None:
         """If ``goal`` is on other ground, the takeoff and landing points of the first jump
         of the way there."""
@@ -1504,15 +1520,12 @@ class CpuController:
         there = region_of(self.stage, Vec3(goal.x, goal.y, floor))
         if there is None or there == here:
             return None
-        knowledge = self.knowledge[self.player]
-        reach = knowledge.jump_distance * config.CPU_JUMP_REACH_SHARE
-        rise = (knowledge.full_hop_rise + knowledge.air_jump_rise) * config.CPU_JUMP_RISE_SHARE
+        reach, stretched, rise = self._jumps()
         chain = route(self.stage, here, there, reach, rise)
         if not chain:
             # No way there on the jumps it trusts: stretch them before giving up (two Brambles
             # on Lily Pads waited on their own pads for whole matches). A jump that falls
             # short is a recovery like any other.
-            stretched = knowledge.jump_distance * config.CPU_JUMP_REACH_STRETCH
             chain = route(self.stage, here, there, stretched, rise)
         if not chain:
             return None
