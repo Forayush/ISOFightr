@@ -1,0 +1,530 @@
+# Nimbus: a lamb spun from cloud-wool, standing up like a plush toy (decision D-080). A
+# round body of wool puffs, a dark face under a fringe of wool, soft ears and curled
+# ivory horns, stubby woolly legs on dark hooves, a ribbon with a bell, a tuft of a tail.
+# Puppet rig (decision D-044): rigid parts on joints, no skinning.
+#
+# Blender space: forward +y, the character's right +x, up +z, feet at the origin; 1 unit =
+# one tile edge. Joint names match Rook's (rig.toml there explains the conventions), so
+# poses and animations carry over; `cape` is the tail. Written by
+# build/scratch/m23/author_nimbus.py (throwaway; this file is the source).
+
+[[joints]]
+name = "origin"
+parent = ""
+at = [0.0, 0.0, 0.0]
+
+[[joints]]
+name = "hips"
+parent = ""
+at = [0.0, 0.0, 0.56]
+
+[[joints]]
+name = "chest"
+parent = "hips"
+at = [0.0, 0.0, 0.1]
+
+[[joints]]
+name = "head"
+parent = "chest"
+at = [0.0, 0.0, 0.6]
+
+[[joints]]
+name = "cape"
+parent = "chest"
+at = [0.0, -0.36, -0.02]
+
+[[joints]]
+name = "shoulder_r"
+parent = "chest"
+at = [0.34, 0.0, 0.3]
+
+[[joints]]
+name = "elbow_r"
+parent = "shoulder_r"
+at = [0.0, 0.0, -0.17]
+
+[[joints]]
+name = "hand_r"
+parent = "elbow_r"
+at = [0.0, 0.0, -0.15]
+
+[[joints]]
+name = "shoulder_l"
+parent = "chest"
+at = [-0.34, 0.0, 0.3]
+
+[[joints]]
+name = "elbow_l"
+parent = "shoulder_l"
+at = [0.0, 0.0, -0.17]
+
+[[joints]]
+name = "hand_l"
+parent = "elbow_l"
+at = [0.0, 0.0, -0.15]
+
+[[joints]]
+name = "hip_r"
+parent = "hips"
+at = [0.15, 0.0, -0.04]
+
+[[joints]]
+name = "knee_r"
+parent = "hip_r"
+at = [0.0, 0.0, -0.22]
+
+[[joints]]
+name = "ankle_r"
+parent = "knee_r"
+at = [0.0, 0.0, -0.24]
+
+[[joints]]
+name = "hip_l"
+parent = "hips"
+at = [-0.15, 0.0, -0.04]
+
+[[joints]]
+name = "knee_l"
+parent = "hip_l"
+at = [0.0, 0.0, -0.22]
+
+[[joints]]
+name = "ankle_l"
+parent = "knee_l"
+at = [0.0, 0.0, -0.24]
+
+[[parts]]
+name = "wool_core"
+joint = "chest"
+shape = "ball"
+centre = [0.0, 0.0, 0.16]
+radius = 0.4
+scale = [1.0, 0.92, 1.0]
+material = "wool"
+
+[[parts]]
+name = "puff_front"
+joint = "chest"
+shape = "ball"
+centre = [0.0, 0.27, 0.12]
+radius = 0.21
+material = "wool"
+
+[[parts]]
+name = "puff_front_r"
+joint = "chest"
+shape = "ball"
+centre = [0.22, 0.2, 0.32]
+radius = 0.19
+material = "wool"
+
+[[parts]]
+name = "puff_front_l"
+joint = "chest"
+shape = "ball"
+centre = [-0.22, 0.2, 0.32]
+radius = 0.19
+material = "wool"
+
+[[parts]]
+name = "puff_side_r"
+joint = "chest"
+shape = "ball"
+centre = [0.36, -0.02, 0.1]
+radius = 0.18
+material = "wool"
+
+[[parts]]
+name = "puff_side_l"
+joint = "chest"
+shape = "ball"
+centre = [-0.36, -0.02, 0.1]
+radius = 0.18
+material = "wool"
+
+[[parts]]
+name = "puff_back_r"
+joint = "chest"
+shape = "ball"
+centre = [0.2, -0.24, 0.3]
+radius = 0.2
+material = "wool"
+
+[[parts]]
+name = "puff_back_l"
+joint = "chest"
+shape = "ball"
+centre = [-0.2, -0.24, 0.3]
+radius = 0.2
+material = "wool"
+
+[[parts]]
+name = "puff_back"
+joint = "chest"
+shape = "ball"
+centre = [0.0, -0.3, 0.08]
+radius = 0.2
+material = "wool"
+
+[[parts]]
+name = "ruff"
+joint = "chest"
+shape = "ball"
+centre = [0.0, 0.02, 0.46]
+radius = 0.2
+scale = [1.25, 1.0, 0.7]
+material = "wool"
+
+[[parts]]
+name = "seat"
+joint = "hips"
+shape = "ball"
+centre = [0.0, -0.04, 0.04]
+radius = 0.3
+scale = [1.15, 1.0, 0.85]
+material = "wool"
+
+[[parts]]
+name = "ribbon"
+joint = "chest"
+shape = "rod"
+a = [-0.2, 0.33, 0.47]
+b = [0.2, 0.33, 0.47]
+r1 = 0.035
+r2 = 0.035
+material = "ribbon"
+
+[[parts]]
+name = "ribbon_tail"
+joint = "chest"
+shape = "rod"
+a = [0.04, 0.37, 0.46]
+b = [0.1, 0.4, 0.33]
+r1 = 0.03
+r2 = 0.025
+material = "ribbon"
+
+[[parts]]
+name = "bell"
+joint = "chest"
+shape = "ball"
+centre = [0.0, 0.4, 0.38]
+radius = 0.075
+material = "bell"
+
+[[parts]]
+name = "clapper"
+joint = "chest"
+shape = "rod"
+a = [0.0, 0.43, 0.33]
+b = [0.0, 0.44, 0.3]
+r1 = 0.02
+r2 = 0.02
+material = "hoof"
+
+[[parts]]
+name = "face"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.07, 0.1]
+radius = 0.2
+scale = [0.95, 1.0, 1.05]
+material = "face"
+
+[[parts]]
+name = "muzzle"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.2, 0.0]
+radius = 0.12
+scale = [0.9, 1.0, 0.85]
+material = "face"
+
+[[parts]]
+name = "fringe"
+joint = "head"
+shape = "ball"
+centre = [0.0, -0.03, 0.3]
+radius = 0.16
+scale = [1.15, 1.0, 0.7]
+material = "wool"
+
+[[parts]]
+name = "fringe_r"
+joint = "head"
+shape = "ball"
+centre = [0.11, 0.06, 0.29]
+radius = 0.08
+material = "wool"
+
+[[parts]]
+name = "fringe_l"
+joint = "head"
+shape = "ball"
+centre = [-0.11, 0.06, 0.29]
+radius = 0.08
+material = "wool"
+
+[[parts]]
+name = "ear_r"
+joint = "head"
+shape = "ball"
+centre = [0.22, 0.02, 0.12]
+radius = 0.09
+scale = [1.7, 0.6, 0.7]
+material = "face"
+
+[[parts]]
+name = "ear_l"
+joint = "head"
+shape = "ball"
+centre = [-0.22, 0.02, 0.12]
+radius = 0.09
+scale = [1.7, 0.6, 0.7]
+material = "face"
+
+[[parts]]
+name = "eye_r"
+joint = "head"
+shape = "box"
+low = [0.05, 0.235, 0.11]
+high = [0.13, 0.27, 0.19]
+material = "eye"
+
+[[parts]]
+name = "eye_l"
+joint = "head"
+shape = "box"
+low = [-0.13, 0.235, 0.11]
+high = [-0.05, 0.27, 0.19]
+material = "eye"
+
+[[parts]]
+name = "pupil_r"
+joint = "head"
+shape = "box"
+low = [0.08, 0.265, 0.12]
+high = [0.12, 0.28, 0.18]
+material = "ink"
+
+[[parts]]
+name = "pupil_l"
+joint = "head"
+shape = "box"
+low = [-0.12, 0.265, 0.12]
+high = [-0.08, 0.28, 0.18]
+material = "ink"
+
+[[parts]]
+name = "nose"
+joint = "head"
+shape = "rod"
+a = [-0.03, 0.32, 0.02]
+b = [0.03, 0.32, 0.02]
+r1 = 0.02
+r2 = 0.02
+material = "ink"
+
+[[parts]]
+name = "horn_r_1"
+joint = "head"
+shape = "rod"
+a = [0.13, -0.02, 0.25]
+b = [0.24, -0.1, 0.24]
+r1 = 0.05
+r2 = 0.045
+material = "horn"
+
+[[parts]]
+name = "horn_r_2"
+joint = "head"
+shape = "rod"
+a = [0.24, -0.1, 0.24]
+b = [0.3, -0.04, 0.1]
+r1 = 0.045
+r2 = 0.035
+material = "horn"
+
+[[parts]]
+name = "horn_r_3"
+joint = "head"
+shape = "rod"
+a = [0.3, -0.04, 0.1]
+b = [0.25, 0.05, 0.05]
+r1 = 0.035
+r2 = 0.02
+material = "horn"
+
+[[parts]]
+name = "horn_l_1"
+joint = "head"
+shape = "rod"
+a = [-0.13, -0.02, 0.25]
+b = [-0.24, -0.1, 0.24]
+r1 = 0.05
+r2 = 0.045
+material = "horn"
+
+[[parts]]
+name = "horn_l_2"
+joint = "head"
+shape = "rod"
+a = [-0.24, -0.1, 0.24]
+b = [-0.3, -0.04, 0.1]
+r1 = 0.045
+r2 = 0.035
+material = "horn"
+
+[[parts]]
+name = "horn_l_3"
+joint = "head"
+shape = "rod"
+a = [-0.3, -0.04, 0.1]
+b = [-0.25, 0.05, 0.05]
+r1 = 0.035
+r2 = 0.02
+material = "horn"
+
+[[parts]]
+name = "shoulder_puff_r"
+joint = "shoulder_r"
+shape = "ball"
+centre = [0.0, 0.0, -0.02]
+radius = 0.12
+material = "wool"
+
+[[parts]]
+name = "sleeve_r"
+joint = "shoulder_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.17]
+r1 = 0.09
+r2 = 0.08
+material = "wool"
+
+[[parts]]
+name = "foreleg_r"
+joint = "elbow_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.15]
+r1 = 0.055
+r2 = 0.05
+material = "face"
+
+[[parts]]
+name = "hoof_r"
+joint = "hand_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.06]
+r1 = 0.06
+r2 = 0.065
+material = "hoof"
+
+[[parts]]
+name = "thigh_r"
+joint = "hip_r"
+shape = "ball"
+centre = [0.0, 0.0, -0.08]
+radius = 0.13
+material = "wool"
+
+[[parts]]
+name = "shin_r"
+joint = "knee_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.22]
+r1 = 0.055
+r2 = 0.05
+material = "face"
+
+[[parts]]
+name = "foot_r"
+joint = "ankle_r"
+shape = "box"
+low = [-0.06, -0.05, -0.06]
+high = [0.06, 0.08, 0.0]
+material = "hoof"
+
+[[parts]]
+name = "shoulder_puff_l"
+joint = "shoulder_l"
+shape = "ball"
+centre = [0.0, 0.0, -0.02]
+radius = 0.12
+material = "wool"
+
+[[parts]]
+name = "sleeve_l"
+joint = "shoulder_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.17]
+r1 = 0.09
+r2 = 0.08
+material = "wool"
+
+[[parts]]
+name = "foreleg_l"
+joint = "elbow_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.15]
+r1 = 0.055
+r2 = 0.05
+material = "face"
+
+[[parts]]
+name = "hoof_l"
+joint = "hand_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.06]
+r1 = 0.06
+r2 = 0.065
+material = "hoof"
+
+[[parts]]
+name = "thigh_l"
+joint = "hip_l"
+shape = "ball"
+centre = [0.0, 0.0, -0.08]
+radius = 0.13
+material = "wool"
+
+[[parts]]
+name = "shin_l"
+joint = "knee_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.22]
+r1 = 0.055
+r2 = 0.05
+material = "face"
+
+[[parts]]
+name = "foot_l"
+joint = "ankle_l"
+shape = "box"
+low = [-0.06, -0.05, -0.06]
+high = [0.06, 0.08, 0.0]
+material = "hoof"
+
+[[parts]]
+name = "tail"
+joint = "cape"
+shape = "ball"
+centre = [0.0, -0.04, -0.02]
+radius = 0.12
+material = "wool"
+
+[[parts]]
+name = "tail_tip"
+joint = "cape"
+shape = "ball"
+centre = [0.0, -0.12, 0.05]
+radius = 0.08
+material = "wool"

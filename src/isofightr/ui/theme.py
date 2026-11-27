@@ -64,11 +64,16 @@ RASPBERRY: Final[Rgb] = rgb("c32454")
 WINE: Final[Rgb] = rgb("831c5d")
 LILAC: Final[Rgb] = rgb("a884f3")
 AUBERGINE: Final[Rgb] = rgb("45293f")
+LIME: Final[Rgb] = rgb("d5e04b")
+OLIVE: Final[Rgb] = rgb("a2a947")
+MOSS: Final[Rgb] = rgb("676633")
+BARK: Final[Rgb] = rgb("4c3e24")
 
 PALETTE: Final[tuple[Rgb, ...]] = (
     INK, SLATE, NIGHT, NAVY, STEEL, SKY, ICE, DEEP_TEAL, TEAL, AQUA, MINT, GOLD, PALE_GOLD,
     AMBER, WHITE, FOG, MIST, DUST, RED, CRIMSON, MAROON, GREEN, PLUM, VIOLET, ASH, SALMON,
     BRICK, LEAF, FOREST, PINE, TAN, CLAY, ROSE, MAGENTA, RASPBERRY, WINE, LILAC, AUBERGINE,
+    LIME, OLIVE, MOSS, BARK,
 )  # fmt: skip
 """Every colour above, for the palette test."""
 
@@ -160,10 +165,12 @@ ARCHETYPE_COLOURS: Final[dict[str, ArchetypeColours]] = {
     "heavyweight": ArchetypeColours("Heavyweight", (TAN, CLAY, BRICK, MAROON), BRICK, WHITE),
     "rushdown": ArchetypeColours("Rushdown", (ROSE, MAGENTA, RASPBERRY, WINE), RASPBERRY, WHITE),
     "zoner": ArchetypeColours("Zoner", (LILAC, VIOLET, PLUM, AUBERGINE), VIOLET, WHITE),
+    "featherweight": ArchetypeColours("Featherweight", (LIME, OLIVE, MOSS, BARK), OLIVE, INK),
 }
-"""Each archetype's colours, by the archetype's name without "the" (teal, clay, magenta and
-violet: none is a player's colour or the gold of focus). Clay and magenta are too mid-toned
-for ink or white text, so their bands are their dark shade."""
+"""Each archetype's colours, by the archetype's name without "the" (teal, clay, magenta,
+violet and lime: none is a player's colour or the gold of focus). Clay and magenta are too
+mid-toned for ink or white text, so their bands are their dark shade. Lime is the
+featherweight's (D-080)."""
 UNKNOWN_ARCHETYPE: Final[ArchetypeColours] = ArchetypeColours("Fighter", EMPTY_RAMP, ASH, WHITE)
 """The colours of an archetype the table does not know: greys."""
 

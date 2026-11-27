@@ -1,0 +1,49 @@
+# Nimbus: ledge attack, a roll up over the ledge with a hoof out (D-080).
+
+[[smears]]
+name = "reach"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.6]
+r_in = 0.4
+r_out = 1.1
+a0 = -50.0
+a1 = 30.0
+thickness = 0.05
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "crouch"
+offset = [0.0, -0.1, -0.1]
+
+[[poses]]
+start = 5
+use = "ready"
+shoulder_r = [95.0, 0.0, -10.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+show = ["reach"]
+chest = [-24.0, 0.0, 0.0]
+offset = [0.0, 0.12, -0.05]
+
+[[poses]]
+start = 11
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+chest = [-12.0, 0.0, 0.0]
+
+[[poses]]
+start = 24
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]

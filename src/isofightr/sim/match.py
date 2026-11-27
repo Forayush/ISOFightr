@@ -529,6 +529,9 @@ def _canonical_vec3(vector: Vec3) -> tuple[float, float, float]:
 
 
 def _canonical_projectile(projectile: Projectile) -> tuple[object, ...]:
+    # When it touched each fighter only matters to a hitbox that can touch one again
+    # (``rehit``, D-080), so only such projectiles add it: every other hash stays as it was.
+    rehit = (tuple(projectile.hit_ages),) if projectile.hitbox.rehit else ()
     return (
         projectile.id,
         projectile.owner,
@@ -542,6 +545,7 @@ def _canonical_projectile(projectile: Projectile) -> tuple[object, ...]:
         projectile.pierce_left,
         tuple(projectile.hit),
         projectile.bursting,
+        *rehit,
     )
 
 

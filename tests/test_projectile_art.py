@@ -19,8 +19,8 @@ from isofightr.sim.math3d import Vec3
 from isofightr.sim.states.interrupts import start_move
 
 MASTER = load_master("resurrect64")
-STYLES = (pa.CRESCENT, pa.BOULDER, pa.DART, pa.EMBER, pa.LAMP, pa.GLYPH)
-CHARACTERS = ("rook", "bramble", "zephyr", "mote")
+STYLES = (pa.CRESCENT, pa.BOULDER, pa.DART, pa.EMBER, pa.LAMP, pa.GLYPH, pa.HAIL, pa.RAINCLOUD)
+CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus")
 
 
 def _colours(image: object) -> set[tuple[int, int, int]]:
@@ -150,3 +150,20 @@ def test_a_charged_ember_orb_keeps_its_art() -> None:
     looks = ProjectileLooks()
     looks.learn(characters)
     assert looks.style(orb) is pa.EMBER
+
+
+def test_the_raincloud_hangs_over_a_head_and_its_rain_never_hides_anyone() -> None:
+    """The cloud is in the top of its picture (above the drip's centre); below it there is
+    only thin, see-through rain (D-080)."""
+    for frame in range(pa.RAINCLOUD.frames):
+        image = pa.build(pa.RAINCLOUD, 0, frame, 0, 0)
+        half = image.height // 2
+        below = [
+            image.getpixel((x, y))
+            for x in range(image.width)
+            for y in range(half + 1, image.height)
+        ]
+        drawn = [pixel for pixel in below if pixel[3]]
+        assert drawn, "it rains"
+        assert all(pixel[3] < 255 for pixel in drawn), "the rain is see-through"
+        assert len(drawn) < image.width * (image.height - half) / 8

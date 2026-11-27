@@ -1,0 +1,38 @@
+# Nimbus: Hailstone, an ice chunk lobbed forward in an arc that shatters into frost where it lands
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "nspecial"
+name = "Hailstone"
+kind = "special"
+total = 42
+faf = 43
+landing_lag = 10
+
+[[projectiles]]
+frame = 14
+speed = 0.13
+rise = 0.10
+gravity = 0.006
+lifetime = 120
+ground = "destroy"
+max_per_owner = 2
+burst_frames = 6
+  [projectiles.hitbox]
+  id = 0
+  offset = [0.7, 0.0, 1.4]   # forward, left, up
+  radius = 0.35
+  damage = 6.0
+  angle = 361
+  bkb = 25
+  kbg = 55
+  effect = "ice"
+  [projectiles.burst]
+  id = 0
+  offset = [0.0, 0.0, 0.3]   # forward, left, up
+  radius = 0.9
+  damage = 3.0
+  angle = 70
+  bkb = 40
+  kbg = 30
+  hits = ["ground"]
+  direction_mode = "radial"
+  effect = "ice"

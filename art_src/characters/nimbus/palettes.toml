@@ -1,0 +1,85 @@
+# Nimbus's materials and costumes (decision D-045, D-080). Colours must come from the
+# master palette (art_src/palettes/resurrect64.toml). Each ramp: highlight, light, mid,
+# shadow, outline. Costume 0 is the default; costumes 1-4 are the red, blue, yellow and
+# green team colours (only the wool and the ribbon change); costume 5 is an alternative.
+
+master = "resurrect64"
+bands = [0.86, 0.50, 0.16]   # light >= bands[0]: highlight; >= bands[1]: light; >= bands[2]: mid; else shadow
+
+[[materials]]
+name = "wool"
+# the main costume colour: the cloud-wool
+
+[[materials]]
+name = "face"
+# the face, ears and legs
+
+[[materials]]
+name = "horn"
+
+[[materials]]
+name = "hoof"
+
+[[materials]]
+name = "ribbon"
+# the accent
+
+[[materials]]
+name = "bell"
+
+[[materials]]
+name = "eye"
+lit = false
+
+[[materials]]
+name = "ink"
+lit = false
+
+[[materials]]
+name = "static"
+lit = false
+# Static Nap's discharge
+
+[[materials]]
+name = "smear"
+lit = false
+outline = false
+
+[[costumes]]
+name = "Fleece"
+wool = ["ffffff", "ffffff", "ffffff", "c7dcd0", "3e3546"]
+face = ["7f708a", "625565", "3e3546", "2e222f", "2e222f"]
+horn = ["ffffff", "fdcbb0", "ab947a", "966c6c", "45293f"]
+hoof = ["625565", "3e3546", "2e222f", "2e222f", "2e222f"]
+ribbon = ["8fd3ff", "4d9be6", "4d65b4", "484a77", "323353"]
+bell = ["fbff86", "f9c22b", "f79617", "9e4539", "4c3e24"]
+eye = ["ffffff", "ffffff", "ffffff", "c7dcd0", "2e222f"]
+ink = ["2e222f", "2e222f", "2e222f", "2e222f", "2e222f"]
+static = ["fbff86", "fbff86", "f9c22b", "f79617", "fbff86"]
+smear = ["ffffff", "ffffff", "c7dcd0", "9babb2", "ffffff"]
+
+[[costumes]]
+name = "Rose"
+wool = ["fdcbb0", "fca790", "f68181", "cf657f", "753c54"]
+ribbon = ["f57d4a", "ea4f36", "b33831", "6e2727", "2e222f"]
+
+[[costumes]]
+name = "Sky"
+wool = ["ffffff", "8fd3ff", "4d9be6", "4d65b4", "323353"]
+ribbon = ["4d9be6", "4d65b4", "484a77", "323353", "2e222f"]
+
+[[costumes]]
+name = "Sunny"
+wool = ["ffffff", "fbff86", "f9c22b", "e6904e", "9e4539"]
+ribbon = ["fbb954", "f79617", "cd683d", "9e4539", "4c3e24"]
+
+[[costumes]]
+name = "Clover"
+wool = ["ffffff", "91db69", "1ebc73", "239063", "165a4c"]
+ribbon = ["91db69", "1ebc73", "239063", "165a4c", "313638"]
+
+[[costumes]]
+name = "Storm"
+wool = ["c7dcd0", "9babb2", "7f708a", "625565", "2e222f"]
+face = ["625565", "3e3546", "2e222f", "2e222f", "2e222f"]
+ribbon = ["fbff86", "f9c22b", "f79617", "9e4539", "4c3e24"]

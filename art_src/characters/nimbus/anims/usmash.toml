@@ -1,0 +1,88 @@
+# Nimbus: up smash, its wool bursts out overhead (D-080).
+
+[[smears]]
+name = "burst"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 1.35]
+r_in = 0.4
+r_out = 1.05
+a0 = -80.0
+a1 = 80.0
+thickness = 0.06
+turn = [0.0, 90.0, 0.0]
+
+[[smears]]
+name = "puff_a"
+joint = "origin"
+shape = "ball"
+centre = [0.0, 0.0, 2.15]
+radius = 0.2
+material = "wool"
+
+[[smears]]
+name = "puff_b"
+joint = "origin"
+shape = "ball"
+centre = [0.3, 0.05, 2.0]
+radius = 0.15
+material = "wool"
+
+[[smears]]
+name = "puff_c"
+joint = "origin"
+shape = "ball"
+centre = [-0.3, -0.05, 2.0]
+radius = 0.15
+material = "wool"
+
+[[poses]]
+start = 1
+use = "crouch"
+
+[[poses]]
+start = 5
+use = "crouch"
+offset = [0.0, 0.0, -0.12]
+chest = [-18.0, 0.0, 0.0]
+
+[[poses]]
+start = 11
+use = "ready"
+shoulder_r = [0.0, -150.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 150.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+show = ["burst", "puff_a", "puff_b", "puff_c"]
+offset = [0.0, 0.0, 0.1]
+chest = [14.0, 0.0, 0.0]
+head = [30.0, 0.0, 0.0]
+hip_r = [0.0, -35.0, 0.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [0.0, 35.0, 0.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 15
+use = "ready"
+shoulder_r = [0.0, -130.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 130.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+show = ["puff_a"]
+offset = [0.0, 0.0, 0.06]
+chest = [10.0, 0.0, 0.0]
+head = [22.0, 0.0, 0.0]
+
+[[poses]]
+start = 30
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]

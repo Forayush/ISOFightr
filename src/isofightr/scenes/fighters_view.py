@@ -28,7 +28,7 @@ from isofightr.ui.anim import ease_out_back, slide
 from isofightr.ui.focus import FocusMap, Rect
 from isofightr.ui.font import TextSize
 from isofightr.ui.menu import MenuAction
-from isofightr.ui.widgets import Gauge, Picture, SlideGroup, TextLabel
+from isofightr.ui.widgets import Gauge, Picture, Sign, SlideGroup, TextLabel
 
 if TYPE_CHECKING:
     from isofightr.scenes.flow import GameFlow
@@ -37,8 +37,8 @@ GALLERY = rest_pose(STATIONS["gallery"])
 COSTUME_STEPS = {MenuAction.ALT: 1, MenuAction.ALT_BACK: -1}
 FOOTER = "{stick}: browse   {attack}: cheer   {strong}: costume   {special}: back"
 FOOTER_DROP = ("strong",)
-PAGE_LABEL = (NATIVE_W - theme.MARGIN, NATIVE_H - 18)
-"""Where "Page 1 of 2" stands (its right end), when there is more than one page."""
+PAGE_SIGN = Rect(NATIVE_W - theme.MARGIN - 88, NATIVE_H - 24, 88, 18)
+"""The sign that says "Page 1 of 2" at the top right, when there is more than one page."""
 
 
 def spot_columns() -> list[int]:
@@ -157,13 +157,7 @@ class FightersView(MenuView):
         self.page_label: TextLabel | None = None
         pages = cards_model.page_count(count)
         if pages > 1:
-            self.page_label = self.ui.write(
-                f"Page {self.page + 1} of {pages}",
-                *PAGE_LABEL,
-                TextSize.SMALL,
-                self.surface.text_muted,
-                "right",
-            )
+            self.page_label = Sign(self.ui, PAGE_SIGN, f"Page {self.page + 1} of {pages}").label
         self.footer(FOOTER, FOOTER_DROP)
         self.refresh()
 

@@ -278,7 +278,7 @@ def test_a_down_tilt_is_low_for_its_whole_length(character_id: str) -> None:
     assert hurtbox_shape(fighter) == fighter.character.body.hurtbox
 
 
-@pytest.mark.parametrize("character_id", CHARACTERS)
+@pytest.mark.parametrize("character_id", sorted(DTILTS))
 def test_the_down_tilts_frame_data_did_not_change(character_id: str) -> None:
     """D-069: the crouching down tilts keep the old timing, damage, angle and knockback."""
     character = load_character(character_id)

@@ -1,0 +1,112 @@
+# Nimbus: taunt, it nods off on its feet, then jolts awake with a little hop (D-080).
+
+[[smears]]
+name = "lid_r"
+joint = "head"
+shape = "box"
+low = [0.035, 0.24, 0.095]
+high = [0.145, 0.292, 0.205]
+material = "face"
+
+[[smears]]
+name = "lash_r"
+joint = "head"
+shape = "box"
+low = [0.04, 0.292, 0.138]
+high = [0.14, 0.305, 0.162]
+material = "eye"
+
+[[smears]]
+name = "lid_l"
+joint = "head"
+shape = "box"
+low = [-0.145, 0.24, 0.095]
+high = [-0.035, 0.292, 0.205]
+material = "face"
+
+[[smears]]
+name = "lash_l"
+joint = "head"
+shape = "box"
+low = [-0.14, 0.292, 0.138]
+high = [-0.04, 0.305, 0.162]
+material = "eye"
+
+[[poses]]
+start = 1
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+show = ["lid_r", "lash_r", "lid_l", "lash_l"]
+head = [-12.0, 0.0, 0.0]
+
+[[poses]]
+start = 16
+use = "ready"
+shoulder_r = [0.0, -10.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 10.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+show = ["lid_r", "lash_r", "lid_l", "lash_l"]
+head = [-30.0, 0.0, 0.0]
+chest = [-10.0, 0.0, 0.0]
+offset = [0.0, 0.0, -0.03]
+
+[[poses]]
+start = 28
+use = "ready"
+shoulder_r = [0.0, -10.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 10.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+show = ["lid_r", "lash_r", "lid_l", "lash_l"]
+head = [-40.0, 0.0, 6.0]
+chest = [-14.0, 0.0, 0.0]
+offset = [0.0, 0.0, -0.05]
+
+[[poses]]
+start = 40
+use = "ready"
+shoulder_r = [0.0, -10.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 10.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+show = ["lid_r", "lash_r", "lid_l", "lash_l"]
+head = [-22.0, 0.0, -4.0]
+chest = [-10.0, 0.0, 0.0]
+offset = [0.0, 0.0, -0.03]
+
+[[poses]]
+start = 48
+use = "ready"
+shoulder_r = [0.0, -85.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 85.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+offset = [0.0, 0.0, 0.16]
+head = [20.0, 0.0, 0.0]
+
+[[poses]]
+start = 56
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]

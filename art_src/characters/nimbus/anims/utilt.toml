@@ -1,0 +1,59 @@
+# Nimbus: up tilt, a flick of the horns straight up (D-080).
+
+[[smears]]
+name = "flick"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 1.3]
+r_in = 0.45
+r_out = 0.95
+a0 = -60.0
+a1 = 60.0
+thickness = 0.05
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+chest = [-12.0, 0.0, 0.0]
+head = [-20.0, 0.0, 0.0]
+offset = [0.0, 0.0, -0.06]
+
+[[poses]]
+start = 5
+use = "ready"
+shoulder_r = [0.0, -85.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 85.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+show = ["flick"]
+chest = [18.0, 0.0, 0.0]
+head = [45.0, 0.0, 0.0]
+offset = [0.0, 0.0, 0.08]
+
+[[poses]]
+start = 9
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+chest = [14.0, 0.0, 0.0]
+head = [35.0, 0.0, 0.0]
+offset = [0.0, 0.0, 0.04]
+
+[[poses]]
+start = 18
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]

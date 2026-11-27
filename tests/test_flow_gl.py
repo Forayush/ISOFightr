@@ -1635,7 +1635,7 @@ def test_bramble_and_zephyr_show_opposite_stat_bars(window: Any) -> None:
     for _ in range(len(css.tiles)):
         bars[css.character_of(slot)] = {stat: css.gauges[stat].value for stat in css.gauges}
         press(window, keys().D)
-    assert bars["bramble"]["weight"] == 1.0 and bars["zephyr"]["weight"] == pytest.approx(0.2)
+    assert bars["bramble"]["weight"] == 1.0 and bars["zephyr"]["weight"] < bars["rook"]["weight"]
     assert bars["zephyr"]["speed"] == 1.0 and bars["bramble"]["speed"] == pytest.approx(0.2)
     assert bars["bramble"]["power"] > bars["zephyr"]["power"]
     assert bars["random"] == dict.fromkeys(bars["random"], 0.0)

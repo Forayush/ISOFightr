@@ -136,7 +136,7 @@ def test_d069s_share_and_the_lowest_capsule() -> None:
         character_id: character.body.hurtbox.lowered(0.62).z1
         for character_id, character in CHARACTERS.items()
     }
-    expected = {"rook": 1.5, "bramble": 1.69, "zephyr": 1.2, "mote": 1.38}
+    expected = {"rook": 1.5, "bramble": 1.69, "zephyr": 1.2, "mote": 1.38, "nimbus": 1.17}
     assert tops == pytest.approx(expected, abs=0.005)
     shape = CHARACTERS["rook"].body.hurtbox.lowered(0.0)
     assert shape.z1 == pytest.approx(shape.z0 + 2 * shape.radius), "never lower than a sphere"

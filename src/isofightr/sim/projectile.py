@@ -58,6 +58,9 @@ class Projectile:
     pierce_left: int = 0
     hit: list[int] = field(default_factory=_nobody)
     """Player indices it has already hit or been blocked by."""
+    hit_ages: list[int] = field(default_factory=_nobody)
+    """Its age when it last touched each of :attr:`hit` (same order). A hitbox with
+    ``rehit`` may touch the same fighter again that many frames later (D-080)."""
     alive: bool = True
     bursting: bool = False
     """It has landed and is now its burst (a shockwave on the ground)."""
@@ -114,6 +117,7 @@ def step(stage: Stage, projectile: Projectile, owner: Fighter | None = None) -> 
     if definition.returns and projectile.age >= definition.returns and owner is not None:
         if projectile.age == definition.returns:
             projectile.hit = []  # on the way back it can hit the same fighters again
+            projectile.hit_ages = []
         _fly_home(projectile, owner)
     else:
         if definition.curve:
@@ -168,6 +172,7 @@ def _touch_ground(stage: Stage, projectile: Projectile) -> bool:
         projectile.previous = projectile.pos
         projectile.vel = ZERO3
         projectile.hit = []
+        projectile.hit_ages = []
         projectile.pierce_left = BURST_PIERCE
         projectile.lifetime = projectile.age + projectile.definition.burst_frames
         return True
@@ -192,4 +197,5 @@ def reflect(projectile: Projectile, new_owner: int) -> None:
     projectile.damage *= REFLECT_DAMAGE_MULT
     projectile.owner = new_owner
     projectile.hit = []
+    projectile.hit_ages = []
     projectile.age = 0

@@ -1,0 +1,29 @@
+# Nimbus: a hoof stomp straight down: a spike as it starts
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dair"
+kind = "aerial"
+total = 40
+faf = 41
+landing_lag = 14
+
+[[windows]]
+frames = "10-12"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.1, 0.0, -0.1]   # forward, left, up
+  radius = 0.5
+  damage = 11.0
+  angle = -70
+  bkb = 20
+  kbg = 85
+
+[[windows]]
+frames = "13-18"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.1, 0.0, 0.0]   # forward, left, up
+  radius = 0.45
+  damage = 6.0
+  angle = 60
+  bkb = 20
+  kbg = 70

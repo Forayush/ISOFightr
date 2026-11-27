@@ -1,0 +1,21 @@
+# Nimbus: a horn bump forward
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "ftilt"
+kind = "tilt"
+total = 26
+faf = 27
+
+[[windows]]
+frames = "6-8"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.85, 0.0, 1.0]   # forward, left, up
+  radius = 0.45
+  damage = 8.0
+  angle = 361
+  bkb = 20
+  kbg = 85
+
+[[motion]]
+frames = "2-5"
+velocity = [0.04, 0.0, 0.0]

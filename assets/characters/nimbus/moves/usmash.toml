@@ -1,0 +1,18 @@
+# Nimbus: its wool bursts out overhead
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "usmash"
+kind = "smash"
+total = 44
+faf = 45
+charge = { frame = 6, max_frames = 60, damage_mult = 1.4 }
+
+[[windows]]
+frames = "11-16"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 2.3]   # forward, left, up
+  radius = 0.85
+  damage = 14.0
+  angle = 88
+  bkb = 30
+  kbg = 100

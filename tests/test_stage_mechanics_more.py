@@ -47,6 +47,8 @@ from test_stage_mechanics import BRIDGE, GEYSER, LIFT, ON, WIND, build, start, w
 
 MASTER = load_master("resurrect64")
 ROSTER = [load_character(name) for name in list_character_ids()]
+SEATS = ("bramble", "mote", "rook", "zephyr")
+"""The four who play the whole match (its seats before Nimbus, D-080)."""
 BOLT = {
     "kind": "lightning",
     "at": [7.0, 3.0],
@@ -278,7 +280,8 @@ def test_cpus_play_a_whole_match_on_a_mechanic_stage() -> None:
         soft_platforms=[BRIDGE, LIFT | {"rect": [1, 6, 3, 8]}], hazards=[GEYSER, BOLT, WIND]
     )
     rules = replace(ON, stocks=2, time_frames=3 * 3600)
-    reports = [run_cpu_match(stage, ROSTER, [9, 7, 5, 3], 4, rules, 4 * 3600) for _ in range(2)]
+    seats = [character for character in ROSTER if character.id in SEATS]
+    reports = [run_cpu_match(stage, seats, [9, 7, 5, 3], 4, rules, 4 * 3600) for _ in range(2)]
     report = reports[0]
     assert report.ticks == reports[1].ticks and report.state_hash == reports[1].state_hash
     assert report.ended, "the match ended: nobody got stuck on a platform or in the wind"

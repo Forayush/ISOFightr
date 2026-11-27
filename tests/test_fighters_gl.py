@@ -107,14 +107,16 @@ def test_fighters_opens_from_the_main_menu_with_everyone_on_the_ring(window: Any
     ids = list_character_ids()
     assert [card.id for card in view.cards] == ids, "the roster's order"
     world = view.world
-    for slot, card in enumerate(view.cards):
+    assert view.shown == list(range(min(len(ids), 4))), "the first page: four cards at most"
+    for slot, card in enumerate(view.cards[: len(view.shown)]):
         stand_in = world.ring[slot]
         assert stand_in is not None and stand_in.character == card.id
         assert stand_in.color_index == NO_PLAYER, "nobody's player: no coloured ring"
         assert stand_in.pose(world.ticks).lift == 0, "down from the drop"
         assert world.pads[slot] == card.colours.ramp, "the spot is in the archetype's colour"
     assert view.focus == 0 and view.widgets[0].focused
-    assert [widget.group._offset for widget in view.widgets] == [(0, 2), (0, 0), (0, 0), (0, 0)]
+    offsets = [widget.group._offset for widget in view.widgets]
+    assert offsets == [(0, 2)] + [(0, 0)] * (len(view.widgets) - 1)
     assert ui_cover(window, view) <= MAX_FIGHTERS_COVER
 
 
@@ -133,13 +135,15 @@ def test_the_cursor_browses_cheers_and_changes_costume(window: Any) -> None:
     press(window, keys().A)
     press(window, keys().A)
     press(window, keys().A)
+    view = window.current_view  # past the first card: the last page (five fighters, D-080)
     assert view.focus == len(view.cards) - 1, "left wraps round"
-    slot = view.focus
-    before = world.ring[slot].costume
+    step(window, SETTLED)
+    slot = view.slot_of(view.focus)
+    before, dropped = world.ring[slot].costume, world.ring[slot].since
     press(window, keys().U)
-    assert world.ring[slot].costume == view.costumes[slot] == (before + 1) % 6
-    assert view.widgets[slot].shown_costume == view.costumes[slot], "its chip is ringed"
-    assert world.ring[slot].mood is not Mood.DROP_IN, "the same fighter: no drop"
+    assert world.ring[slot].costume == view.costumes[view.focus] == (before + 1) % 6
+    assert view.widgets[slot].shown_costume == view.costumes[view.focus], "its chip is ringed"
+    assert world.ring[slot].since == dropped, "the same fighter: no new drop"
     press(window, keys().ESCAPE)
     assert type(window.current_view).__name__ == "MainMenuView"
     assert world.ring == [None] * 4 and world.pads == [None] * 4, "the ring is cleared"

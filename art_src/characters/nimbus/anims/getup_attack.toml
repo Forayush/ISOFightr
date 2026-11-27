@@ -1,0 +1,64 @@
+# Nimbus: getup attack, a sweep of the hooves to the front, then the back (D-080).
+
+[[smears]]
+name = "sweep_f"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.35]
+r_in = 0.4
+r_out = 1.1
+a0 = -60.0
+a1 = 60.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+
+[[smears]]
+name = "sweep_b"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.35]
+r_in = 0.4
+r_out = 1.1
+a0 = 120.0
+a1 = 240.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 1
+use = "lying"
+
+[[poses]]
+start = 8
+use = "crouch"
+offset = [0.0, 0.0, -0.2]
+
+[[poses]]
+start = 17
+use = "crouch"
+show = ["sweep_f"]
+offset = [0.0, 0.0, -0.15]
+hip_r = [80.0, 0.0, 0.0]
+knee_r = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 21
+use = "crouch"
+show = ["sweep_b"]
+offset = [0.0, 0.0, -0.15]
+hips = [0.0, 0.0, 180.0]
+hip_r = [80.0, 0.0, 0.0]
+knee_r = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 27
+use = "crouch"
+
+[[poses]]
+start = 38
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]

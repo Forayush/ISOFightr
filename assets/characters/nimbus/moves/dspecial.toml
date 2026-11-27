@@ -1,0 +1,20 @@
+# Nimbus: Static Nap, a point-blank discharge of the static in its wool that KOs very early, then a nap
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dspecial"
+name = "Static Nap"
+kind = "special"
+total = 150                  # the nap: it cannot act until the move ends (D-080)
+faf = 151
+script = "nimbus.down_special"   # stays asleep on landing, falls straight down in the air
+
+[[windows]]
+frames = "2-3"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.2, 0.0, 1.0]   # forward, left, up: almost no reach
+  radius = 0.55
+  damage = 20.0
+  angle = 80
+  bkb = 95
+  kbg = 150
+  effect = "electric"

@@ -231,7 +231,13 @@ def test_a_throw_launches_too() -> None:
 
 def test_every_character_has_a_hit_theme() -> None:
     themes = {name: load_character(name).hit_theme for name in list_character_ids()}
-    assert themes == {"rook": "slash", "bramble": "earth", "zephyr": "wind", "mote": "fire"}
+    assert themes == {
+        "rook": "slash",
+        "bramble": "earth",
+        "zephyr": "wind",
+        "mote": "fire",
+        "nimbus": "ice",
+    }
     assert set(themes.values()) <= set(HIT_THEMES)
 
 

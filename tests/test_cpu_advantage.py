@@ -178,9 +178,14 @@ def test_a_launched_opponent_is_chased() -> None:
 
 
 def test_four_level_9_cpus_on_twin_isles_and_storm_galleon_do_not_self_destruct() -> None:
-    """Edgeguarding off the stage must not cost stocks (the stages with gaps and hazards)."""
-    characters = [load_character(c) for c in ("rook", "bramble", "zephyr", "mote")]
-    for stage_id in ("twin_isles", "storm_galleon"):
+    """Edgeguarding off the stage must not cost stocks (the stages with gaps and hazards).
+    Four seats for five characters: Nimbus takes Bramble's on Storm Galleon (D-080)."""
+    seats = {
+        "twin_isles": ("rook", "bramble", "zephyr", "mote"),
+        "storm_galleon": ("rook", "nimbus", "zephyr", "mote"),
+    }
+    for stage_id, names in seats.items():
+        characters = [load_character(c) for c in names]
         stage = load_stage(stage_id)
         rules = MatchRules(stocks=None, stage_hazards=True)
         match = Match.create(stage, characters, seed=5, rules=rules)

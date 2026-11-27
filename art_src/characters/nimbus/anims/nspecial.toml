@@ -1,0 +1,62 @@
+# Nimbus: Hailstone. It gathers a chunk of hail overhead in both hooves and lobs it
+# forward (the projectile leaves on frame 14) (D-080).
+
+[[smears]]
+name = "hail"
+joint = "origin"
+shape = "ball"
+centre = [0.0, 0.05, 1.95]
+radius = 0.13
+material = "eye"
+
+[[poses]]
+start = 1
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+
+[[poses]]
+start = 5
+use = "ready"
+shoulder_r = [170.0, -15.0, 0.0]
+elbow_r = [10.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [170.0, 15.0, 0.0]
+elbow_l = [10.0, 0.0, 0.0]
+show = ["hail"]
+chest = [14.0, 0.0, 0.0]
+head = [18.0, 0.0, 0.0]
+
+[[poses]]
+start = 14
+use = "ready"
+shoulder_r = [80.0, -10.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [80.0, 10.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+chest = [-24.0, 0.0, 0.0]
+head = [-6.0, 0.0, 0.0]
+offset = [0.0, 0.05, 0.0]
+
+[[poses]]
+start = 20
+use = "ready"
+shoulder_r = [55.0, -10.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [55.0, 10.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+chest = [-14.0, 0.0, 0.0]
+
+[[poses]]
+start = 32
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]

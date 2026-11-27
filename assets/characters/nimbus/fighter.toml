@@ -1,0 +1,77 @@
+# Nimbus: the featherweight. A lamb spun from cloud-wool: the lightest and floatiest fighter,
+# five jumps (four in the air), slow on the ground, the best air speed, and it dies early.
+# Units: world units (1 = one tile edge) and frames (60 per second). Decision D-080.
+id = "nimbus"
+display_name = "Nimbus"
+archetype = "the featherweight"
+blurb = "A cloud-wool lamb. Floats on five jumps; one good hit sends it sailing."
+description = "A cloud-wool lamb, never far from a nap. It drifts on five jumps and pelts hail, but one good hit sends it sailing."
+hit_theme = "ice"   # how its normal hits look (D-068)
+weight = 54                  # the lightest (D-080): Zephyr is 78
+
+[movement]
+walk_speed = 0.060
+dash_speed = 0.115
+dash_frames = 12
+run_speed = 0.105
+traction = 0.0065
+jumpsquat = 4
+full_hop_vz = 0.220          # about 3.6 units at this gravity
+short_hop_vz = 0.135
+double_jump_vz = 0.148       # four small air jumps of about 1.6 units each (the jump budget, D-080)
+air_jumps = 4
+air_accel = 0.0095
+air_speed = 0.115            # the best in the air
+air_friction = 0.002
+gravity = 0.0065             # the floatiest (Mote 0.008)
+max_fall = 0.100
+fast_fall = 0.160
+land_lag = 3
+
+[body]
+radius = 0.30
+height = 1.9
+hurtbox = { radius = 0.38, z0 = 0.15, z1 = 1.8 }   # a round body, measured from the drawing
+crouch_hurtbox = { radius = 0.38, z0 = 0.15, z1 = 1.32 }   # crouching and in a down tilt: measured from the drawn crouch (D-069)
+shield_radius_max = 1.05
+
+[moveset]
+jab = ["jab1", "jab2"]
+ftilt = "ftilt"
+utilt = "utilt"
+dtilt = "dtilt"
+dash_attack = "dash_attack"
+fsmash = "fsmash"
+usmash = "usmash"
+dsmash = "dsmash"
+nair = "nair"
+fair = "fair"
+bair = "bair"
+uair = "uair"
+dair = "dair"
+getup_attack = "getup_attack"
+ledge_attack = "ledge_attack"
+nspecial = "nspecial"   # Hailstone
+sspecial = "sspecial"   # Raincloud
+uspecial = "uspecial"   # Puff Up
+dspecial = "dspecial"   # Static Nap
+taunt = "taunt"
+
+[grab]
+standing = { frames = "6-7", total = 32, offset = [0.65, 0.0, 0.9], radius = 0.42 }
+dash = { frames = "9-11", total = 42, offset = [0.75, 0.0, 0.9], radius = 0.42, slide = 0.07 }
+pummel = { damage = 1.0, cooldown = 12 }
+
+[throws]
+forward = { damage = 5.0, angle = 45, bkb = 60, kbg = 50, release = 10, total = 30 }
+back = { damage = 7.0, angle = 40, bkb = 60, kbg = 60, release = 12, total = 32 }
+up = { damage = 5.0, angle = 88, bkb = 55, kbg = 55, release = 10, total = 30 }
+down = { damage = 4.0, angle = 70, bkb = 45, kbg = 35, release = 14, total = 30 }
+
+[cpu]                        # how the CPU plays Nimbus (D-071, D-080); every key optional, 1 = neutral
+# A floater: lives in the air, walls with its aerials, keeps hail coming.
+range = "mid"
+zoning = 1.3
+air_bias = 1.4
+edgeguard_depth = 1.2
+favourites = ["bair", "fair", "nspecial"]

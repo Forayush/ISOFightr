@@ -1,0 +1,68 @@
+# Nimbus: forward tilt, a bump with the horns (D-080).
+
+[[smears]]
+name = "bump"
+joint = "origin"
+shape = "arc"
+centre = [0.1, 0.0, 1.05]
+r_in = 0.45
+r_out = 0.95
+a0 = -35.0
+a1 = 35.0
+thickness = 0.05
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+
+[[poses]]
+start = 3
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+chest = [16.0, 0.0, 0.0]
+head = [18.0, 0.0, 0.0]
+offset = [0.0, -0.05, 0.0]
+
+[[poses]]
+start = 6
+use = "ready"
+shoulder_r = [-30.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [-30.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+show = ["bump"]
+chest = [-36.0, 0.0, 0.0]
+head = [-22.0, 0.0, 0.0]
+offset = [0.0, 0.12, -0.04]
+
+[[poses]]
+start = 9
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+chest = [-30.0, 0.0, 0.0]
+head = [-15.0, 0.0, 0.0]
+offset = [0.0, 0.1, -0.03]
+
+[[poses]]
+start = 18
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]

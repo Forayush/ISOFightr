@@ -1,0 +1,246 @@
+# Victory (results, at the ring): Nimbus uncurls from its wool into a big stretch,
+# both front hooves flung up and out to the sides, and bounces up on a puff of its own
+# wool; then it drifts, bobbing, hooves out, its head tilting one way and the other
+# (decision D-080). Poses 1 to 4 play once; from pose 5 it repeats (repeat_from, length).
+repeat_from = 5
+length = 153
+
+[[smears]]
+name = "puff_a"
+joint = "origin"
+shape = "ball"
+centre = [0.0, 0.0, 0.2]
+radius = 0.26
+material = "wool"
+
+[[smears]]
+name = "puff_b"
+joint = "origin"
+shape = "ball"
+centre = [0.3, 0.05, 0.12]
+radius = 0.18
+material = "wool"
+
+[[smears]]
+name = "puff_c"
+joint = "origin"
+shape = "ball"
+centre = [-0.3, -0.05, 0.12]
+radius = 0.17
+material = "wool"
+
+[[smears]]
+name = "puff_small"
+joint = "origin"
+shape = "ball"
+centre = [0.0, 0.0, 0.32]
+radius = 0.14
+material = "wool"
+
+[[poses]]            # 1: curled up in its wool, head down
+start = 1
+use = "crouch"
+offset = [0.0, 0.0, -0.12]
+hips = [0.0, 0.0, 0.0]
+chest = [-30.0, 0.0, 0.0]
+head = [-30.0, 0.0, 0.0]
+cape = [10.0, 0.0, 0.0]
+shoulder_r = [-10.0, -10.0, 0.0]
+elbow_r = [40.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [-10.0, 10.0, 0.0]
+elbow_l = [40.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+
+[[poses]]            # 2: a big stretch on its toes, hooves flung up and out
+start = 8
+use = "ready"
+offset = [0.0, 0.0, 0.06]
+hips = [0.0, 0.0, 0.0]
+chest = [14.0, 0.0, 0.0]
+head = [30.0, 0.0, 0.0]
+cape = [30.0, 0.0, 0.0]
+shoulder_r = [0.0, -150.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 150.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+hip_r = [0.0, -8.0, 0.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [0.0, 8.0, 0.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+
+[[poses]]            # 3: bouncing up on a puff of its own wool
+start = 18
+use = "air"
+offset = [0.0, 0.0, 0.42]
+show = ["puff_a", "puff_b", "puff_c"]
+hips = [0.0, 0.0, 0.0]
+chest = [4.0, 0.0, 0.0]
+head = [16.0, 0.0, 0.0]
+cape = [30.0, 0.0, 0.0]
+shoulder_r = [0.0, -95.0, 0.0]
+elbow_r = [10.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 95.0, 0.0]
+elbow_l = [10.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+hip_r = [40.0, -10.0, 0.0]
+knee_r = [-60.0, 0.0, 0.0]
+ankle_r = [20.0, 0.0, 0.0]
+hip_l = [40.0, 10.0, 0.0]
+knee_l = [-60.0, 0.0, 0.0]
+ankle_l = [20.0, 0.0, 0.0]
+
+[[poses]]            # 4: at the top, hooves out
+start = 26
+use = "air"
+offset = [0.0, 0.0, 0.6]
+show = ["puff_small"]
+hips = [0.0, 0.0, 0.0]
+chest = [6.0, 0.0, 0.0]
+head = [12.0, 0.0, 0.0]
+cape = [26.0, 0.0, 0.0]
+shoulder_r = [0.0, -110.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 110.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+hip_r = [10.0, -12.0, 0.0]
+knee_r = [-20.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+hip_l = [6.0, 12.0, 0.0]
+knee_l = [-14.0, 0.0, 0.0]
+ankle_l = [30.0, 0.0, 0.0]
+
+[[poses]]            # 5: drifting, head tilted (held)
+start = 34
+use = "air"
+offset = [0.0, 0.0, 0.56]
+hips = [0.0, 0.0, 0.0]
+chest = [6.0, 0.0, 0.0]
+head = [10.0, 0.0, 8.0]
+cape = [24.0, 0.0, 0.0]
+shoulder_r = [0.0, -105.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 105.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+hip_r = [10.0, -12.0, 0.0]
+knee_r = [-20.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+hip_l = [6.0, 12.0, 0.0]
+knee_l = [-14.0, 0.0, 0.0]
+ankle_l = [30.0, 0.0, 0.0]
+
+[[poses]]            # 6: drifting up
+start = 54
+use = "air"
+offset = [0.0, 0.0, 0.62]
+hips = [0.0, 0.0, 0.0]
+chest = [6.0, 0.0, 0.0]
+head = [10.0, 0.0, 12.0]
+cape = [24.0, 0.0, 0.0]
+shoulder_r = [0.0, -113.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 97.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+hip_r = [10.0, -12.0, 0.0]
+knee_r = [-20.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+hip_l = [6.0, 12.0, 0.0]
+knee_l = [-14.0, 0.0, 0.0]
+ankle_l = [30.0, 0.0, 0.0]
+
+[[poses]]            # 7: a little puff
+start = 74
+use = "air"
+offset = [0.0, 0.0, 0.66]
+show = ["puff_small"]
+hips = [0.0, 0.0, 0.0]
+chest = [6.0, 0.0, 0.0]
+head = [10.0, 0.0, 4.0]
+cape = [24.0, 0.0, 0.0]
+shoulder_r = [0.0, -115.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 95.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+hip_r = [10.0, -12.0, 0.0]
+knee_r = [-20.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+hip_l = [6.0, 12.0, 0.0]
+knee_l = [-14.0, 0.0, 0.0]
+ankle_l = [30.0, 0.0, 0.0]
+
+[[poses]]            # 8: drifting down
+start = 94
+use = "air"
+offset = [0.0, 0.0, 0.62]
+hips = [0.0, 0.0, 0.0]
+chest = [6.0, 0.0, 0.0]
+head = [10.0, 0.0, -6.0]
+cape = [24.0, 0.0, 0.0]
+shoulder_r = [0.0, -109.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 101.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+hip_r = [10.0, -12.0, 0.0]
+knee_r = [-20.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+hip_l = [6.0, 12.0, 0.0]
+knee_l = [-14.0, 0.0, 0.0]
+ankle_l = [30.0, 0.0, 0.0]
+
+[[poses]]            # 9: head tilted the other way
+start = 114
+use = "air"
+offset = [0.0, 0.0, 0.56]
+hips = [0.0, 0.0, 0.0]
+chest = [6.0, 0.0, 0.0]
+head = [10.0, 0.0, -12.0]
+cape = [24.0, 0.0, 0.0]
+shoulder_r = [0.0, -99.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 111.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+hip_r = [10.0, -12.0, 0.0]
+knee_r = [-20.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+hip_l = [6.0, 12.0, 0.0]
+knee_l = [-14.0, 0.0, 0.0]
+ankle_l = [30.0, 0.0, 0.0]
+
+[[poses]]
+start = 134
+use = "air"
+offset = [0.0, 0.0, 0.52]
+show = ["puff_small"]
+hips = [0.0, 0.0, 0.0]
+chest = [6.0, 0.0, 0.0]
+head = [10.0, 0.0, -4.0]
+cape = [24.0, 0.0, 0.0]
+shoulder_r = [0.0, -97.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 113.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+hip_r = [10.0, -12.0, 0.0]
+knee_r = [-20.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+hip_l = [6.0, 12.0, 0.0]
+knee_l = [-14.0, 0.0, 0.0]
+ankle_l = [30.0, 0.0, 0.0]

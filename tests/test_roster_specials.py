@@ -59,6 +59,9 @@ def test_archetypes_differ_where_the_plan_says() -> None:
     )
     assert ZEPHYR.movement.air_jumps == 2 and BRAMBLE.movement.air_jumps == 1
     assert MOTE.movement.max_fall < ROOK.movement.max_fall, "Mote is floaty"
+    nimbus = load_character("nimbus")  # the featherweight (D-080)
+    assert nimbus.weight == 54 and nimbus.movement.air_jumps == 4
+    assert nimbus.movement.max_fall < MOTE.movement.max_fall, "Nimbus is floatier still"
 
 
 def test_zephyr_has_two_air_jumps() -> None:

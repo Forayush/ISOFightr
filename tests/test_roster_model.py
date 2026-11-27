@@ -145,8 +145,9 @@ def test_bars_are_scaled_across_the_roster() -> None:
         assert min(values) == pytest.approx(STAT_FLOOR) and max(values) == pytest.approx(1.0)
     assert entries["bramble"].stats["weight"] == 1.0, "the heavy"
     assert entries["zephyr"].stats["speed"] == 1.0, "the rushdown"
-    assert entries["mote"].stats["air"] == 1.0, "the floaty one"
-    assert entries["zephyr"].stats["weight"] == pytest.approx(STAT_FLOOR)
+    assert entries["nimbus"].stats["air"] == 1.0, "the featherweight, best in the air (D-080)"
+    assert entries["mote"].stats["air"] > entries["rook"].stats["air"], "the floaty zoner"
+    assert entries["nimbus"].stats["weight"] == pytest.approx(STAT_FLOOR), "the featherweight"
     alone = roster_entries(ROSTER[:1])
     assert all(value == 1.0 for value in next(iter(alone.values())).stats.values())
 

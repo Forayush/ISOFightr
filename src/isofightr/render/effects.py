@@ -31,6 +31,7 @@ from isofightr.render.vfx_art import (
     CRACK_ALPHAS,
     DIZZY_FRAMES,
     FX_KINDS,
+    SLEEP_FRAMES,
     WHIRL_FRAMES,
     fx_lifetime,
 )
@@ -84,6 +85,14 @@ DIZZY_TURN_TICKS: Final[int] = 3
 """Ticks between steps of the stars circling a dizzy fighter's head."""
 DIZZY_ABOVE: Final[float] = 0.3
 """How far above the top of the body the stars circle, in units."""
+NAPPING_SCRIPTS: Final[frozenset[str]] = frozenset({"nimbus.down_special"})
+"""Moves whose fighter sleeps after its hit: z's rise over its head (decision D-080)."""
+NAP_SETTLE: Final[int] = 14
+"""Ticks after a nap move's last active frame before the z's start (it slumps first)."""
+NAP_WAKE: Final[int] = 12
+"""Ticks before a nap move ends that the z's stop (it stretches awake)."""
+SLEEP_STEP_TICKS: Final[int] = 8
+"""Ticks between steps of the rising z's."""
 ARRIVE_BEHIND: Final[float] = 0.3
 """How far behind a respawning fighter (away from the camera) its column of light stands,
 so the depth sorter draws the fighter in front of it."""
@@ -264,6 +273,18 @@ class Spark:
     def frame(self) -> int:
         """Which animation frame to show (a long-lived spark holds its last one)."""
         return min(self.age // SPARK_FRAME_TICKS, SPARK_FRAMES - 1)
+
+
+def napping(fighter: Fighter) -> bool:
+    """Whether a fighter is asleep in a nap move (after its hit, before it stretches awake;
+    decision D-080)."""
+    move = fighter.move
+    if fighter.state is not StateId.ATTACK or move is None or not fighter.in_play:
+        return False
+    if move.script not in NAPPING_SCRIPTS or not move.windows:
+        return False
+    awake_until = move.windows[-1].frames.last + NAP_SETTLE
+    return awake_until < fighter.state_frame < move.total - NAP_WAKE
 
 
 @dataclass(slots=True)
@@ -737,6 +758,11 @@ class BattleEffects:
                 head = pos.z + fighter.character.body.height + DIZZY_ABOVE
                 spin = (self.ticks // DIZZY_TURN_TICKS) % DIZZY_FRAMES
                 self.fx.append(Fx("dizzy", Vec3(pos.x, pos.y, head), "gold", spin))
+            if napping(fighter):
+                pos = fighter.pos
+                head = pos.z + fighter.character.body.height * 0.75
+                step = (fighter.state_frame // SLEEP_STEP_TICKS) % SLEEP_FRAMES
+                self.fx.append(Fx("sleep", Vec3(pos.x, pos.y, head), "pale", step))
             self._observe_feet(fighter)
             speed = fighter.kb_vel.length()
             launched = fighter.hitstun > 0 and speed >= TRAIL_MIN_SPEED

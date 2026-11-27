@@ -159,6 +159,7 @@ def test_the_archetype_colours_are_the_ones_agreed() -> None:
         "heavyweight": theme.rgb("cd683d"),
         "rushdown": theme.rgb("f04f78"),
         "zoner": theme.rgb("905ea9"),
+        "featherweight": theme.rgb("a2a947"),  # lime (D-080)
     }
     players = set(theme.PLAYER_COLORS) | {theme.FOCUS}
     assert not players & set(bases.values()), "never a player's colour or the focus gold"

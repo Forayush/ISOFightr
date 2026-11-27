@@ -1,0 +1,21 @@
+# Nimbus: a second pat with both hooves that pushes away
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "jab2"
+kind = "jab"
+total = 22
+faf = 23
+
+[[windows]]
+frames = "3-5"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.6, 0.0, 0.9]   # forward, left, up
+  radius = 0.4
+  damage = 3.5
+  angle = 50
+  bkb = 40
+  kbg = 60
+
+[[motion]]
+frames = "1-2"
+velocity = [0.05, 0.0, 0.0]

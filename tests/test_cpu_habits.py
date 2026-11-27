@@ -176,13 +176,16 @@ def test_a_character_without_a_cpu_table_gets_a_style_from_its_data() -> None:
 def test_the_four_styles_differ_as_their_tables_say() -> None:
     styles = {
         c: style_for(load_character(c), knowledge_for(load_character(c)), 0)
-        for c in ("rook", "bramble", "zephyr", "mote")
+        for c in ("rook", "bramble", "zephyr", "mote", "nimbus")
     }
     assert styles["mote"].zoning > 1.25 > styles["rook"].zoning
     assert styles["zephyr"].aggression > styles["rook"].aggression > styles["bramble"].aggression
     assert styles["bramble"].stays_on_stage and not styles["zephyr"].stays_on_stage
     assert styles["zephyr"].air_bias > 1.2 > styles["bramble"].air_bias + 0.3
     assert {"nspecial", "sspecial", "dspecial"} <= styles["mote"].favourites
+    nimbus = styles["nimbus"]  # the featherweight lives in the air and keeps hail coming
+    assert nimbus.zoning > 1.15 and nimbus.air_bias > 1.2 and not nimbus.far
+    assert {"bair", "fair", "nspecial"} <= nimbus.favourites
 
 
 def test_temperament_makes_two_cpus_of_one_character_differ_a_little() -> None:

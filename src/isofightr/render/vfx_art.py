@@ -855,6 +855,37 @@ def _dizzy(colors: Family, variant: int, frame: int) -> Image.Image:
     return image
 
 
+SLEEP_FRAMES: Final[int] = 6
+"""Steps of the z's rising over a napping fighter's head (decision D-080)."""
+
+
+def _sleep(colors: Family, variant: int, frame: int) -> Image.Image:
+    """Little z's drifting up and to the side over a napping fighter (Nimbus's Static Nap,
+    decision D-080): three of them, smaller as they rise, one step higher each ``variant``,
+    the top one paler, with a drop shadow in the family's edge colour so they read on a
+    light sky."""
+    width, height = 15, 19
+    image = Image.new("RGBA", (width, height), TRANSPARENT)
+    core, mid, edge = colors
+    for index, size in enumerate((5, 4, 3)):
+        rise = (variant + index * SLEEP_FRAMES // 3) % SLEEP_FRAMES
+        left = 1 + index * 3 + rise // 2
+        top = height - 2 - size - 2 * rise - index * 2
+        if top < 1 or rise == SLEEP_FRAMES - 1:
+            continue
+        right, bottom = left + size - 1, top + size - 1
+        strokes = Image.new("L", image.size, 0)
+        draw = ImageDraw.Draw(strokes)
+        draw.line((left, top, right, top), fill=255)
+        draw.line((right, top, left, bottom), fill=255)
+        draw.line((left, bottom, right, bottom), fill=255)
+        shadow = Image.new("L", image.size, 0)
+        shadow.paste(strokes, (1, 1))
+        image.paste(edge, (0, 0), ImageChops.subtract(shadow, strokes))
+        image.paste(core if rise < SLEEP_FRAMES - 2 else mid, (0, 0), strokes)
+    return image
+
+
 ARRIVE_SIZE: Final[tuple[int, int]] = (21, 71)
 ARRIVE_FRAMES: Final[int] = 6
 
@@ -899,6 +930,7 @@ FX_KINDS.update(
         "tech": (4, 2),
         "shard": (4, 4),
         "dizzy": (1, 1),
+        "sleep": (1, 1),
     }
 )
 _FX_BUILDERS.update(
@@ -908,5 +940,6 @@ _FX_BUILDERS.update(
         "tech": _tech,
         "shard": _shard,
         "dizzy": _dizzy,
+        "sleep": _sleep,
     }
 )

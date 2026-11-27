@@ -1,0 +1,97 @@
+# Nimbus: Puff Up. It fluffs its wool out round and shoots upward, limbs spread, then
+# falls helpless (D-080).
+
+[[smears]]
+name = "fluff_r"
+joint = "origin"
+shape = "ball"
+centre = [0.42, 0.0, 0.95]
+radius = 0.2
+material = "wool"
+
+[[smears]]
+name = "fluff_l"
+joint = "origin"
+shape = "ball"
+centre = [-0.42, 0.0, 0.95]
+radius = 0.2
+material = "wool"
+
+[[smears]]
+name = "fluff_f"
+joint = "origin"
+shape = "ball"
+centre = [0.0, 0.38, 0.85]
+radius = 0.2
+material = "wool"
+
+[[smears]]
+name = "fluff_b"
+joint = "origin"
+shape = "ball"
+centre = [0.0, -0.38, 0.9]
+radius = 0.2
+material = "wool"
+
+[[smears]]
+name = "lift"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.55]
+r_in = 0.35
+r_out = 0.7
+a0 = 0.0
+a1 = 359.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 1
+use = "crouch"
+offset = [0.0, 0.0, -0.08]
+
+[[poses]]
+start = 5
+use = "air"
+shoulder_r = [0.0, -85.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 85.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+hip_r = [0.0, -35.0, 0.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [0.0, 35.0, 0.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+show = ["fluff_r", "fluff_l", "fluff_f", "fluff_b", "lift"]
+
+[[poses]]
+start = 9
+use = "air"
+shoulder_r = [0.0, -85.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 85.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+hip_r = [0.0, -35.0, 0.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [0.0, 35.0, 0.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+show = ["fluff_r", "fluff_l", "fluff_f", "fluff_b"]
+
+[[poses]]
+start = 16
+use = "tuck"
+show = ["fluff_f", "fluff_b"]
+
+[[poses]]
+start = 24
+use = "air"
+shoulder_r = [20.0, -40.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [20.0, 40.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]

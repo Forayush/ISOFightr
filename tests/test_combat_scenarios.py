@@ -825,7 +825,7 @@ def test_up_smash_can_kill_off_the_top_and_weak_moves_never_kill() -> None:
 # --- forward steps on ground attacks (decision D-059) -------------------------------------
 
 
-@pytest.mark.parametrize("character_id", ["rook", "bramble", "zephyr", "mote"])
+@pytest.mark.parametrize("character_id", ["rook", "bramble", "zephyr", "mote", "nimbus"])
 def test_forward_tilts_and_last_jabs_step_forward_before_they_hit(character_id: str) -> None:
     character = load_character(character_id)
     for move_id in ("ftilt", character.moveset.jab[-1]):

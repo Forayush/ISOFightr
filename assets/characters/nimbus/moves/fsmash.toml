@@ -1,0 +1,30 @@
+# Nimbus: a horn-charge headbutt; the horns are the sweet spot
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "fsmash"
+kind = "smash"
+total = 48
+faf = 49
+charge = { frame = 7, max_frames = 60, damage_mult = 1.4 }
+
+[[windows]]
+frames = "14-17"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.25, 0.0, 1.1]   # forward, left, up
+  radius = 0.5
+  damage = 16.0
+  angle = 40
+  bkb = 32
+  kbg = 100
+  [[windows.hitboxes]]
+  id = 1
+  offset = [0.7, 0.0, 1.0]   # forward, left, up
+  radius = 0.45
+  damage = 13.0
+  angle = 40
+  bkb = 28
+  kbg = 95
+
+[[motion]]
+frames = "10-15"
+velocity = [0.06, 0.0, 0.0]

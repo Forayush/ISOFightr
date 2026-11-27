@@ -77,8 +77,10 @@ CPU_SOAK_MAX_TICKS = 10 * 60 * TICK_RATE
 def test_cpu_versus_cpu_matches_end_without_soft_locks() -> None:
     """Plan note "15 - CPU AI" ("Testing"): four CPUs, random seeds and stages, no exceptions,
     no fighter stuck in one state for more than 20 seconds, and every match ends."""
-    characters = [load_character(name) for name in ("rook", "bramble", "zephyr", "mote")]
+    roster = [load_character(name) for name in ("rook", "bramble", "zephyr", "mote", "nimbus")]
     for number in range(CPU_SOAK_MATCHES):
+        # Four seats for five characters: each match one sits out, in turn (D-080).
+        characters = [roster[(number + seat) % len(roster)] for seat in range(4)]
         stage = load_stage(CPU_SOAK_STAGES[number % len(CPU_SOAK_STAGES)])
         levels = (9, 9, 9, 9) if number % 2 == 0 else (9, 7, 5, 3)
         report = run_cpu_match(

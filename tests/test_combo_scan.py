@@ -8,7 +8,7 @@ from isofightr.sim.combat import knockback as kb
 from isofightr.sim.combo_scan import best, scan, starters, table
 from isofightr.sim.move_def import MoveKind
 
-CHARACTERS = ("rook", "bramble", "zephyr", "mote")
+CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus")
 ROOK = load_character("rook")
 AT_0, AT_30, AT_60 = 0, 1, 2
 STARTERS_AT_30 = 4

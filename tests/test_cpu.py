@@ -28,7 +28,9 @@ from isofightr.sim.math3d import Vec2, Vec3
 from isofightr.sim.replay import Recorder, play_back
 from isofightr.sim.states.base import change_state
 
-CHARACTERS = ("rook", "bramble", "zephyr", "mote")
+CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus")
+FOUR = CHARACTERS[:4]
+"""Four seats: the matches that seat four players."""
 STAGES = (
     "sky_ruins",
     "final_plateau",
@@ -108,13 +110,13 @@ def test_move_knowledge_is_recorded_from_the_real_moves(character_id: str) -> No
     assert knowledge.jump_distance > 3.0
 
 
-def test_only_mote_has_a_projectile_long_enough_to_zone() -> None:
+def test_only_mote_and_nimbus_have_a_projectile_long_enough_to_zone() -> None:
     zoners = [
         c
         for c in CHARACTERS
         if knowledge_for(load_character(c)).projectile_reach >= config.CPU_ZONER_REACH
     ]
-    assert zoners == ["mote"]
+    assert zoners == ["mote", "nimbus"], "Nimbus's Hailstone reaches 9 units (D-080)"
 
 
 # --- terrain -------------------------------------------------------------------------------
@@ -149,24 +151,25 @@ def test_thinking_never_changes_the_match() -> None:
 def test_cpus_are_deterministic_for_a_seed() -> None:
     hashes = []
     for _ in range(2):
-        match, cpus = cpu_match("twin_isles", CHARACTERS, (9, 5, 3, 7), seed=11)
+        match, cpus = cpu_match("twin_isles", FOUR, (9, 5, 3, 7), seed=11)
         play(match, cpus, 1200)
         hashes.append(match.state_hash())
     assert hashes[0] == hashes[1]
-    match, cpus = cpu_match("twin_isles", CHARACTERS, (9, 5, 3, 7), seed=12)
+    match, cpus = cpu_match("twin_isles", FOUR, (9, 5, 3, 7), seed=12)
     play(match, cpus, 1200)
     assert match.state_hash() != hashes[0], "another seed plays differently"
 
 
+NIMBUS_STAGES = ("sky_ruins", "lily_pads", "storm_galleon")
+"""Nimbus's turns of the stages: the four keep the pairs they had before it (D-080)."""
+
+
 @pytest.mark.parametrize(
     ("stage", "character"),
-    list(
-        zip(
-            STAGES,
-            (*CHARACTERS, *CHARACTERS, *CHARACTERS)[: len(STAGES)],
-            strict=True,
-        )
-    ),
+    [
+        *zip(STAGES, (*FOUR, *FOUR, *FOUR)[: len(STAGES)], strict=True),
+        *((stage, "nimbus") for stage in NIMBUS_STAGES),
+    ],
 )
 def test_a_level_9_cpu_reaches_and_hits_a_standing_opponent(stage: str, character: str) -> None:
     match, cpus = cpu_match(stage, (character, "rook"), (9, 0))

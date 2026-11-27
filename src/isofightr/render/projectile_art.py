@@ -49,6 +49,10 @@ LAMP_FRAME: Final[Rgba] = _rgba("3e3546")
 RUNE: Final[Rgba] = _rgba("a884f3")
 RUNE_DARK: Final[Rgba] = _rgba("905ea9")
 RUNE_LIGHT: Final[Rgba] = _rgba("eaaded")
+ICE_DEEP: Final[Rgba] = _rgba("4d65b4")
+RAIN_ALPHA: Final[int] = 200
+RAIN_STREAKS: Final[tuple[int, ...]] = (7, 11, 15, 19, 23)
+"""Columns of a raincloud's rain (its picture is 31 wide)."""
 HALO_ALPHA: Final[int] = 96
 SHADOW_ALPHA: Final[int] = 110
 GLYPH_FILL_ALPHA: Final[int] = 80
@@ -96,6 +100,8 @@ LAMP: Final[Style] = Style(
     "lamp", 23, 4, 3, headed=False, family="gold", sheds="ribbon", shed_every=2
 )
 GLYPH: Final[Style] = Style("glyph", 39, 4, 8, headed=False, decal=True, height=19, family="rune")
+HAIL: Final[Style] = Style("hail", 15, 4, 3, headed=False, family="pale")
+RAINCLOUD: Final[Style] = Style("raincloud", 31, 4, 6, headed=False, family="pale")
 
 STYLES: Final[dict[tuple[str, str], Style]] = {
     ("rook", "nspecial"): CRESCENT,
@@ -104,6 +110,8 @@ STYLES: Final[dict[tuple[str, str], Style]] = {
     ("mote", "nspecial"): EMBER,
     ("mote", "sspecial"): LAMP,
     ("mote", "dspecial"): GLYPH,
+    ("nimbus", "nspecial"): HAIL,
+    ("nimbus", "sspecial"): RAINCLOUD,
 }
 """Which style the projectiles of a (character, move) get."""
 
@@ -340,6 +348,71 @@ def build_glyph(frame: int, player_index: int) -> Image.Image:
     return image
 
 
+def build_hail(frame: int) -> Image.Image:
+    """Nimbus's Hailstone (D-080): a chunk of ice, lit from above, that tumbles as it flies
+    (its facets turn from frame to frame)."""
+    size = HAIL.size
+    image = Image.new("RGBA", (size, size), TRANSPARENT)
+    draw = ImageDraw.Draw(image)
+    centre = (size - 1) / 2
+    spin = frame * math.pi / 6
+    radii = (1.0, 0.8, 0.95, 0.75, 1.0, 0.85)
+
+    def ring(scale: float) -> list[tuple[float, float]]:
+        points = []
+        for index, lump in enumerate(radii):
+            angle = spin + index * math.pi / 3
+            reach = (size / 2 - 1.5) * lump * scale
+            points.append((centre + math.cos(angle) * reach, centre + math.sin(angle) * reach))
+        return points
+
+    draw.polygon(ring(1.0), fill=SKY, outline=ICE_DEEP)
+    inner = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(inner).polygon(ring(0.8), fill=255)
+    low = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(low).rectangle((0, centre + 1, size, size), fill=255)
+    _paint(image, ImageChops.multiply(inner, low), BLUE)
+    high = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(high).ellipse((centre - 4, centre - 5, centre, centre - 1), fill=255)
+    _paint(image, ImageChops.multiply(inner, high), WHITE)
+    return image
+
+
+def build_raincloud(frame: int, player_index: int) -> Image.Image:
+    """Nimbus's Raincloud (D-080): a small grey cloud in the top of the picture, so it sits
+    over the head of whoever stands under it, with thin rain falling through the rest; the
+    rain moves down a little every frame. The streaks are see-through, never a wall."""
+    size = RAINCLOUD.size
+    image = Image.new("RGBA", (size, size), TRANSPARENT)
+    puffs = ((5, 4, 15, 12), (10, 1, 22, 11), (17, 3, 27, 12), (8, 6, 24, 13))
+    body = Image.new("L", (size, size), 0)
+    draw_body = ImageDraw.Draw(body)
+    for box in puffs:
+        draw_body.ellipse(box, fill=255)
+    grown = Image.new("L", (size, size), 0)
+    draw_grown = ImageDraw.Draw(grown)
+    for left, top, right, bottom in puffs:
+        draw_grown.ellipse((left - 1, top - 1, right + 1, bottom + 1), fill=255)
+    _paint(image, ImageChops.subtract(grown, body), STONE)
+    _paint(image, body, CLOUD)
+    underside = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(underside).rectangle((0, 10, size, 14), fill=255)
+    _paint(image, ImageChops.multiply(body, underside), STONE_LIGHT)
+    top = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(top).ellipse((11, 2, 18, 6), fill=255)
+    _paint(image, ImageChops.multiply(body, top), WHITE)
+    draw = ImageDraw.Draw(image)
+    red, green, blue, _ = BLUE
+    span = size - 16
+    for index, column in enumerate(RAIN_STREAKS):
+        start = 16 + (frame * 4 + index * 5) % span
+        draw.line(
+            (column, start, column, min(start + 3, size - 2)), fill=(red, green, blue, RAIN_ALPHA)
+        )
+    draw.point((16, 1), fill=player_color(player_index))
+    return image
+
+
 def build(style: Style, heading: int, frame: int, step: int, player_index: int) -> Image.Image:
     """Return the art of one projectile frame.
 
@@ -362,6 +435,10 @@ def build(style: Style, heading: int, frame: int, step: int, player_index: int) 
         return build_lamp(frame, player_index)
     if style is GLYPH:
         return build_glyph(frame, player_index)
+    if style is HAIL:
+        return build_hail(frame)
+    if style is RAINCLOUD:
+        return build_raincloud(frame, player_index)
     raise ValueError(f"no art for style {style.name!r}")
 
 

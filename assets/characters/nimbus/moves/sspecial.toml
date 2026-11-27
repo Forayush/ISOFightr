@@ -1,0 +1,27 @@
+# Nimbus: Raincloud, a small cloud puffed out along the stick that hangs and drips on whoever is under it
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "sspecial"
+name = "Raincloud"
+kind = "special"
+total = 36
+faf = 37
+landing_lag = 10
+script = "nimbus.side_special"   # aims along the stick (8-way)
+
+[[projectiles]]
+frame = 12
+speed = 0.0
+gravity = 0.0
+lifetime = 240
+ground = "slide"
+pierce = 4                   # five drips at most
+max_per_owner = 1
+reflectable = false
+  [projectiles.hitbox]
+  id = 0
+  offset = [2.5, 0.0, 1.6]   # forward, left, up: hangs at head height
+  radius = 0.75
+  damage = 2.0
+  angle = 80
+  fkb = 20
+  rehit = 30                 # a drip every half second

@@ -1,0 +1,52 @@
+# Nimbus: jab 1, a pat with the right hoof (D-080).
+
+[[smears]]
+name = "pat"
+joint = "origin"
+shape = "arc"
+centre = [0.15, 0.0, 0.85]
+r_in = 0.35
+r_out = 0.75
+a0 = -30.0
+a1 = 30.0
+thickness = 0.05
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "ready"
+shoulder_r = [-10.0, -10.0, 0.0]
+elbow_r = [60.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+
+[[poses]]
+start = 3
+use = "ready"
+shoulder_r = [88.0, 0.0, -10.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+show = ["pat"]
+chest = [-10.0, 0.0, 12.0]
+
+[[poses]]
+start = 6
+use = "ready"
+shoulder_r = [70.0, 0.0, -10.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+chest = [-6.0, 0.0, 8.0]
+
+[[poses]]
+start = 10
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]

@@ -1,0 +1,41 @@
+# Crouch: a lamb hunkered down into its wool, head low and peeking up, hooves tucked in
+# and the tail tuft out behind, breathing slowly (decisions D-069, D-080).
+# crouch_enter, crouch_exit and the down tilt start or end on its first pose.
+loop = true
+fps = 4
+
+[[poses]]
+use = "crouch"
+offset = [0.0, 0.0, -0.35]
+chest = [-40.0, 0.0, -4.0]
+head = [26.0, 0.0, -4.0]
+cape = [18.0, 0.0, 0.0]
+shoulder_r = [-20.0, -15.0, -10.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [-20.0, 15.0, 10.0]
+elbow_l = [30.0, 0.0, 0.0]
+hip_r = [100.0, 0.0, -8.0]
+knee_r = [-150.0, 0.0, 0.0]
+ankle_r = [50.0, 0.0, 0.0]
+hip_l = [95.0, 0.0, 14.0]
+knee_l = [-148.0, 0.0, 0.0]
+ankle_l = [53.0, 0.0, -8.0]
+
+[[poses]]
+use = "crouch"
+offset = [0.0, 0.0, -0.36]
+chest = [-42.0, 0.0, -4.0]
+head = [27.0, 0.0, -4.0]
+cape = [15.0, 0.0, 3.0]
+shoulder_r = [-20.0, -15.0, -10.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [-20.0, 15.0, 10.0]
+elbow_l = [30.0, 0.0, 0.0]
+hip_r = [102.0, 0.0, -8.0]
+knee_r = [-154.0, 0.0, 0.0]
+ankle_r = [52.0, 0.0, 0.0]
+hip_l = [97.0, 0.0, 14.0]
+knee_l = [-152.0, 0.0, 0.0]
+ankle_l = [55.0, 0.0, -8.0]

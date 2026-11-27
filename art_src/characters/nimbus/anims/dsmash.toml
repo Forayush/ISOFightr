@@ -1,0 +1,76 @@
+# Nimbus: down smash, a hop and a double hoof stomp, front and back (D-080).
+
+[[smears]]
+name = "quake_f"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.08]
+r_in = 0.6
+r_out = 1.25
+a0 = -45.0
+a1 = 45.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+
+[[smears]]
+name = "quake_b"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.08]
+r_in = 0.6
+r_out = 1.25
+a0 = 135.0
+a1 = 225.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 1
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+
+[[poses]]
+start = 5
+use = "tuck"
+offset = [0.0, 0.0, 0.2]
+
+[[poses]]
+start = 12
+use = "ready"
+shoulder_r = [0.0, -85.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [0.0, 85.0, 0.0]
+elbow_l = [0.0, 0.0, 0.0]
+show = ["quake_f", "quake_b"]
+offset = [0.0, 0.0, -0.04]
+hip_r = [55.0, 0.0, 0.0]
+knee_r = [0.0, 0.0, 0.0]
+hip_l = [-45.0, 0.0, 0.0]
+knee_l = [0.0, 0.0, 0.0]
+chest = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 15
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
+offset = [0.0, 0.0, -0.04]
+hip_r = [45.0, 0.0, 0.0]
+hip_l = [-35.0, 0.0, 0.0]
+
+[[poses]]
+start = 30
+use = "ready"
+shoulder_r = [15.0, -20.0, 0.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [15.0, 20.0, 0.0]
+elbow_l = [30.0, 0.0, 0.0]
