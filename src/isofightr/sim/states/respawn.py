@@ -89,6 +89,7 @@ class Revival(State):
         fighter.air_dodge_used = False
         fighter.ledge_grabs = 0
         fighter.ledge_cooldown = 0
+        fighter.regrab_guard = 0
         fighter.air_jumps_left = fighter.character.movement.air_jumps
         fighter.buffer.clear()
         centre = match.stage.respawn_point()

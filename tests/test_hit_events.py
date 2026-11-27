@@ -265,7 +265,8 @@ def test_a_replay_recorded_before_the_new_events_still_verifies() -> None:
     sweetspot and multi-hit fields and the launch event: event data only, so it plays back
     to the same state (the goldens check the same). Its final hash was re-recorded once, with
     the goldens, when the crouch changed the sim (M18 group 1, D-069): its random input holds
-    down on the ground."""
+    down on the ground; and again when thrown fighters got a regrab guard (M24 group 1, D-081),
+    which joins the state hash."""
     replay = load_replay(FIXTURES / "replay_before_m17_events.json")
     assert play_back(match_for(replay), replay)
 

@@ -176,6 +176,10 @@ GRAB_HOLD_PER_DAMAGE: Final[float] = 1.7
 GRAB_MASH_FRAMES: Final[int] = 4
 """Frames each new input by the victim takes off the hold."""
 GRAB_RELEASE_FRAMES: Final[int] = 30
+THROW_REGRAB_GRACE: Final[int] = 10
+"""A thrown fighter cannot be grabbed again until this many frames after its throw's
+hitstun ends: time to jump, shield or dodge away, so no throw chains into a regrab
+(decision D-081: Zephyr's down throw regrabbed 16 times in a row, Bramble's 12)."""
 """Lag for both fighters after a grab release or a grab clash."""
 GRAB_RELEASE_SPEED: Final[float] = 0.06
 """Speed the two are pushed apart at on release."""

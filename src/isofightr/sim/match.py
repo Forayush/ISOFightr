@@ -402,6 +402,8 @@ class Match:
             fighter.tech_window -= 1
         if fighter.tech_lockout > 0:
             fighter.tech_lockout -= 1
+        if fighter.regrab_guard > 0 and fighter.hitstun == 0 and fighter.launch is None:
+            fighter.regrab_guard -= 1  # the grace counts once the throw's stun is over
         if fighter.dodge_stale_timer > 0:
             fighter.dodge_stale_timer -= 1
             if fighter.dodge_stale_timer == 0:
@@ -628,6 +630,7 @@ def _canonical_fighter(fighter: Fighter) -> tuple[object, ...]:
         fighter.grab_timer,
         fighter.pummel_cooldown,
         fighter.throw_id,
+        fighter.regrab_guard,
         fighter.ledge,
         _canonical_vec2(fighter.ledge_point),
         fighter.ledge_cooldown,

@@ -197,6 +197,8 @@ class Fighter:
     """Frames left before a held fighter breaks free (counted on the grabber)."""
     pummel_cooldown: int = 0
     throw_id: str = ""
+    regrab_guard: int = 0
+    """Frames a thrown fighter still cannot be grabbed once its hitstun is over (D-081)."""
     """The throw being performed while in the ``THROW`` state."""
     ledge: int = NO_LEDGE
     """Index of the stage ledge line being hung from or climbed."""

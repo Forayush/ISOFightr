@@ -11,7 +11,7 @@
     ],
     "seed": 3,
     "ticks": 2000,
-    "hash": "e93af2a0183e2dc8439ec2b5f1583b86"
+    "hash": "dfddb54633f20e5b9c63cc8b5d7a4138"
   },
   {
     "stage": "lily_pads",
@@ -29,7 +29,7 @@
     ],
     "seed": 4,
     "ticks": 1500,
-    "hash": "78cdf16d2bd4a1288bd3cd0c4312c524"
+    "hash": "93779a02f4e3bdb3db83f7fc75b5dbb8"
   },
   {
     "stage": "storm_galleon",
@@ -43,7 +43,7 @@
     ],
     "seed": 5,
     "ticks": 2000,
-    "hash": "6e84b16ef93ffe808377b454f18aac2c"
+    "hash": "db0817170af91eea5a7c3a337b83dadf"
   },
   {
     "stage": "twin_isles",
@@ -59,6 +59,6 @@
     ],
     "seed": 6,
     "ticks": 2000,
-    "hash": "b8399184e5cf3ceb6d1abf13a33c2823"
+    "hash": "cb296af6ba282c93b40e2ddd850ad99c"
   }
 ]

@@ -29,7 +29,13 @@ if TYPE_CHECKING:
 GRABBING_STATES = {StateId.GRAB: False, StateId.DASH_GRAB: True}
 """States with a grab box, and whether each uses the dash grab."""
 UNGRABBABLE_STATES = frozenset(
-    {StateId.GRAB_HOLD, StateId.GRABBED, StateId.THROW, StateId.GRAB_RELEASE}
+    {
+        StateId.GRAB_HOLD,
+        StateId.GRABBED,
+        StateId.THROW,
+        StateId.GRAB_RELEASE,
+        StateId.KNOCKDOWN,  # a fighter lying down is never grabbed (D-081)
+    }
 )
 STANDING_KINDS = (GroundKind.CELL, GroundKind.PLATFORM)
 THROW_HITLAG = 1
@@ -62,6 +68,7 @@ def can_be_grabbed(target: Fighter) -> bool:
         and not target.intangible
         and not target.invincible
         and target.launch is None
+        and target.regrab_guard == 0
         and target.state not in UNGRABBABLE_STATES
     )
 
@@ -119,6 +126,7 @@ def apply_throw(match: Match, grabber: Fighter, target: Fighter, throw: ThrowDef
     )
     target.sdi_mult = 0.0
     target.hitlag = THROW_HITLAG
+    target.regrab_guard = c.THROW_REGRAB_GRACE
     target.last_knockback = knockback
     grabber.dodge_stale = 0
     match.events.append(
