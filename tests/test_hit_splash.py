@@ -363,7 +363,8 @@ def test_the_splash_replaces_the_spark_and_the_streak_unless_off() -> None:
     del full
     effects = BattleEffects(hit_effects=HIT_EFFECTS_FULL)
     effects.consume([hit_event(), ClankEvent(0, CONTACT)])
-    assert len(effects.sparks) == 1, "only the clank: hits get the splash"
+    assert effects.sparks == [], "hits get the splash, a clank its burst (decision D-079)"
+    assert [effect.kind for effect in effects.fx] == ["clank"]
     assert len(effects.splashes.splashes) == 1
 
 

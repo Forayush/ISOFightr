@@ -14,12 +14,26 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from isofightr.render.crouch_motion import CrouchMotion
+from isofightr.render.dust import (
+    DEFAULT_DUST,
+    TOWARD_CAMERA,
+    Arrival,
+    DustPuff,
+    GroundRing,
+    burst,
+)
 from isofightr.render.ground_items import ProjectileLooks
 from isofightr.render.hit_splash import GuardSplash, HitSplash, HitSplashes, tier_of
 from isofightr.render.hurt_motion import HurtMotion
 from isofightr.render.iso import project
 from isofightr.render.splash_art import has_art
-from isofightr.render.vfx_art import CRACK_ALPHAS, FX_KINDS, WHIRL_FRAMES, fx_lifetime
+from isofightr.render.vfx_art import (
+    CRACK_ALPHAS,
+    DIZZY_FRAMES,
+    FX_KINDS,
+    WHIRL_FRAMES,
+    fx_lifetime,
+)
 from isofightr.settings import HIT_EFFECTS_FULL, HIT_EFFECTS_OFF
 from isofightr.sim.combat.constants import LAUNCH_SNAP
 from isofightr.sim.combat.knockback import launch_vector
@@ -37,6 +51,7 @@ from isofightr.sim.events import (
     LandEvent,
     LaunchEvent,
     LedgeGrabEvent,
+    RespawnEvent,
     ShieldBreakEvent,
     ShieldHitEvent,
     ShockwaveEvent,
@@ -44,24 +59,41 @@ from isofightr.sim.events import (
     WallBounceEvent,
 )
 from isofightr.sim.fighter import NO_LEDGE, Fighter, Launch, StateId
-from isofightr.sim.math3d import ZERO3, Vec3
+from isofightr.sim.math3d import ZERO3, Vec2, Vec3
 from isofightr.sim.move_def import Effect, MoveKind
 from isofightr.sim.projectile import Projectile
 from isofightr.sim.stage import Stage
 from isofightr.ui.hud_reaction import HudReactions
 
-# --- Dust, trails, rings and KO blasts (M8) --------------------------------------------------
+# --- Dust, trails, rings and KO blasts (M8; dust and rings redone in decision D-079) ----------
 EFFECT_FRAME_TICKS: Final[int] = 3
-"""Ticks each frame of a puff, trail puff or ring is shown."""
-PUFF_FRAMES: Final[int] = 4
+"""Ticks each frame of a trail puff is shown."""
 TRAIL_FRAMES: Final[int] = 4
-RING_FRAMES: Final[int] = 4
-KO_BLAST_FRAME_TICKS: Final[int] = 6
-KO_BLAST_FRAMES: Final[int] = 5
+KO_BLAST_FRAME_TICKS: Final[int] = 5
+KO_BLAST_FRAMES: Final[int] = 7
+KO_FLASH_TICKS: Final[int] = 2
+"""A KO flashes the screen white this many ticks, fading (decision D-079; never with
+reduce flashing): the art direction's "brief screen flash", never built before."""
+SHARDS: Final[int] = 8
+"""Splinters a breaking shield throws (decision D-079)."""
+SHARD_SPEED: Final[float] = 0.09
+SHARD_RISE: Final[float] = 0.08
+SHARD_GRAVITY: Final[float] = 0.012
+"""How a splinter flies: out, up, and falling back (units a tick, and a tick squared)."""
+DIZZY_TURN_TICKS: Final[int] = 3
+"""Ticks between steps of the stars circling a dizzy fighter's head."""
+DIZZY_ABOVE: Final[float] = 0.3
+"""How far above the top of the body the stars circle, in units."""
+ARRIVE_BEHIND: Final[float] = 0.3
+"""How far behind a respawning fighter (away from the camera) its column of light stands,
+so the depth sorter draws the fighter in front of it."""
 LAND_DUST_FALL_SPEED: Final[float] = 0.05
 """Landings faster than this (units per frame) raise dust."""
 LAND_RING_FALL_SPEED: Final[float] = 0.22
-"""Landings faster than this (a fast fall or a launch into the ground) send out a ring."""
+"""Landings faster than this (a fast fall or a launch into the ground) raise a heavy burst
+and send out a ring."""
+RUN_DUST_EVERY: Final[int] = 8
+"""A running fighter's feet kick up a puff this often (decision D-079)."""
 TRAIL_MIN_SPEED: Final[float] = 0.12 * LAUNCH_SNAP
 """A fighter in hitstun moving faster than this (units per frame) leaves a smoke trail
 (scaled with the launch speed, so the same launches leave one as before decision D-066)."""
@@ -69,10 +101,23 @@ TRAIL_FIERY_KNOCKBACK: Final[float] = 150.0
 """A launch this strong leaves a fiery trail (a likely KO)."""
 TRAIL_EVERY: Final[int] = 3
 """Ticks between trail puffs."""
+TRAIL_EVERY_FAST: Final[int] = 2
+"""Ticks between trail puffs of a launch at least twice ``TRAIL_MIN_SPEED`` (decision
+D-079: a faster flight leaves a denser trail)."""
+TRAIL_EMBER_EVERY: Final[int] = 2
+"""Every this many puffs, a fiery trail also throws an ember."""
+TRAIL_EMBER_DRIFT: Final[float] = 0.012
+"""How fast a fiery trail's embers drift up and off, in units a tick."""
 TRAIL_BODY_HEIGHT: Final[float] = 1.2
-DUST_BEHIND: Final[float] = 0.4
-"""How far behind a dashing fighter's feet its dust appears, in units."""
-DUST_STATES: Final[frozenset[StateId]] = frozenset({StateId.DASH, StateId.SKID, StateId.RUN_TURN})
+TRAIL_BEHIND: Final[float] = 0.6
+"""A trail puff starts this far behind the fighter along its flight, so it never covers
+the fighter it trails (decision D-079)."""
+DUST_STARTS: Final[dict[StateId, str]] = {
+    StateId.DASH: "kick",
+    StateId.SKID: "skid",
+    StateId.RUN_TURN: "turn",
+}
+"""The dust burst thrown when each of these states starts (``dust.BURSTS``)."""
 
 # --- Hit sparks ----------------------------------------------------------------------------
 SPARK_TIER_KNOCKBACK: Final[tuple[float, ...]] = (40.0, 80.0, 150.0)
@@ -98,6 +143,11 @@ AFTERIMAGE_ALPHAS: Final[tuple[int, ...]] = (120, 80, 45)
 """The copies' opacity, nearest the victim first; all of it fades over ``AFTERIMAGE_TICKS``."""
 AFTERIMAGE_FADE_STEPS: Final[int] = 4
 """The fade goes in this many steps (each step is a picture, cached)."""
+DASH_AFTERIMAGE_ALPHAS: Final[tuple[int, ...]] = (110, 70, 40)
+"""The copies a fast special leaves behind its fighter (decision D-079: before, a row of
+dots), nearest first."""
+DASH_AFTERIMAGE_FADE: Final[int] = 6
+"""Ticks the copies take to fade once the special stops moving fast."""
 STREAK_FRAME_TICKS: Final[int] = 4
 STREAK_FRAMES: Final[int] = 2
 STREAK_ANGLES: Final[int] = 16
@@ -129,8 +179,9 @@ HIT_FLASH_FRAMES: Final[int] = 2
 """The impact flash: the victim is solid white for this many ticks from the moment a hit
 lands, however long the freeze (decision D-066; the rest of the freeze shows the impact
 pose)."""
-COUNTER_FLASH_FRAMES: Final[int] = 6
-"""A fighter that was just hit is drawn white for this many ticks."""
+COUNTER_FLASH_FRAMES: Final[int] = 2
+"""A fighter whose counter caught a hit is drawn white for this many ticks: as long as a
+hit's flash (decision D-079; it was 6), then the gold pop and glint carry it."""
 HUD_POP_FRAMES: Final[int] = 10
 """The damage number jumps for this many ticks after a hit."""
 HUD_POP_DAMAGE_PER_PIXEL: Final[float] = 4.0
@@ -147,6 +198,12 @@ CHARGE_GLOW_HEIGHT: Final[float] = 1.35
 """Where a charge glows: in front of the fighter, about hand height."""
 CHARGE_GLOW_LEVELS: Final[int] = 4
 CHARGE_PULSE_TICKS: Final[int] = 3
+GATHER_EVERY: Final[int] = 3
+"""A charge draws a spark in toward the hand this often (two at once from half charge)."""
+GATHER_REACH: Final[float] = 0.95
+"""How far from the hand a gathering spark starts, in units (across the screen and up)."""
+GATHER_TURN: Final[float] = 2.399963
+"""Radians between one gathering spark's start and the next (the golden angle)."""
 CHARACTER_FAMILIES: Final[dict[str, str]] = {
     "rook": "pale",
     "bramble": "stone",
@@ -155,9 +212,12 @@ CHARACTER_FAMILIES: Final[dict[str, str]] = {
 }
 """Colour family of each character's own move effects (others get the default)."""
 DEFAULT_FAMILY: Final[str] = "pale"
+SCREEN_ACROSS: Final[Vec2] = Vec2(math.sqrt(0.5), -math.sqrt(0.5))
+"""The world direction that runs straight across the screen, left to right."""
+DUST_IDS_PER_BURST: Final[int] = 16
+"""Puff ids per dust burst: a burst's puffs are numbered from its number times this."""
 SPECIAL_TRAIL_SPEED: Final[float] = 0.16
 """A special that moves its fighter at least this far per tick leaves a trail."""
-SPECIAL_TRAIL_EVERY: Final[int] = 2
 SPECIAL_DUST_EVERY: Final[int] = 6
 """A grounded dash kicks up dust this often."""
 BODY_CENTRE_HEIGHT: Final[float] = 1.2
@@ -218,6 +278,8 @@ class Fx:
     velocity: Vec3 = ZERO3
     """World units per tick."""
     age: int = 0
+    gravity: float = 0.0
+    """How fast it falls faster, in units a tick squared (a shield's splinters)."""
 
     @property
     def frame(self) -> int:
@@ -228,7 +290,10 @@ class Fx:
     @property
     def at(self) -> Vec3:
         """Where it is now."""
-        return self.position + self.velocity * float(self.age)
+        moved = self.position + self.velocity * float(self.age)
+        if self.gravity:
+            moved = moved - Vec3(0.0, 0.0, self.gravity * self.age * (self.age + 1) / 2)
+        return moved
 
 
 @dataclass(slots=True)
@@ -285,20 +350,6 @@ class Streak:
 
 
 @dataclass(slots=True)
-class Puff:
-    """A dust puff on the ground (``size`` is ``"small"`` or ``"big"``)."""
-
-    position: Vec3
-    size: str
-    age: int = 0
-
-    @property
-    def frame(self) -> int:
-        """Which animation frame to show."""
-        return min(self.age // EFFECT_FRAME_TICKS, PUFF_FRAMES - 1)
-
-
-@dataclass(slots=True)
 class TrailPuff:
     """One puff of a launched fighter's smoke trail."""
 
@@ -310,19 +361,6 @@ class TrailPuff:
     def frame(self) -> int:
         """Which animation frame to show."""
         return min(self.age // EFFECT_FRAME_TICKS, TRAIL_FRAMES - 1)
-
-
-@dataclass(slots=True)
-class Ring:
-    """A shockwave ring spreading on the ground."""
-
-    position: Vec3
-    age: int = 0
-
-    @property
-    def frame(self) -> int:
-        """Which animation frame to show."""
-        return min(self.age // EFFECT_FRAME_TICKS, RING_FRAMES - 1)
 
 
 @dataclass(slots=True)
@@ -416,6 +454,19 @@ def streak_angle(launch: Launch) -> int:
     return round(turn * STREAK_ANGLES) % STREAK_ANGLES
 
 
+def _small_burst(event: Event) -> tuple[str, str]:
+    """The small burst (an effect kind and family) for an event that gets the smallest
+    spark with hit effects off (decision D-079): a tech flashes, a wall bounce knocks up
+    stone, a ledge grab glints, a grab clash clanks."""
+    if isinstance(event, TechEvent):
+        return ("tech", "pale")
+    if isinstance(event, WallBounceEvent):
+        return ("burst_hit", "stone")
+    if isinstance(event, LedgeGrabEvent):
+        return ("catch", "pale")
+    return ("clank", "pale")
+
+
 def _small_spark_at(event: Event) -> Vec3 | None:
     """Return where an event gets the smallest spark, or ``None`` if it gets none: a tech,
     wall bounce, ledge grab, grab clash, or a projectile ending."""
@@ -436,9 +487,17 @@ class BattleEffects:
     """Ticks of white flash left, by player index."""
     hud_pop: dict[int, tuple[int, int]] = field(default_factory=dict)
     """``(ticks left, pixels)`` of damage-number pop, by player index."""
-    puffs: list[Puff] = field(default_factory=list)
+    puffs: list[DustPuff] = field(default_factory=list)
+    """Dust standing in the world (decision D-079), sorted with the fighters."""
     trails: list[TrailPuff] = field(default_factory=list)
-    rings: list[Ring] = field(default_factory=list)
+    rings: list[GroundRing] = field(default_factory=list)
+    """Rings spreading on the ground (decision D-079), drawn as ground items."""
+    dust_ramp: str = DEFAULT_DUST
+    """The stage's dust (``Stage.dust``), learned in ``observe``."""
+    _bursts: int = 0
+    """Dust bursts and rings so far: numbers each one (its puffs' ids and jitter)."""
+    _families: dict[int, str] = field(default_factory=dict)
+    """Each player's colour family, learned in ``observe`` (for their air-jump rings)."""
     blasts: list[KoBlast] = field(default_factory=list)
     streaks: list[Streak] = field(default_factory=list)
     fx: list[Fx] = field(default_factory=list)
@@ -474,6 +533,16 @@ class BattleEffects:
     _tick_events: list[Event] = field(default_factory=list)
     """This tick's events, until ``observe`` hands them to ``hurt`` (its hits describe a
     freeze: where the hit landed, how hard it was, its effect)."""
+    arrivals: list[Arrival] = field(default_factory=list)
+    """Columns of light where fighters came back (decision D-079), standing in the world."""
+    ko_flash: int = 0
+    """Ticks of a KO's screen flash left (decision D-079)."""
+    _colours: dict[int, int] = field(default_factory=dict)
+    """Each player's colour, learned in ``observe`` (for their respawn's light)."""
+    _dash_paths: dict[int, list[Vec3]] = field(default_factory=dict)
+    """Where each fighter moving fast in a special has been (its afterimages, D-079)."""
+    _dash_fading: dict[int, int] = field(default_factory=dict)
+    """Ticks each finished dash's afterimages have been fading."""
     hit_effects: str = HIT_EFFECTS_FULL
     """How hits look (``settings.HIT_EFFECTS``, decision D-068): ``off`` is the spark and the
     launch streak as they were before the hit splash; ``minimal`` and ``full`` show a hit
@@ -535,7 +604,10 @@ class BattleEffects:
                 if self.hit_effects != HIT_EFFECTS_OFF:
                     self._react_to_launch(event, self.splashes.launch(event))
             elif isinstance(event, ClankEvent):
-                self.sparks.append(Spark(event.position, CLANK_SPARK_TIER, Effect.NORMAL))
+                if self.hit_effects == HIT_EFFECTS_OFF:
+                    self.sparks.append(Spark(event.position, CLANK_SPARK_TIER, Effect.NORMAL))
+                else:
+                    self.fx.append(Fx("clank", event.position, "gold"))
             elif isinstance(event, ShieldHitEvent):
                 if self.hit_effects == HIT_EFFECTS_OFF:
                     tier = PARRY_SPARK_TIER if event.parried else SHIELD_SPARK_TIER
@@ -548,40 +620,62 @@ class BattleEffects:
                 if event.parried:
                     self.shake.start(PARRY_SHAKE_PIXELS)
             elif isinstance(event, ShieldBreakEvent):
-                self.sparks.append(Spark(event.position, SHIELD_BREAK_SPARK_TIER, Effect.ICE))
+                if self.hit_effects == HIT_EFFECTS_OFF:
+                    spark = Spark(event.position, SHIELD_BREAK_SPARK_TIER, Effect.ICE)
+                    self.sparks.append(spark)
+                else:  # the event is at the feet; the bubble was round the body
+                    self._shatter(event.position + Vec3(0.0, 0.0, BODY_CENTRE_HEIGHT))
                 self.shake.start(SHIELD_BREAK_SHAKE_PIXELS)
             elif isinstance(event, CounterEvent):
                 self.flash[event.player] = COUNTER_FLASH_FRAMES
                 self.shake.start(PARRY_SHAKE_PIXELS)
-                self.sparks.append(Spark(event.position, PARRY_SPARK_TIER, Effect.NORMAL))
+                if self.hit_effects == HIT_EFFECTS_OFF:
+                    spark = Spark(event.position, PARRY_SPARK_TIER, Effect.NORMAL)
+                    self.sparks.append(spark)
+                else:
+                    self.fx.append(Fx("clank", event.position, "gold"))
                 self.fx.append(Fx("pop", event.position, "gold"))
             elif isinstance(event, KoEvent):
                 self.shake.start(KO_SHAKE_PIXELS)
+                self.ko_flash = KO_FLASH_TICKS
                 self.flash.pop(event.player, None)
                 self.blasts.append(KoBlast(event.player, event.position, event.normal))
             elif isinstance(event, LandEvent):
                 if event.fall_speed >= LAND_DUST_FALL_SPEED:
                     big = event.fall_speed >= LAND_RING_FALL_SPEED
-                    self.puffs.append(Puff(event.position, "big" if big else "small"))
+                    self._dust("heavy" if big else "land", event.position)
                     if big:
-                        self.rings.append(Ring(event.position))
+                        self._ring(event.position, "dust")
             elif isinstance(event, JumpEvent) and event.kind is not JumpKind.AIR:
-                self.puffs.append(Puff(event.position, "small"))
+                self._dust("hop", event.position)
             elif isinstance(event, BounceEvent):
-                self.puffs.append(Puff(event.position, "small"))
-                self.rings.append(Ring(event.position))
+                self._dust("land", event.position)
+                self._ring(event.position, "dust")
             elif isinstance(event, JumpEvent):
-                self.fx.append(Fx("air_ring", event.position, "wind"))
+                family = self._families.get(event.player, "wind")
+                self.fx.append(Fx("air_ring", event.position, family))
+            elif isinstance(event, RespawnEvent):
+                colour = self._colours.get(event.player, event.player)
+                back = TOWARD_CAMERA * -ARRIVE_BEHIND
+                at = event.position + Vec3(back.x, back.y, 0.0)
+                self.arrivals.append(Arrival(self._bursts, at, colour))
+                self._bursts += 1
             elif isinstance(event, ShockwaveEvent):
-                self.rings.append(Ring(event.position))
-                self.puffs.append(Puff(event.position, "big"))
+                self._ring(event.position, "shock")
+                self._dust("slam", event.position)
                 self.shake.start(SHOCKWAVE_SHAKE_PIXELS)
             else:
                 point = _small_spark_at(event)
-                if point is not None:
+                if point is None:
+                    pass
+                elif self.hit_effects == HIT_EFFECTS_OFF:
                     self.sparks.append(Spark(point, SMALL_SPARK_TIER, Effect.NORMAL))
+                else:
+                    kind, family = _small_burst(event)
+                    self.fx.append(Fx(kind, point, family))
                 if isinstance(event, TechEvent) and not event.wall:
-                    self.rings.append(Ring(event.position))
+                    self._ring(event.position, "tech")
+                    self._dust("tech", event.position)
 
     def set_hit_effects(self, mode: str) -> None:
         """Switch the "Hit effects" setting mid-match (the training menu): splashes and card
@@ -618,6 +712,8 @@ class BattleEffects:
         is the match frame (the hit poses hash it; the effects' own tick count without it)."""
         fighters = list(fighters)
         match_frame = self.ticks if frame is None else frame
+        if stage is not None:
+            self.dust_ramp = stage.dust or DEFAULT_DUST
         self.hurt.step(fighters, self._tick_events, match_frame)
         self.crouch.step(fighters)
         self._tick_events = []
@@ -632,18 +728,28 @@ class BattleEffects:
             self._observe_combo(fighter)
             self._observe_charge(fighter)
             self._observe_special(fighter, stage)
-            if fighter.state in DUST_STATES and fighter.state_frame == 1:
-                facing = fighter.facing.world
-                behind = -DUST_BEHIND if fighter.state is StateId.DASH else DUST_BEHIND
+            self._families[fighter.player_index] = CHARACTER_FAMILIES.get(
+                fighter.character.id, DEFAULT_FAMILY
+            )
+            self._colours[fighter.player_index] = fighter.color_index
+            if fighter.state is StateId.DIZZY and fighter.in_play:
                 pos = fighter.pos
-                at = Vec3(pos.x + facing.x * behind, pos.y + facing.y * behind, pos.z)
-                self.puffs.append(Puff(at, "small"))
-            launched = fighter.hitstun > 0 and fighter.kb_vel.length() >= TRAIL_MIN_SPEED
-            if launched and self.ticks % TRAIL_EVERY == 0:
+                head = pos.z + fighter.character.body.height + DIZZY_ABOVE
+                spin = (self.ticks // DIZZY_TURN_TICKS) % DIZZY_FRAMES
+                self.fx.append(Fx("dizzy", Vec3(pos.x, pos.y, head), "gold", spin))
+            self._observe_feet(fighter)
+            speed = fighter.kb_vel.length()
+            launched = fighter.hitstun > 0 and speed >= TRAIL_MIN_SPEED
+            every = TRAIL_EVERY_FAST if speed >= 2 * TRAIL_MIN_SPEED else TRAIL_EVERY
+            if launched and self.ticks % every == 0:
                 pos = fighter.pos
                 fiery = fighter.last_knockback >= TRAIL_FIERY_KNOCKBACK
-                at = Vec3(pos.x, pos.y, pos.z + TRAIL_BODY_HEIGHT)
+                behind = fighter.kb_vel * (-TRAIL_BEHIND / speed)
+                at = Vec3(pos.x, pos.y, pos.z + TRAIL_BODY_HEIGHT) + behind
                 self.trails.append(TrailPuff(at, fiery))
+                if fiery and len(self.trails) % TRAIL_EMBER_EVERY == 0:
+                    drift = Vec3(0.0, 0.0, TRAIL_EMBER_DRIFT)
+                    self.fx.append(Fx("ember", at, "fire", len(self.trails) % 3, drift))
 
     def observe_projectiles(
         self, projectiles: Iterable[Projectile], looks: ProjectileLooks
@@ -683,7 +789,10 @@ class BattleEffects:
             if projectile_id in alive:
                 continue
             if not seen.styled:
-                self.sparks.append(Spark(seen.position, SMALL_SPARK_TIER, Effect.NORMAL))
+                if self.hit_effects == HIT_EFFECTS_OFF:
+                    self.sparks.append(Spark(seen.position, SMALL_SPARK_TIER, Effect.NORMAL))
+                else:
+                    self.fx.append(Fx("burst_hit", seen.position, "pale"))
                 continue
             self.fx.append(Fx(self._end_kind(seen), seen.position, seen.family))
         self._projectiles = alive
@@ -723,10 +832,72 @@ class BattleEffects:
         share = min(fighter.charge_frames / move.charge.max_frames, 1.0)
         level = min(CHARGE_GLOW_LEVELS - 1, int(share * CHARGE_GLOW_LEVELS))
         self.fx.append(Fx("glow", hand, family, variant=level * 2 + pulse))
+        if share < 1.0 and fighter.charge_frames % GATHER_EVERY == 0:
+            self._gather(hand, family, fighter.charge_frames, 2 if share >= 0.5 else 1)
         full = share >= 1.0
         if full and not self._charged.get(player, False):
             self.fx.append(Fx("pop", hand, family))
         self._charged[player] = full
+
+    def _shatter(self, at: Vec3) -> None:
+        """A shield breaking (decision D-079): a ring pops and splinters of it fly out and
+        fall, all round."""
+        self.fx.append(Fx("pop", at, "pale"))
+        for index in range(SHARDS):
+            turn = 2.0 * math.pi * index / SHARDS
+            out = SCREEN_ACROSS * math.cos(turn) + TOWARD_CAMERA * math.sin(turn)
+            velocity = Vec3(out.x * SHARD_SPEED, out.y * SHARD_SPEED, SHARD_RISE)
+            self.fx.append(Fx("shard", at, "pale", index % 4, velocity, gravity=SHARD_GRAVITY))
+
+    def screen_flash(self) -> int:
+        """How strong the screen flash is now (``EffectRenderer``'s white veil): a critical
+        hit's (decision D-068) or a KO's (D-079), never with reduce flashing."""
+        if self.splashes.calm:
+            return 0
+        return max(self.splashes.screen_flash(), self.ko_flash)
+
+    def _observe_feet(self, fighter: Fighter) -> None:
+        """Dust from the feet (decision D-079): a kick when a dash starts, a spray when a
+        skid starts, a burst on a run turn, and a puff every few steps of a run."""
+        facing = fighter.facing.world
+        start = DUST_STARTS.get(fighter.state)
+        if start is not None and fighter.state_frame == 1:
+            self._dust(start, fighter.pos, -facing if start == "kick" else facing)
+        elif (
+            fighter.state is StateId.RUN
+            and fighter.grounded
+            and fighter.state_frame % RUN_DUST_EVERY == 0
+        ):
+            self._dust("footfall", fighter.pos, -facing)
+
+    @staticmethod
+    def _away(pos: Vec3, last: Vec3) -> Vec2:
+        """The ground direction from ``pos`` back to ``last`` (behind a moving fighter)."""
+        back = last.xy - pos.xy
+        length = back.length()
+        return back * (1.0 / length) if length > 1e-9 else Vec2(-1.0, 0.0)
+
+    def _dust(self, kind: str, feet: Vec3, direction: Vec2 | None = None) -> None:
+        """Throw a burst of the stage's dust (``dust.BURSTS``) from ``feet``."""
+        way = direction if direction is not None else SCREEN_ACROSS
+        first = self._bursts * DUST_IDS_PER_BURST
+        self.puffs.extend(burst(kind, feet, way, self.dust_ramp, self._bursts, first))
+        self._bursts += 1
+
+    def _ring(self, at: Vec3, style: str) -> None:
+        """Send a ring out on the ground (``"dust"``, ``"shock"`` or ``"tech"``)."""
+        self.rings.append(GroundRing(self._bursts, at, style, self.dust_ramp))
+        self._bursts += 1
+
+    def _gather(self, hand: Vec3, family: str, charged: int, count: int) -> None:
+        """Sparks drawn in toward a charging hand (decision D-079): each starts on a circle
+        around it, across the screen and up, and reaches it as it fades."""
+        lifetime = fx_lifetime("gather")
+        for index in range(count):
+            turn = (charged // GATHER_EVERY * count + index) * GATHER_TURN
+            across, up = math.cos(turn) * GATHER_REACH, math.sin(turn) * GATHER_REACH
+            offset = Vec3(across * SCREEN_ACROSS.x, across * SCREEN_ACROSS.y, up)
+            self.fx.append(Fx("gather", hand + offset, family, velocity=offset * (-1 / lifetime)))
 
     def _observe_special(self, fighter: Fighter, stage: Stage | None) -> None:
         """The effects of a special move itself (decision D-060): a trail and bursts for any
@@ -749,13 +920,19 @@ class BattleEffects:
             if not was_fast:
                 self.fx.append(Fx("burst_fade", start, family))
                 if fighter.grounded or pos.z > last.z:
-                    self.puffs.append(Puff(last, "small"))
-            if self.ticks % SPECIAL_TRAIL_EVERY == 0:
-                self.fx.append(Fx("ribbon", start, family))
+                    self._dust("kick", last, self._away(pos, last))
+            self._dash_paths.setdefault(player, []).append(pos)
+            self._dash_fading.pop(player, None)
             if fighter.grounded and self.ticks % SPECIAL_DUST_EVERY == 0:
-                self.puffs.append(Puff(last, "small"))
+                self._dust("footfall", last, self._away(pos, last))
         elif was_fast:
             self.fx.append(Fx("burst_fade", centre, family))
+            self._dash_fading[player] = 0
+        elif player in self._dash_fading:
+            self._dash_fading[player] += 1
+            if self._dash_fading[player] > DASH_AFTERIMAGE_FADE:
+                del self._dash_fading[player]
+                self._dash_paths.pop(player, None)
         self._dashing[player] = fast
         if fighter.tether_ledge != NO_LEDGE and stage is not None:
             self._vine(fighter, stage)
@@ -847,11 +1024,12 @@ class BattleEffects:
         path.append(fighter.pos)
 
     def afterimages(self, player: int) -> tuple[tuple[Vec3, int], ...]:
-        """Return the fading copies a hard-launched fighter leaves along its path: where each
-        is and how opaque, nearest first (decision D-066)."""
+        """Return the fading copies a hard-launched fighter leaves along its path (decision
+        D-066), or a fighter moving fast in a special (D-079): where each is and how opaque,
+        nearest first."""
         path = self._paths.get(player)
         if not path:
-            return ()
+            return self._dash_afterimages(player)
         steps = AFTERIMAGE_FADE_STEPS
         left = math.ceil(steps * (AFTERIMAGE_TICKS + 1 - len(path)) / AFTERIMAGE_TICKS)
         fade = max(0, min(left, steps)) / steps
@@ -859,6 +1037,23 @@ class BattleEffects:
         for number, alpha in enumerate(AFTERIMAGE_ALPHAS, start=1):
             index = len(path) - 1 - number * AFTERIMAGE_SPACING
             if index < 0 or fade <= 0.0:
+                break
+            copies.append((path[index], round(alpha * fade)))
+        return tuple(copies)
+
+    def _dash_afterimages(self, player: int) -> tuple[tuple[Vec3, int], ...]:
+        """The copies behind a fast special, fading out once it stops moving fast."""
+        path = self._dash_paths.get(player)
+        if not path:
+            return ()
+        fading = self._dash_fading.get(player, 0)
+        fade = 1.0 - fading / (DASH_AFTERIMAGE_FADE + 1)
+        steps = AFTERIMAGE_FADE_STEPS
+        fade = math.ceil(fade * steps) / steps
+        copies = []
+        for number, alpha in enumerate(DASH_AFTERIMAGE_ALPHAS, start=1):
+            index = len(path) - 1 - number * AFTERIMAGE_SPACING
+            if index < 0:
                 break
             copies.append((path[index], round(alpha * fade)))
         return tuple(copies)
@@ -874,6 +1069,11 @@ class BattleEffects:
         self.ticks += 1
         for effect in (*self.puffs, *self.trails, *self.rings, *self.blasts, *self.streaks):
             effect.age += 1
+        self.puffs = [puff for puff in self.puffs if not puff.done]
+        for arrival in self.arrivals:
+            arrival.age += 1
+        self.arrivals = [arrival for arrival in self.arrivals if not arrival.done]
+        self.rings = [ring for ring in self.rings if not ring.done]
         for effect in self.fx:
             effect.age += 1
         self.fx = [effect for effect in self.fx if effect.age < fx_lifetime(effect.kind)]
@@ -886,11 +1086,10 @@ class BattleEffects:
         for readout in self.combos.values():
             readout.linger -= 1
         self.combos = {player: r for player, r in self.combos.items() if r.linger > 0}
-        self.puffs = [p for p in self.puffs if p.age < PUFF_FRAMES * EFFECT_FRAME_TICKS]
         self.trails = [p for p in self.trails if p.age < TRAIL_FRAMES * EFFECT_FRAME_TICKS]
-        self.rings = [r for r in self.rings if r.age < RING_FRAMES * EFFECT_FRAME_TICKS]
         self.blasts = [b for b in self.blasts if b.age < KO_BLAST_FRAMES * KO_BLAST_FRAME_TICKS]
         self.shake.tick()
+        self.ko_flash = max(self.ko_flash - 1, 0)
         self.flash = {player: left - 1 for player, left in self.flash.items() if left > 1}
         self.hud_pop = {
             player: (left - 1, pixels)
@@ -905,6 +1104,11 @@ class BattleEffects:
         self.flash = {}
         self.hud_pop = {}
         self.puffs, self.trails, self.rings, self.blasts = [], [], [], []
+        self._bursts = 0
+        self.ko_flash = 0
+        self.arrivals = []
+        self._dash_paths = {}
+        self._dash_fading = {}
         self.streaks = []
         self.hit_hitlag = {}
         self._launches = {}

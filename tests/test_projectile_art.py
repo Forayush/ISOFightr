@@ -13,7 +13,7 @@ from isofightr.render.ground_items import (
     projectile_items,
 )
 from isofightr.render.placeholder_art import SHADOW_HEIGHT, SHADOW_WIDTH
-from isofightr.sim.input_frame import Dir8
+from isofightr.sim.input_frame import NEUTRAL_INPUT, Button, Dir8, InputFrame
 from isofightr.sim.match import Match, MatchRules
 from isofightr.sim.math3d import Vec3
 from isofightr.sim.states.interrupts import start_move
@@ -133,3 +133,20 @@ def test_a_reflected_projectile_keeps_its_style() -> None:
     wave.owner = 1  # reflected: it now belongs to the other player
     assert looks.style(wave) is pa.CRESCENT
     assert looks.style(wave) is not None
+
+
+def test_a_charged_ember_orb_keeps_its_art() -> None:
+    # Mote's script grows a charged orb by giving the projectile a copy of its definition
+    # with a bigger hitbox, which the style lookup missed (it was drawn as the plain ball).
+    characters = [load_character("mote"), load_character("rook")]
+    match = Match.create(load_stage("final_plateau"), characters, rules=MatchRules(stocks=None))
+    special = InputFrame(held=int(Button.SPECIAL))
+    for tick in range(120):
+        match.tick([special if tick < 40 else NEUTRAL_INPUT, NEUTRAL_INPUT])
+        if match.projectiles:
+            break
+    [orb] = match.projectiles
+    assert orb.definition not in {d for m in characters[0].moves.values() for d in m.projectiles}
+    looks = ProjectileLooks()
+    looks.learn(characters)
+    assert looks.style(orb) is pa.EMBER

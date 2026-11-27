@@ -76,6 +76,7 @@ from isofightr.capture import (
     capture_screen,
     capture_splash_sheet,
     capture_stage_sheet,
+    capture_vfx_sheet,
     parse_script,
 )
 from isofightr.settings import HIT_EFFECTS, HIT_EFFECTS_FULL, Settings, rules_from_data
@@ -131,6 +132,12 @@ def main() -> None:
         help="the --stage's depth lab: ground points and their off-stage twins, side by side",
     )
     parser.add_argument("--hit-strip", default="", metavar="MOVE", help="one hit, up close")
+    parser.add_argument(
+        "--vfx-sheet", default="", metavar="NAME", help="scripted scenes of the effects (D-079)"
+    )
+    parser.add_argument(
+        "--reduce-flashing", action="store_true", help="--vfx-sheet: the reduce flashing setting"
+    )
     parser.add_argument("--percent", type=float, default=60.0, help="the target's damage")
     parser.add_argument("--facing", default="SE", choices=[direction.name for direction in Dir8])
     parser.add_argument(
@@ -196,7 +203,15 @@ def main() -> None:
         crop = (left, top, width, height)
     window = GameWindow(visible=False, sound=False)
     ticks = _ticks(args.ticks) if args.ticks else [30]
-    if args.splash_sheet:
+    if args.vfx_sheet:
+        sheet = capture_vfx_sheet(
+            window,
+            args.vfx_sheet,
+            scale=args.scale,
+            hit_effects=args.hit_effects,
+            reduce_flashing=args.reduce_flashing,
+        )
+    elif args.splash_sheet:
         wide, tall = (
             (int(value) for value in _numbers(args.follow)) if args.follow else (SPLASH_SHEET_CROP)
         )

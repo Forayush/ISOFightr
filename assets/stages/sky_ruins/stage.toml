@@ -7,6 +7,7 @@ id = "sky_ruins"
 display_name = "Sky Ruins"
 description = "A marble plaza above the clouds. The classic layout."
 tileset = "sky_marble"
+dust = "stone"        # marble dust (decision D-079)
 music = "sky_ruins"            # a song in assets/audio/music
 
 # Legend: '.' = void; every other symbol is a solid cell. They are all at height 0 (the

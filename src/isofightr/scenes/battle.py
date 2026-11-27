@@ -62,7 +62,15 @@ from isofightr.render.effect_renderer import (
 )
 from isofightr.render.effects import BattleEffects
 from isofightr.render.fighter_look import costume_for, fighter_look
-from isofightr.render.ground_items import GroundItem, decal_items, projectile_items
+from isofightr.render.ground_items import (
+    GroundItem,
+    StandingItem,
+    arrival_items,
+    decal_items,
+    dust_items,
+    projectile_items,
+    ring_items,
+)
 from isofightr.render.hazard_look import ground_marks, hazard_sprites
 from isofightr.render.hazard_renderer import HazardRenderer
 from isofightr.render.hit_splash import match_themes
@@ -1118,10 +1126,14 @@ class BattleView(TickedView):
             )
         colors = {fighter.player_index: fighter.color_index for fighter in self.match.fighters}
         ground: list[GroundItem] = []
+        standing: list[StandingItem] = []
         if not self.placeholder_art:
+            standing = dust_items(self.effects.puffs)
+            standing += arrival_items(self.effects.arrivals)
             projectile_looks = self.effect_renderer.projectile_looks
             projectile_looks.learn(self.characters)
-            ground = projectile_items(
+            ground = ring_items(self.match.stage, self.effects.rings)
+            ground += projectile_items(
                 self.match.stage, self.match.projectiles, projectile_looks, colors
             )
             ground += decal_items(
@@ -1140,7 +1152,7 @@ class BattleView(TickedView):
         )
         self.renderer.calm = calm
         self.renderer.depth_aids = self.settings.depth_aids
-        self.renderer.sync(fighters, frame, looks, ground, self.match.stage)
+        self.renderer.sync(fighters, frame, looks, ground, self.match.stage, standing)
         # A move that has its own animation shows its swing in the sprite (a smear), so its
         # hitboxes are only drawn by the F1 overlay.
         animated = {

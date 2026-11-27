@@ -11,6 +11,7 @@ id = "glowcap_grove"
 display_name = "Glowcap Grove"
 description = "Three mossy isles and four mushrooms that bounce."
 tileset = "glowcap"
+dust = "moss"         # spores off the moss (decision D-079)
 music = "glowcap_grove"            # a song in assets/audio/music
 
 # Legend: '.' = void. 'm' moss on the middle island, 'l' on the left one (a step up), 'r' on

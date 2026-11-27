@@ -12,13 +12,14 @@ Pure Python (no ``arcade``), so it is unit tested without a window.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import partial
 from typing import Final
 
 from PIL import Image
 
 from isofightr.render import projectile_art, vfx_art
+from isofightr.render.dust import Arrival, DustPuff, GroundRing
 from isofightr.render.projectile_art import Style
 from isofightr.sim.character_def import CharacterDef
 from isofightr.sim.move_def import ProjectileDef
@@ -32,6 +33,11 @@ SHADOW_RANK: Final[int] = 0
 ITEMS_PER_PROJECTILE: Final[int] = 2
 EFFECT_DECAL_BASE: Final[int] = 1 << 16
 """Ids of effect decals start here, above any projectile's items in a match."""
+RING_DECAL_BASE: Final[int] = 1 << 17
+"""Ids of ground rings (decision D-079) start here, below the hazard marks at ``1 << 18``."""
+RING_IDS: Final[int] = 1 << 16
+STANDING_IDS: Final[int] = 1 << 21
+"""Dust's standing ids wrap at this (a long match throws a lot of dust)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +69,9 @@ class ProjectileLooks:
 
     def __init__(self) -> None:
         self._styles: dict[ProjectileDef, Style | None] = {}
+        self._kinds: dict[ProjectileDef, Style | None] = {}
+        """The same by :func:`_kind`: a script may give a projectile a copy of its definition
+        with a bigger hitbox (a charged Ember Orb), which is still the same projectile."""
         self._known: set[int] = set()
 
     def learn(self, characters: Sequence[CharacterDef]) -> None:
@@ -73,11 +82,22 @@ class ProjectileLooks:
             self._known.add(id(character))
             for move_id, move in character.moves.items():
                 for definition in move.projectiles:
-                    self._styles[definition] = projectile_art.style_of(character.id, move_id)
+                    style = projectile_art.style_of(character.id, move_id)
+                    self._styles[definition] = style
+                    self._kinds[_kind(definition)] = style
 
     def style(self, projectile: Projectile) -> Style | None:
         """Return a projectile's style, or ``None`` for the plain ball."""
-        return self._styles.get(projectile.definition)
+        definition = projectile.definition
+        if definition in self._styles:
+            return self._styles[definition]
+        return self._kinds.get(_kind(definition))
+
+
+def _kind(definition: ProjectileDef) -> ProjectileDef:
+    """A projectile definition with its hitbox's size left out: what kind of projectile it
+    is, whatever a charge did to its reach."""
+    return replace(definition, hitbox=replace(definition.hitbox, radius=0.0))
 
 
 def projectile_items(
@@ -126,6 +146,86 @@ def projectile_items(
             )
         )
     return items
+
+
+@dataclass(frozen=True, slots=True)
+class StandingItem:
+    """An effect picture standing in the world, its bottom row on a point (a dust puff,
+    decision D-079): the depth sorter places it among the fighters, so it is not drawn over
+    a fighter it is behind."""
+
+    item_id: int
+    x: float
+    y: float
+    z: float
+    key: tuple[object, ...]
+    build: Callable[[], Image.Image]
+
+
+def dust_items(puffs: Sequence[DustPuff]) -> list[StandingItem]:
+    """Return the standing items of the dust in the world."""
+    items = []
+    for puff in puffs:
+        at = puff.at
+        key = ("dust", puff.ramp, puff.size, puff.frame)
+        items.append(
+            StandingItem(
+                puff.puff_id % STANDING_IDS,
+                at.x,
+                at.y,
+                at.z,
+                key,
+                partial(vfx_art.build_dust, puff.ramp, puff.size, puff.frame),
+            )
+        )
+    return items
+
+
+ARRIVAL_IDS: Final[int] = 1 << 21
+"""Standing ids of respawn columns start here (dust's wrap below it)."""
+
+
+def arrival_items(arrivals: Sequence[Arrival]) -> list[StandingItem]:
+    """Return the standing items of the columns of light fighters come back in (D-079)."""
+    return [
+        StandingItem(
+            ARRIVAL_IDS + arrival.arrival_id % ARRIVAL_IDS,
+            arrival.position.x,
+            arrival.position.y,
+            arrival.position.z,
+            ("arrive", arrival.color_index, arrival.frame),
+            partial(vfx_art.build_arrive, arrival.color_index, arrival.frame),
+        )
+        for arrival in arrivals
+    ]
+
+
+def ring_items(stage: Stage, rings: Sequence[GroundRing]) -> list[GroundItem]:
+    """Return the ground items of the rings spreading on the ground (decision D-079): each
+    lies on the surface under it, clipped to it like a shadow."""
+    items = []
+    for ring in rings:
+        pos = ring.position
+        surface = stage.support_below(pos.x, pos.y, pos.z + RING_LIFT)
+        if surface is None:
+            continue
+        key = ("ground_ring", ring.style, ring.ramp, ring.frame)
+        items.append(
+            GroundItem(
+                RING_DECAL_BASE + ring.ring_id % RING_IDS,
+                pos.x,
+                pos.y,
+                surface,
+                key,
+                partial(vfx_art.build_ground_ring, ring.style, ring.ramp, ring.frame),
+                SHADOW_RANK,
+            )
+        )
+    return items
+
+
+RING_LIFT: Final[float] = 0.05
+"""A ring looks for its surface from this far above its position (it starts on it)."""
 
 
 def decal_items(

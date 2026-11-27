@@ -561,7 +561,11 @@ def test_projectiles_draw_their_own_art_with_a_shadow_or_decal_in_the_world(
         if not view.match.projectiles:
             break
     view.on_draw()
-    assert view.match.projectiles or not view.renderer._ground, "gone with its projectile"
+    from isofightr.render.ground_items import EFFECT_DECAL_BASE
+
+    # Its own items go with it; a ring it raised landing may still spread (decision D-079).
+    own = [item_id for item_id in view.renderer._ground if item_id < EFFECT_DECAL_BASE]
+    assert view.match.projectiles or not own, "gone with its projectile"
 
 
 # --- M4: shield bubble and overlay ------------------------------------------------------------

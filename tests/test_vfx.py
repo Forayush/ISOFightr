@@ -10,6 +10,7 @@ from isofightr.art.palettes import load_master
 from isofightr.config import NATIVE_H, NATIVE_W
 from isofightr.render import effects as fx
 from isofightr.render import vfx_art
+from isofightr.render.dust import BURSTS, DUST_FRAMES, RING_FRAMES
 from isofightr.render.effects import BattleEffects
 from isofightr.render.iso import project
 from isofightr.render.placeholder_art import player_color
@@ -26,21 +27,26 @@ def _palette_only(image: object) -> bool:
 
 
 def test_landings_raise_dust_and_hard_ones_a_ring() -> None:
+    """Decision D-079: a landing throws a ring of puffs out round the feet; a hard one a
+    heavier burst and a ring on the ground."""
     effects = BattleEffects()
     effects.consume([LandEvent(0, FEET, 0.02)])
     assert not effects.puffs, "a gentle step makes no dust"
     effects.consume([LandEvent(0, FEET, 0.1)])
-    assert [puff.size for puff in effects.puffs] == ["small"] and not effects.rings
+    assert len(effects.puffs) == BURSTS["land"].count and not effects.rings
+    assert max(puff.size for puff in effects.puffs) == 1
     effects.consume([LandEvent(1, FEET, fx.LAND_RING_FALL_SPEED)])
-    assert effects.puffs[-1].size == "big" and len(effects.rings) == 1
+    heavy = effects.puffs[BURSTS["land"].count :]
+    assert len(heavy) == BURSTS["heavy"].count and max(puff.size for puff in heavy) == 2
+    assert [ring.style for ring in effects.rings] == ["dust"]
 
 
 def test_ground_jumps_and_ground_techs() -> None:
     effects = BattleEffects()
     effects.consume([JumpEvent(0, JumpKind.FULL_HOP, FEET), JumpEvent(0, JumpKind.AIR, FEET)])
-    assert len(effects.puffs) == 1, "only jumps off the ground kick up dust"
+    assert len(effects.puffs) == BURSTS["hop"].count, "only jumps off the ground raise dust"
     effects.consume([TechEvent(0, FEET, wall=False), TechEvent(0, FEET, wall=True)])
-    assert len(effects.rings) == 1
+    assert [ring.style for ring in effects.rings] == ["tech"]
 
 
 def test_a_ko_sends_a_blast() -> None:
@@ -58,12 +64,25 @@ def test_dash_and_skid_dust() -> None:
     effects = BattleEffects()
     fighter.state, fighter.state_frame = StateId.DASH, 1
     effects.observe([fighter])
-    assert len(effects.puffs) == 1
-    behind = fighter.pos - Vec3(fighter.facing.world.x, fighter.facing.world.y, 0.0) * 0.4
-    assert (effects.puffs[0].position - behind).length() < 1e-9, "behind the feet"
+    kick = BURSTS["kick"].count
+    assert len(effects.puffs) == kick
+    facing = fighter.facing.world
+    for puff in effects.puffs:
+        assert (puff.position.xy - fighter.pos.xy).dot(facing) < 0, "behind the feet"
+        assert puff.velocity.xy.dot(facing) < 0 and puff.velocity.z > 0, "thrown back and up"
     fighter.state_frame = 2
     effects.observe([fighter])
-    assert len(effects.puffs) == 1, "only when the dash starts"
+    assert len(effects.puffs) == kick, "only when the dash starts"
+    fighter.state, fighter.state_frame = StateId.SKID, 1
+    effects.observe([fighter])
+    skid = effects.puffs[kick:]
+    assert len(skid) == BURSTS["skid"].count
+    assert all(puff.velocity.xy.dot(facing) > 0 for puff in skid), "a skid sprays ahead"
+    fighter.state = StateId.RUN
+    for frame in range(1, 3 * fx.RUN_DUST_EVERY + 1):
+        fighter.state_frame = frame
+        effects.observe([fighter])
+    assert len(effects.puffs) == kick + len(skid) + 3, "a puff every few steps of a run"
 
 
 def test_launched_fighters_leave_a_trail_that_turns_fiery() -> None:
@@ -89,7 +108,7 @@ def test_launched_fighters_leave_a_trail_that_turns_fiery() -> None:
 def test_effects_expire_and_clear() -> None:
     effects = BattleEffects()
     effects.consume([LandEvent(0, FEET, 0.3)])
-    for _ in range(fx.PUFF_FRAMES * fx.EFFECT_FRAME_TICKS):
+    for _ in range(max(puff.lifetime for puff in effects.puffs)):
         effects.tick()
     assert not effects.puffs and not effects.rings
     effects.consume([LandEvent(0, FEET, 0.3)])
@@ -107,10 +126,21 @@ def test_effect_art_uses_only_palette_colours() -> None:
         for effect in ("normal", "slash", "fire", "electric", "ice", "darkness")
         for frame in range(3)
     ]
-    images += [vfx_art.build_puff(size, frame) for size in ("small", "big") for frame in range(4)]
+    images += [
+        vfx_art.build_dust(ramp, size, frame)
+        for ramp in vfx_art.DUST_RAMPS
+        for size in range(3)
+        for frame in range(DUST_FRAMES)
+    ]
     images += [vfx_art.build_trail(fiery, frame) for fiery in (False, True) for frame in range(4)]
-    images += [vfx_art.build_ring(frame) for frame in range(4)]
-    images += [vfx_art.build_ko_beam(player_color(1), 3, frame) for frame in range(5)]
+    images += [
+        vfx_art.build_ground_ring(style, ramp, frame)
+        for style in vfx_art.RING_RADII
+        for ramp in vfx_art.DUST_RAMPS
+        for frame in range(RING_FRAMES)
+    ]
+    images += [vfx_art.build_ko_beam(1, 3, frame) for frame in range(7)]
+    images += [vfx_art.build_arrive(2, frame) for frame in range(vfx_art.ARRIVE_FRAMES)]
     assert all(_palette_only(image) for image in images)
 
 
@@ -150,10 +180,24 @@ def test_sparks_climb_the_colour_tiers() -> None:
 
 
 def test_ring_and_puff_sizes() -> None:
-    widths = [vfx_art.build_ring(frame).width for frame in range(4)]
-    assert widths == sorted(widths), "the ring spreads"
-    ring = vfx_art.build_ring(3)
-    assert ring.height * 2 - 1 == ring.width, "a 2:1 ellipse on the iso ground"
+    """Decision D-079: a ring spreads as a 2:1 ellipse on the iso ground; a puff swells,
+    then thins, and a bigger burst's puffs are bigger."""
+    for style in vfx_art.RING_RADII:
+        boxes = [vfx_art.build_ground_ring(style, "stone", f).getbbox() for f in range(5)]
+        widths = [box[2] - box[0] for box in boxes if box is not None]
+        assert widths == sorted(widths) and len(set(widths)) > 2, f"the {style} ring spreads"
+        box = boxes[2]
+        assert box is not None
+        assert abs((box[2] - box[0]) - 2 * (box[3] - box[1])) <= 2, "2:1 on the iso ground"
+    for ramp in vfx_art.DUST_RAMPS:
+        solid = [
+            sum(1 for pixel in vfx_art.build_dust(ramp, 1, f).getdata() if pixel[3])
+            for f in range(DUST_FRAMES)
+        ]
+        assert solid[2] == max(solid) and solid[-1] < solid[2] / 3, ramp
+    sizes = [vfx_art.build_dust("stone", size, 2).getbbox() for size in range(3)]
+    assert sizes[0] is not None and sizes[2] is not None
+    assert sizes[0][2] - sizes[0][0] < sizes[2][2] - sizes[2][0]
 
 
 def test_ko_beam_starts_inside_the_view_and_points_back() -> None:
@@ -175,7 +219,9 @@ def test_a_shockwave_rings_and_raises_dust() -> None:
 
     effects = BattleEffects()
     effects.consume([ShockwaveEvent(0, FEET, 1.2)])
-    assert len(effects.rings) == 1 and [puff.size for puff in effects.puffs] == ["big"]
+    assert [ring.style for ring in effects.rings] == ["shock"]
+    assert len(effects.puffs) == BURSTS["slam"].count
+    assert all(puff.size == 2 for puff in effects.puffs)
     assert effects.shake.current() == fx.SHOCKWAVE_SHAKE_PIXELS
 
 

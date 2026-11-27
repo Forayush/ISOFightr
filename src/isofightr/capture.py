@@ -40,7 +40,7 @@ from isofightr.settings import HIT_EFFECTS, HIT_EFFECTS_FULL, SavedRules, Settin
 from isofightr.sim.combat.knockback import launch_vector
 from isofightr.sim.events import Event, HitEvent, LaunchEvent, ShieldHitEvent
 from isofightr.sim.fighter import GroundKind, Launch
-from isofightr.sim.input_frame import Dir8, facing_from_move
+from isofightr.sim.input_frame import NEUTRAL_INPUT, Dir8, facing_from_move
 from isofightr.sim.match import MatchRules
 from isofightr.sim.math3d import ZERO3, Vec2, Vec3
 from isofightr.sim.move_def import Effect
@@ -889,6 +889,100 @@ def capture_splash_sheet(
     sheet = Image.new("RGBA", (columns * crop[0], rows * crop[1]), LABEL_SHADE)
     for index, frame in enumerate(pictures):
         sheet.paste(frame, ((index % columns) * crop[0], (index // columns) * crop[1]))
+    if scale > 1:
+        sheet = sheet.resize((sheet.width * scale, sheet.height * scale), Image.Resampling.NEAREST)
+    return sheet
+
+
+VFX_TITLE_HEIGHT = 11
+"""Native pixels of the band naming each row of a VFX sheet."""
+VFX_TICK_LIMIT = 2000
+
+
+def capture_vfx_sheet(
+    window: GameWindow,
+    name: str,
+    scale: int = 2,
+    hit_effects: str = HIT_EFFECTS_FULL,
+    reduce_flashing: bool = False,
+) -> Image.Image:
+    """Return a VFX review sheet (decision D-079): one row per scene of
+    ``vfx_scenes.SHEETS[name]``, each a short real match with scripted input (every player's
+    frames come from the scene, not the devices), filmed at the scene's ticks and cropped
+    around its focus. Each picture is labelled with its tick and player 1's state; each row
+    is titled with the scene's name. ``hit_effects`` and ``reduce_flashing`` are the settings
+    the battle draws with."""
+    from isofightr.vfx_scenes import SHEETS, middle_of
+
+    if name not in SHEETS:
+        raise ValueError(f"no VFX sheet {name!r}: one of {sorted(SHEETS)}")
+    if hit_effects not in HIT_EFFECTS:
+        raise ValueError(f"hit_effects must be one of {HIT_EFFECTS}, not {hit_effects!r}")
+    window.switch_to()
+    rows: list[tuple[str, list[Image.Image]]] = []
+    for scene in SHEETS[name]:
+        view = BattleView(
+            window.pixel_buffer,
+            load_stage(scene.stage),
+            [load_character(character) for character in scene.characters],
+            rules=MatchRules(stocks=None),
+        )
+        view.show_help = False
+        view.hud_display = False
+        view.settings = replace(
+            view.settings, hit_effects=hit_effects, reduce_flashing=reduce_flashing
+        )
+        view.effects.set_hit_effects(hit_effects)
+        window.show_view(view)
+        match = view.match
+        clock = {"tick": 0}
+
+        def poll(scene=scene, match=match, clock=clock):  # type: ignore[no-untyped-def]
+            frames = list(scene.inputs(clock["tick"], match))
+            frames += [NEUTRAL_INPUT] * (len(match.fighters) - len(frames))
+            return frames, frames
+
+        view._poll = poll  # type: ignore[method-assign]
+        if scene.setup is not None:
+            scene.setup(match)
+        for player, percent in enumerate(scene.damage):
+            match.set_damage(player, percent)
+        view.camera.snap_to([fighter.pos for fighter in match.fighters])
+        focus = scene.focus or middle_of(0)
+        wanted = sorted(set(scene.ticks))
+        if wanted[-1] > VFX_TICK_LIMIT:
+            raise ValueError(f"{scene.name}: ticks past {VFX_TICK_LIMIT}")
+        pictures = []
+        for tick in range(1, wanted[-1] + 1):
+            clock["tick"] = tick
+            view.on_update(TICK_SECONDS)
+            if tick not in wanted:
+                continue
+            view.on_draw()
+            point = focus(match)
+            world_x, world_y = project(point.x, point.y, point.z)
+            centre_x, centre_y = view.view_centre()
+            width, height = scene.crop
+            at_x = NATIVE_W // 2 + round(world_x - centre_x)
+            at_y = NATIVE_H // 2 - round(world_y - centre_y)
+            left = min(max(at_x - width // 2, 0), NATIVE_W - width)
+            upper = min(max(at_y - height // 2, 0), NATIVE_H - height)
+            picture = read_frame(window).crop((left, upper, left + width, upper + height))
+            _label(picture, f"{tick} {match.fighters[0].state.name.lower()}")
+            pictures.append(picture)
+        rows.append((scene.name, pictures))
+    width = max(sum(picture.width for picture in pictures) for _, pictures in rows)
+    height = sum(VFX_TITLE_HEIGHT + pictures[0].height for _, pictures in rows)
+    sheet = Image.new("RGBA", (width, height), LABEL_SHADE)
+    draw = ImageDraw.Draw(sheet)
+    y = 0
+    for title, pictures in rows:
+        draw.text((3, y), title, fill=LABEL_COLOUR)
+        x = 0
+        for picture in pictures:
+            sheet.paste(picture, (x, y + VFX_TITLE_HEIGHT))
+            x += picture.width
+        y += VFX_TITLE_HEIGHT + pictures[0].height
     if scale > 1:
         sheet = sheet.resize((sheet.width * scale, sheet.height * scale), Image.Resampling.NEAREST)
     return sheet

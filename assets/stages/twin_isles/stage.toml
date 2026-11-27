@@ -10,6 +10,7 @@ id = "twin_isles"
 display_name = "Twin Isles"
 description = "Two isles, a drifting bridge, and a gust across the gap."
 tileset = "meadow"
+dust = "earth"        # earth off the meadow (decision D-079)
 music = "twin_isles"            # a song in assets/audio/music
 
 # Legend: '.' = void; every other symbol is a solid cell at height 0 (the symbols only

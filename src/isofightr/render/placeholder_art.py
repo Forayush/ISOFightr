@@ -20,6 +20,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 from isofightr.config import DECK_THICKNESS, NATIVE_H, NATIVE_W, TILE_H, TILE_W, Z_PX
 from isofightr.render.iso import project
+from isofightr.render.tints import GLOW_RAMP, PHASE_RAMP, on_ramp
 from isofightr.sim.input_frame import Dir8
 from isofightr.sim.stage import Stage
 
@@ -281,6 +282,8 @@ def build_fighter(
     flash: bool = False,
     dim: bool = False,
     crouching: bool = False,
+    phase: bool = False,
+    glow: bool = False,
 ) -> Image.Image:
     """Return the 64x64 placeholder fighter: a capsule, a darker head and a facing arrow.
 
@@ -296,6 +299,8 @@ def build_fighter(
         flash: paint every pixel white (hit flash, charge blink).
         dim: darken the sprite (helpless fall).
         crouching: draw the capsule ``CROUCH_BODY_HEIGHT`` tall (crouching, a down tilt).
+        phase: the spectral tint of a fighter hits cannot touch (decision D-079).
+        glow: the warm tint of a charge's throb (decision D-079).
     """
     height = CROUCH_BODY_HEIGHT if crouching else BODY_HEIGHT
     image = _build_lying(player_index) if lying else _build_standing(player_index, facing, height)
@@ -307,6 +312,8 @@ def build_fighter(
         white = Image.new("RGBA", image.size, WHITE)
         white.putalpha(image.getchannel("A"))
         image = white
+    elif phase or glow:
+        image = _on_ramp(image, PHASE_RAMP if phase else GLOW_RAMP)
     elif dim:
         alpha = image.getchannel("A")
         image = Image.eval(image.convert("RGB"), lambda value: round(value * DIM_SHADE)).convert(
@@ -314,6 +321,19 @@ def build_fighter(
         )
         image.putalpha(alpha)
     return image
+
+
+def _on_ramp(image: Image.Image, ramp: tuple[tuple[int, int, int], ...]) -> Image.Image:
+    """Redraw every colour of ``image`` by its lightness on ``ramp`` (decision D-079)."""
+    tinted = image.copy()
+    pixels = tinted.load()
+    assert pixels is not None
+    for y in range(tinted.height):
+        for x in range(tinted.width):
+            red, green, blue, alpha = pixels[x, y]
+            if alpha:
+                pixels[x, y] = (*on_ramp((red, green, blue), ramp), alpha)
+    return tinted
 
 
 def _build_lying(player_index: int) -> Image.Image:

@@ -17,6 +17,7 @@ from PIL import Image
 
 from isofightr.data.sprite_sheet import FrameRect, SpriteSet
 from isofightr.render.placeholder_art import DIM_SHADE
+from isofightr.render.tints import GLOW_RAMP, PHASE_RAMP, on_ramp
 from isofightr.sim.input_frame import Dir8
 
 PALETTE_ENTRIES: Final[int] = 256
@@ -31,6 +32,11 @@ class Tint(Enum):
     """Solid white: the hit flash and the smash charge blink."""
     DIM = "dim"
     """Darkened: helpless."""
+    PHASE = "phase"
+    """Spectral pale blues: hits cannot touch the fighter (intangible or invincible,
+    decision D-079)."""
+    GLOW = "glow"
+    """Warm golds: the throb of a charge (decision D-079)."""
 
 
 class SpriteBank:
@@ -114,5 +120,9 @@ def _palette(colors: tuple[tuple[int, int, int], ...], tint: Tint) -> list[int]:
             red, green, blue = FLASH_COLOR
         elif tint is Tint.DIM:
             red, green, blue = (round(value * DIM_SHADE) for value in (red, green, blue))
+        elif tint is Tint.PHASE:
+            red, green, blue = on_ramp((red, green, blue), PHASE_RAMP)
+        elif tint is Tint.GLOW:
+            red, green, blue = on_ramp((red, green, blue), GLOW_RAMP)
         flat += [red, green, blue, 255]
     return flat + [0] * (PALETTE_ENTRIES * 4 - len(flat))

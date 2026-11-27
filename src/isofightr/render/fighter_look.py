@@ -28,7 +28,10 @@ HITLAG_SHAKE_STEPS: Final[tuple[tuple[int, int], ...]] = ((16, 3), (8, 2))
 """``(hitlag at least, pixels)``: a longer freeze shakes its victim harder (D-059)."""
 HITLAG_SHAKE_FLIP_FRAMES: Final[int] = 1
 """The victim's sprite hops between +1 and -1 px every this many frames of hitlag."""
-CHARGE_BLINK_FRAMES: Final[int] = 3
+CHARGE_THROB_PERIOD: Final[int] = 8
+CHARGE_THROB_FRAMES: Final[int] = 2
+"""A charging fighter is drawn in the warm tint for this many frames of every period
+(decision D-079: it was solid white every other 3 frames, a 10 Hz strobe)."""
 QUARTER_TURNS: Final[int] = 4
 QUARTER_TURN_DEGREES: Final[int] = 90
 ROLL_SPIN_FRAMES: Final[int] = 4
@@ -36,8 +39,9 @@ ROLLING_STATES: Final[frozenset[StateId]] = frozenset(
     {StateId.ROLL, StateId.TECH_ROLL, StateId.GETUP_ROLL, StateId.LEDGE_ROLL}
 )
 """States drawn as a spinning capsule until rolls have animations."""
-INTANGIBLE_BLINK_FRAMES: Final[int] = 2
-"""An intangible fighter's sprite is hidden for this many frames, then shown for as many."""
+PHASE_PULSE_FRAMES: Final[int] = 4
+"""An intangible fighter is drawn in the spectral tint for this many frames, then in its
+costume for as many (decision D-079: it used to vanish); steady with reduce flashing."""
 DIZZY_WOBBLE: Final[tuple[int, ...]] = (-1, 0, 1, 0)
 DIZZY_WOBBLE_FRAMES: Final[int] = 6
 
@@ -65,9 +69,14 @@ class FighterLook:
     offset_x: int = 0
     """Sideways sprite offset in native pixels (hitlag shake, dizzy wobble)."""
     hidden: bool = False
-    """Skip the sprite this frame (the blink of an intangible fighter)."""
+    """Skip the sprite this frame. Nothing sets it since decision D-079 (no fighter vanishes
+    any more), but the renderer still honours it."""
     dim: bool = False
     """Draw the sprite darkened (helpless)."""
+    phase: bool = False
+    """Draw the sprite in the spectral tint: hits cannot touch the fighter (D-079)."""
+    glow: bool = False
+    """Draw the sprite in the warm tint: a charge's throb (D-079)."""
     sprite: AnimChoice | None = None
     """The animation pose to draw; ``None`` draws the placeholder capsule."""
     costume: int = 0
@@ -130,8 +139,8 @@ def fighter_look(
         flash_frames: ticks of hit flash left for this fighter (from ``BattleEffects``).
         anims: the character's animations, if it has packed sprites.
         costume: the costume to draw them in.
-        reduce_flashing: the accessibility setting: no white flash or charge blink, and an
-            intangible fighter is dimmed steadily instead of blinking.
+        reduce_flashing: the accessibility setting: no white flash or charge throb, and an
+            intangible fighter is held in the spectral tint instead of shimmering.
         hit_hitlag: the hitlag of the hit the fighter is frozen by (from ``BattleEffects``):
             the longer the freeze, the bigger the shake.
         hurt: the fighter's hit-pose track (``BattleEffects.hurt``): with it a hit shows the
@@ -156,7 +165,7 @@ def fighter_look(
         pose = Pose.CROUCH
 
     charging = fighter.state is StateId.ATTACK and fighter.charge_frames > 0
-    charge_blink = charging and (frame // CHARGE_BLINK_FRAMES) % 2 == 0
+    throb = charging and frame % CHARGE_THROB_PERIOD < CHARGE_THROB_FRAMES
     # Only the victim shakes: it is the one with a launch waiting for hitlag to end.
     shaking = fighter.hitlag > 0 and fighter.launch is not None
     offset = 0
@@ -166,7 +175,7 @@ def fighter_look(
         offset = -pixels if left else pixels
     elif fighter.state is StateId.DIZZY:
         offset = DIZZY_WOBBLE[(frame // DIZZY_WOBBLE_FRAMES) % len(DIZZY_WOBBLE)]
-    blink_off = (frame // INTANGIBLE_BLINK_FRAMES) % 2 == 1
+    phase_on = reduce_flashing or (frame // PHASE_PULSE_FRAMES) % 2 == 0
     sprite, direction = None, None
     if anims is not None:
         chosen = hurt_choice(fighter, hurt, anims)
@@ -178,10 +187,11 @@ def fighter_look(
     return FighterLook(
         pose,
         spin,
-        (flash_frames > 0 or charge_blink) and not reduce_flashing,
+        flash_frames > 0 and not reduce_flashing,
         offset,
-        hidden=fighter.intangible and blink_off and not reduce_flashing,
-        dim=fighter.state is StateId.HELPLESS or (reduce_flashing and fighter.intangible),
+        dim=fighter.state is StateId.HELPLESS,
+        phase=fighter.intangible and phase_on,
+        glow=throb and not reduce_flashing,
         sprite=sprite,
         costume=costume,
         character="" if anims is None else fighter.character.id,

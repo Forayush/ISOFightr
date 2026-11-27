@@ -9,6 +9,7 @@ id = "ember_forge"
 display_name = "Ember Forge"
 description = "A smithy on black rock. Two vents of fire erupt in turn."
 tileset = "forge"
+dust = "ash"          # ash off the black rock (decision D-079)
 music = "ember_forge"            # a song in assets/audio/music
 
 # Legend: '.' = void. 'b' basalt, 'A' the anvil block (one unit up), 'P' the lava spring and

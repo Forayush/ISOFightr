@@ -151,13 +151,7 @@ class EffectRenderer:
             key = (spark.tier, spark.effect.value, spark.frame)
             texture = self._texture(("spark", *key), partial(vfx_art.build_spark, *key))
             wanted.append((texture, spark.position))
-        for ring in effects.rings:
-            texture = self._texture(("ring", ring.frame), partial(vfx_art.build_ring, ring.frame))
-            wanted.append((texture, ring.position))
-        for puff in effects.puffs:
-            key = (puff.size, puff.frame)
-            texture = self._texture(("puff", *key), partial(vfx_art.build_puff, *key))
-            wanted.append((texture, puff.position))
+        # Dust and ground rings are drawn by the world renderer, in depth order (D-079).
         for effect in effects.fx:
             key = (effect.kind, effect.family, effect.variant, effect.frame)
             texture = self._texture(("fx", *key), partial(vfx_art.build_fx, *key))
@@ -179,14 +173,9 @@ class EffectRenderer:
                     blast.position, blast.normal, camera_centre
                 )
                 key = (color, angle_index, blast.frame)
-                texture = self._texture(
-                    ("ko", *key),
-                    partial(
-                        vfx_art.build_ko_beam, art.player_color(color), angle_index, blast.frame
-                    ),
-                )
+                texture = self._texture(("ko", *key), partial(vfx_art.build_ko_beam, *key))
                 placed.append((texture, base))
-            flash = effects.splashes.screen_flash()
+            flash = effects.screen_flash()
             self._flash.visible = flash > 0
             if flash:
                 self._flash.position = camera_centre

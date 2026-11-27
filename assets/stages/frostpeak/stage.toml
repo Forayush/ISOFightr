@@ -10,6 +10,7 @@ id = "frostpeak"
 display_name = "Frostpeak"
 description = "A frozen summit: slick ice, and two floes over the gap."
 tileset = "frost"
+dust = "snow"         # powder snow (decision D-079)
 music = "frostpeak"            # a song in assets/audio/music
 
 # Legend: '.' = void. 's' snow, 'L' the snowy ledge (one unit up), 'i' the ice sheet.

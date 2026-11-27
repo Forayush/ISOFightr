@@ -10,6 +10,7 @@ id = "storm_galleon"
 display_name = "Storm Galleon"
 description = "A ship in a storm: a swaying crow's nest, and lightning."
 tileset = "galleon"
+dust = "spray"        # spray off the wet deck (decision D-079)
 music = "storm_galleon"            # a song in assets/audio/music
 
 # Legend: '.' = void. 'd' the deck, 'S' the stern and 'B' the bow (both one unit up).

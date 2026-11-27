@@ -8,6 +8,7 @@ id = "isle"
 display_name = "The Isle"
 description = "Where the fighters wait between matches."
 tileset = "sky_marble"
+dust = "stone"          # marble dust (decision D-079)
 
 # The mosaic band is "the ring": it runs across the screen (constant x + y), and the four
 # fighters of character select and of the results stand on it (RING_SPOTS in

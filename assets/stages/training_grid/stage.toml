@@ -6,6 +6,7 @@
 id = "training_grid"
 display_name = "Training Grid"
 tileset = "holo"
+dust = "holo"         # the grid's light (decision D-079)
 music = "training_grid"            # a song in assets/audio/music
 
 grid = """

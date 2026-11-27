@@ -11,6 +11,7 @@ Reads state only: it never changes what it draws.
 import logging
 import math
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import replace
 from enum import IntEnum
 from pathlib import Path
 from typing import Protocol
@@ -21,7 +22,7 @@ from PIL import Image, ImageChops
 
 from isofightr.config import (
     BACKDROP_FRAME_TICKS,
-    INVINCIBLE_BLINK_FRAMES,
+    INVINCIBLE_PULSE_FRAMES,
     NATIVE_H,
     NATIVE_W,
     OCCLUDED_FIGHTER_ALPHA,
@@ -46,7 +47,7 @@ from isofightr.render.depth import (
 )
 from isofightr.render.depth_cues import Cue, Place, cue
 from isofightr.render.fighter_look import DEFAULT_LOOK, FighterLook, Pose
-from isofightr.render.ground_items import GroundItem, platform_shadows
+from isofightr.render.ground_items import GroundItem, StandingItem, platform_shadows
 from isofightr.render.iso import project
 from isofightr.render.pixel_buffer import PixelBuffer
 from isofightr.render.props import (
@@ -78,6 +79,11 @@ LOG = logging.getLogger(__name__)
 HIDDEN_DRAW_RANK = -1
 GROUND_ITEM_BASE = 1 << 20
 """Depth sorter ids of ground items start here, far above any fighter part's id."""
+STANDING_ITEM_BASE = 1 << 23
+"""Depth sorter ids of standing effect items (dust, decision D-079) start here, above the
+cells of moving platforms."""
+STANDING_RANK = 3
+"""A standing effect at the same place as a fighter is drawn before its body."""
 BACKDROP_COPIES = 3
 GROUND_MASK_LIMIT = 8192
 """The most ground clippings kept; past it they are forgotten and worked out again."""
@@ -202,6 +208,8 @@ class WorldRenderer:
         self._static_sprites = [self._make_static_sprite(item) for item in self.sorter.statics]
         self._parts: dict[tuple[int, Part], _RankedSprite] = {}
         self._ground: dict[int, _RankedSprite] = {}
+        self._standing: dict[int, _RankedSprite] = {}
+        """Sprites of standing effects (dust) by item id (decision D-079)."""
         """Sprites of ground items (projectile shadows, decals), by item id."""
         self._ground_images: dict[object, Image.Image] = {}
         self._ground_masks: dict[tuple[float, float, float, int, int], bytes] = {}
@@ -301,6 +309,7 @@ class WorldRenderer:
         looks: Mapping[int, FighterLook] | None = None,
         ground: Sequence[GroundItem] = (),
         live: Stage | None = None,
+        standing: Sequence[StandingItem] = (),
     ) -> None:
         """Update sprite positions, textures and draw order from the current world state.
 
@@ -309,12 +318,14 @@ class WorldRenderer:
         ``ground`` are the flat items lying on the stage this frame (projectile shadows,
         decals): they are clipped to their surface and sorted with everything else.
         ``live`` is the stage on this frame (``match.stage``) when its platforms move;
-        without it they are drawn where they rest.
+        without it they are drawn where they rest. ``standing`` are effects standing in the
+        world (dust): sorted with the fighters, not drawn over them (decision D-079).
         """
         self._drop_missing({entity.entity_id for entity in entities})
         self._tick = frame
         self.live = live if live is not None else self.stage
-        blink_off = (frame // INVINCIBLE_BLINK_FRAMES) % 2 == 1
+        # Invincible after a respawn: the spectral tint pulses, held steady when calm (D-079).
+        pulse_on = self.calm or (frame // INVINCIBLE_PULSE_FRAMES) % 2 == 0
         self._block_items = list(moving_blocks(self.stage, self.live))
         self._moving_heights = {
             height
@@ -326,7 +337,9 @@ class WorldRenderer:
         self._body_rects = []
         for entity in entities:
             look = DEFAULT_LOOK if looks is None else looks.get(entity.entity_id, DEFAULT_LOOK)
-            hidden = look.hidden or (entity.invincible and blink_off)
+            if entity.invincible and pulse_on and not look.phase:
+                look = replace(look, phase=True)
+            hidden = look.hidden
             body = self._sync_body(entity, look, hidden=hidden)
             items.append(body)
             items.extend(self._sync_afterimages(entity, look, body, hidden))
@@ -363,6 +376,8 @@ class WorldRenderer:
             ground = [*platform_shadows(self.stage, self.live), *ground]
         self._drop_ground({item.item_id for item in ground})
         items.extend(self._sync_ground(item) for item in ground)
+        self._drop_standing({item.item_id for item in standing})
+        items.extend(self._sync_standing(item) for item in standing)
 
         order = self.sorter.draw_order(items)
         if order != self._order:
@@ -658,7 +673,17 @@ class WorldRenderer:
         bank = self.banks.get(look.character) if look.sprite is not None else None
         if bank is not None and look.sprite is not None:
             # A packed frame: placed by its feet pivot; its rect bounds exactly what it draws.
-            tint = Tint.FLASH if look.flash else Tint.DIM if look.dim else Tint.NORMAL
+            tint = (
+                Tint.FLASH
+                if look.flash
+                else Tint.PHASE
+                if look.phase
+                else Tint.GLOW
+                if look.glow
+                else Tint.DIM
+                if look.dim
+                else Tint.NORMAL
+            )
             choice = look.sprite
             # A flying or tumbling fighter is drawn by its travel, not its facing (D-066).
             direction = look.direction or entity.facing
@@ -673,10 +698,19 @@ class WorldRenderer:
             low = look.pose is Pose.CROUCH
             spin = look.spin_degrees if look.pose is Pose.TUMBLE else 0
             key = ("fighter", entity.color_index, entity.facing, lying, spin, look.flash, look.dim)
+            tinted = (look.phase, look.glow) if look.phase or look.glow else ()
             texture = self._texture(
-                (*key, low) if low else key,
+                (*key, low, *tinted) if low or tinted else key,
                 lambda: art.build_fighter(
-                    entity.color_index, entity.facing, lying, spin, look.flash, look.dim, low
+                    entity.color_index,
+                    entity.facing,
+                    lying,
+                    spin,
+                    look.flash,
+                    look.dim,
+                    low,
+                    look.phase,
+                    look.glow,
                 ),
             )
             position = (
@@ -1042,6 +1076,38 @@ class WorldRenderer:
             ),
         )
 
+    def _sync_standing(self, item: StandingItem) -> DynamicItem:
+        """Place a standing effect's sprite with its bottom row on its point, and describe it
+        to the sorter as an upright thing that tall standing there."""
+        texture = self._texture(item.key, item.build)
+        width, height = texture.width, texture.height
+        screen_x, screen_y = project(item.x, item.y, item.z)
+        left = snap(screen_x) - width // 2
+        bottom = snap(screen_y)
+        sprite = self._standing.get(item.item_id)
+        if sprite is None:
+            sprite = _RankedSprite(texture)
+            self._standing[item.item_id] = sprite
+            self.sprites.append(sprite)
+            self._order = None
+        elif sprite.texture is not texture:
+            sprite.texture = texture
+        sprite.position = (left + width / 2, bottom + height / 2)
+        return DynamicItem(
+            item_id=STANDING_ITEM_BASE + item.item_id,
+            rank=STANDING_RANK,
+            x=item.x,
+            y=item.y,
+            z=item.z,
+            height=height / Z_PX,
+            rect=ScreenRect(left, bottom, left + width, bottom + height),
+        )
+
+    def _drop_standing(self, alive: set[int]) -> None:
+        for item_id in [item_id for item_id in self._standing if item_id not in alive]:
+            self._standing.pop(item_id).remove_from_sprite_lists()
+            self._order = None
+
     def _drop_ground(self, alive: set[int]) -> None:
         for item_id in [item_id for item_id in self._ground if item_id not in alive]:
             self._ground.pop(item_id).remove_from_sprite_lists()
@@ -1103,11 +1169,13 @@ class WorldRenderer:
             self._covered_of.pop(key).remove_from_sprite_lists()
 
     def _apply_order(self, order: Sequence[DrawEntry]) -> None:
-        for sprite in (*self._parts.values(), *self._ground.values()):
+        for sprite in (*self._parts.values(), *self._ground.values(), *self._standing.values()):
             sprite.draw_rank = HIDDEN_DRAW_RANK
         for rank, entry in enumerate(order):
             if entry.is_static:
                 self._static_sprites[entry.index].draw_rank = rank
+            elif entry.index >= STANDING_ITEM_BASE:
+                self._standing[entry.index - STANDING_ITEM_BASE].draw_rank = rank
             elif entry.index >= PLATFORM_ITEM_BASE:
                 self._blocks[entry.index].draw_rank = rank
             elif entry.index >= PROP_ITEM_BASE:

@@ -129,8 +129,10 @@ OCCLUDED_FIGHTER_ALPHA: Final[int] = 96
 """Opacity (0-255) of the "x-ray" copy of each fighter drawn over the world, so a fighter
 behind a platform or the island stays visible. 0 turns it off (decision D-025)."""
 
-INVINCIBLE_BLINK_FRAMES: Final[int] = 4
-"""An invincible fighter's sprite is hidden for this many frames, then shown for as many."""
+INVINCIBLE_PULSE_FRAMES: Final[int] = 4
+"""An invincible fighter is drawn in the spectral tint for this many frames, then in its
+costume for as many; held in the tint with reduce flashing (decision D-079: it used to be
+hidden every other four frames)."""
 
 # --- Match defaults -------------------------------------------------------------------------
 DEFAULT_STAGE_ID: Final[str] = "sky_ruins"

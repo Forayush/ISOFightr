@@ -502,23 +502,32 @@ def test_a_fighter_behind_a_platform_shows_through_it(window: Any) -> None:
     assert with_xray[1] < without_xray[1] and with_xray[2] < without_xray[2]
 
 
-def test_invincible_fighter_blinks(window: Any) -> None:
-    from isofightr.config import INVINCIBLE_BLINK_FRAMES
+def test_invincible_fighter_shimmers_and_never_vanishes(window: Any) -> None:
+    """Decision D-079: an invincible fighter pulses between the spectral tint and its own
+    colours (it used to be hidden every other four frames); held in the tint when calm."""
+    from isofightr.config import INVINCIBLE_PULSE_FRAMES
+    from isofightr.render.tints import PHASE_RAMP, on_ramp
 
     view = make_view(window, load_stage("training_grid"))
     rook = view.match.fighters[0]
     pos = Vec3(6.0, 6.0, 0.0)
     rook.invincible_frames = 100
     feet_x, feet_y = (snap(value) for value in project(pos.x, pos.y, pos.z))
-    seen = []
-    for frame in range(4 * INVINCIBLE_BLINK_FRAMES):
-        view.match.frame = frame
-        centre = render(view, pos)
-        # The head, not the legs: the ring around the feet has the same color as the body.
-        pixel = read_pixel(window, centre, feet_x - 1, feet_y + HEAD_SAMPLE_ABOVE_FEET)
-        seen.append(pixel == P1_HEAD)
-    on, off = [True] * INVINCIBLE_BLINK_FRAMES, [False] * INVINCIBLE_BLINK_FRAMES
-    assert seen == on + off + on + off
+    spectral = (*on_ramp(P1_HEAD[:3], PHASE_RAMP), *P1_HEAD[3:])
+
+    def heads(calm: bool) -> list[tuple[int, ...]]:
+        view.settings = replace(view.settings, reduce_flashing=calm)
+        seen = []
+        for frame in range(4 * INVINCIBLE_PULSE_FRAMES):
+            view.match.frame = frame
+            centre = render(view, pos)
+            # The head, not the legs: the ring around the feet has the same color as the body.
+            seen.append(read_pixel(window, centre, feet_x - 1, feet_y + HEAD_SAMPLE_ABOVE_FEET))
+        return seen
+
+    tinted, own = [spectral] * INVINCIBLE_PULSE_FRAMES, [P1_HEAD] * INVINCIBLE_PULSE_FRAMES
+    assert heads(calm=False) == tinted + own + tinted + own
+    assert heads(calm=True) == tinted * 4
 
 
 def test_revival_platform_is_drawn_under_a_respawning_fighter(window: Any) -> None:

@@ -7,6 +7,7 @@ id = "final_plateau"
 display_name = "Final Plateau"
 description = "A flat slab of runestone. No platforms, no excuses."
 tileset = "runestone"
+dust = "stone"        # grit off the runestone (decision D-079)
 music = "final_plateau"            # a song in assets/audio/music
 
 # Legend: '.' = void, '0'..'9' = solid cell with that top height in units (0 = main floor).

@@ -9,6 +9,7 @@ id = "neon_circuit"
 display_name = "Neon Circuit"
 description = "A rooftop arcade: two conveyors and two bumper pads."
 tileset = "neon"
+dust = "stone"        # grit off the roofs (decision D-079)
 music = "neon_circuit"            # a song in assets/audio/music
 
 # Legend: '.' = void. 'n' roof panel, 'w' the conveyor running west (toward -x), 'e' the one

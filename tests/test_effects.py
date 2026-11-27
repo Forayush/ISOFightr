@@ -14,6 +14,7 @@ from helpers import hold, make_match, neutral, place, run
 from isofightr.config import NATIVE_W, TILE_W, Z_PX
 from isofightr.render import effects as fx
 from isofightr.render import placeholder_art as art
+from isofightr.render.dust import BURSTS
 from isofightr.render.effects import BattleEffects, ScreenShake, Spark
 from isofightr.render.fighter_look import DEFAULT_LOOK, FighterLook, Pose, fighter_look
 from isofightr.render.hurt_motion import HurtMotion
@@ -94,10 +95,14 @@ def test_sparks_follow_the_hitlag_and_the_impact_flash_does_not() -> None:
 
 
 def test_clanks_spark_too_and_other_events_do_not() -> None:
-    effects = BattleEffects()
+    """With hit effects off a clank is M8's spark; otherwise a clank burst (D-079)."""
+    effects = BattleEffects(hit_effects=HIT_EFFECTS_OFF)
     effects.consume([ClankEvent(0, ORIGIN), JumpEvent(0, next(iter(JumpKind)), ORIGIN)])
     assert effects.sparks == [Spark(ORIGIN, fx.CLANK_SPARK_TIER, Effect.NORMAL)]
     assert effects.shake.current() == 0 and effects.flash == {}
+    effects = BattleEffects()
+    effects.consume([ClankEvent(0, ORIGIN), JumpEvent(0, next(iter(JumpKind)), ORIGIN)])
+    assert effects.sparks == [] and [effect.kind for effect in effects.fx] == ["clank"]
 
 
 # --- screen shake -------------------------------------------------------------------------
@@ -291,13 +296,18 @@ def test_a_strong_launch_throws_streaks_along_its_screen_direction() -> None:
     assert effects.streaks == [] and effects.hit_hitlag == {}
 
 
-def test_flash_frames_and_charging_make_the_sprite_white() -> None:
+def test_flash_frames_make_the_sprite_white_and_charging_throbs_warm() -> None:
+    """Decision D-079: a charge throbs in the warm tint two frames in eight; it is never
+    white (it used to flash solid white every other three frames)."""
     match, attacker, target = duel()
     assert fighter_look(target, 0, flash_frames=2).flash
     run(match, hold(buttons=Button.STRONG, frames=20))
     assert attacker.charge_frames > 0
-    blinks = [fighter_look(attacker, frame).flash for frame in range(6)]
-    assert blinks == [True, True, True, False, False, False]
+    looks = [fighter_look(attacker, frame) for frame in range(16)]
+    assert not any(look.flash for look in looks), "no white strobe"
+    assert [look.glow for look in looks] == ([True] * 2 + [False] * 6) * 2
+    calm = [fighter_look(attacker, frame, reduce_flashing=True) for frame in range(16)]
+    assert not any(look.glow or look.flash for look in calm)
 
 
 def test_tumble_turns_head_over_heels_and_knockdown_lies_down() -> None:
@@ -474,24 +484,27 @@ def test_overlay_ellipses_sit_on_the_projected_shapes() -> None:
 # --- M4: shields, intangibility, helpless ----------------------------------------------------
 
 
-def test_reduce_flashing_swaps_flashes_and_blinks_for_a_steady_dim() -> None:
+def test_reduce_flashing_swaps_flashes_and_shimmers_for_a_steady_tint() -> None:
     """The accessibility setting (plan note 13, "Settings": flash reduction)."""
     _, attacker, _ = duel()
     assert fighter_look(attacker, 0, flash_frames=3).flash
     assert not fighter_look(attacker, 0, flash_frames=3, reduce_flashing=True).flash
     attacker.intangible_frames = 10
     looks = [fighter_look(attacker, frame, reduce_flashing=True) for frame in range(8)]
-    assert not any(look.hidden for look in looks), "no blinking"
-    assert all(look.dim for look in looks), "dimmed instead"
+    assert not any(look.hidden for look in looks), "never vanishes"
+    assert all(look.phase for look in looks), "held in the spectral tint"
 
 
-def test_intangible_fighters_blink_and_helpless_ones_are_dim() -> None:
+def test_intangible_fighters_shimmer_and_helpless_ones_are_dim() -> None:
+    """Decision D-079: an intangible fighter never vanishes; it shimmers between the
+    spectral tint and its costume, four frames each (it used to be hidden every other two)."""
     match, attacker, _ = duel()
     attacker.intangible_frames = 10
-    hidden = [fighter_look(attacker, frame).hidden for frame in range(8)]
-    assert hidden == [False, False, True, True, False, False, True, True]
+    looks = [fighter_look(attacker, frame) for frame in range(16)]
+    assert not any(look.hidden for look in looks)
+    assert [look.phase for look in looks] == ([True] * 4 + [False] * 4) * 2
     attacker.intangible_frames = 0
-    assert not fighter_look(attacker, 2).hidden
+    assert not fighter_look(attacker, 2).phase
     attacker.state = StateId.HELPLESS
     assert fighter_look(attacker, match.frame).dim
     attacker.state = StateId.DIZZY
@@ -768,27 +781,36 @@ def test_riposte_glints_while_it_can_counter_and_bursts_when_it_does() -> None:
     assert "glint" in _special("rook", "dspecial", 12)
     effects = BattleEffects()
     effects.consume([CounterEvent(1, ORIGIN)])
-    assert [effect.kind for effect in effects.fx] == ["pop"]
-    assert [spark.tier for spark in effects.sparks] == [fx.PARRY_SPARK_TIER]
+    assert [effect.kind for effect in effects.fx] == ["clank", "pop"], "D-079's clank"
+    assert effects.sparks == []
 
 
-def test_fast_specials_leave_a_trail_and_bursts_in_their_characters_colours() -> None:
+def test_fast_specials_leave_afterimages_and_bursts_in_their_characters_colours() -> None:
+    """Decision D-079: a special that moves its fighter fast leaves fading copies behind it
+    (it left a row of dots), and bursts in the character's colours where it starts and
+    ends; the copies fade once it stops."""
     for character_id, move_id in (
         ("zephyr", "sspecial"),
         ("rook", "sspecial"),
         ("mote", "uspecial"),
     ):
         match, effects, _ = _fire(character_id, move_id)
+        attacker = match.fighters[0]
         families = set()
         kinds = set()
+        copies = []
         for _ in range(50):
             run(match, neutral(1))
             effects.tick()
             effects.observe(match.fighters, match.stage)
             families |= {effect.family for effect in effects.fx}
             kinds |= {effect.kind for effect in effects.fx}
-        assert {"ribbon", "burst_fade"} <= kinds, character_id
+            copies.append(effects.afterimages(attacker.player_index))
+        assert "burst_fade" in kinds and "ribbon" not in kinds, character_id
         assert families == {fx.CHARACTER_FAMILIES[character_id]}
+        most = max(len(seen) for seen in copies)
+        assert 2 <= most <= len(fx.DASH_AFTERIMAGE_ALPHAS), character_id
+        assert copies[-1] == (), f"{character_id}: the copies fade once it stops"
     match, _, _ = duel()
     effects = BattleEffects()
     for _ in range(30):
@@ -862,9 +884,14 @@ def test_a_blocked_hit_ripples_and_an_air_jump_rings() -> None:
     effects.clear()
     ground = next(kind for kind in JumpKind if kind is not JumpKind.AIR)
     effects.consume([JumpEvent(0, ground, ORIGIN)])
-    assert effects.fx == [] and len(effects.puffs) == 1, "a ground jump still puffs"
+    hop = len(BURSTS["hop"].sizes)
+    assert effects.fx == [] and len(effects.puffs) == hop, "a ground jump still raises dust"
     effects.consume([JumpEvent(0, JumpKind.AIR, ORIGIN)])
     assert [(effect.kind, effect.family) for effect in effects.fx] == [("air_ring", "wind")]
+    effects.clear()
+    effects.observe(duel()[0].fighters)  # learns each player's family (decision D-079)
+    effects.consume([JumpEvent(0, JumpKind.AIR, ORIGIN)])
+    assert [(effect.kind, effect.family) for effect in effects.fx] == [("air_ring", "pale")]
 
 
 @pytest.mark.parametrize(

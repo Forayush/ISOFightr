@@ -324,6 +324,9 @@ class Stage:
     backgrounds: tuple[BackgroundLayer, ...]
     description: str = ""
     """One line for the stage select screen (menu text only; empty = made from the data)."""
+    dust: str = ""
+    """What dust feet and landings throw up (a ramp of ``vfx_art.DUST_RAMPS``; presentation
+    only, decision D-079; empty = stone)."""
     props: tuple[Prop, ...] = ()
     ambient: Ambient | None = None
     underside_art: Underside | None = None
@@ -458,6 +461,7 @@ def build_stage(
     ambient: Ambient | None = None,
     underside_art: Underside | None = None,
     hazards: Sequence[Hazard] = (),
+    dust: str = "",
 ) -> Stage:
     """Validate parsed stage values and derive ledges, bounds, blast zone and camera bounds.
 
@@ -489,6 +493,7 @@ def build_stage(
         camera_bounds=_camera_bounds(bounds, soft_platforms, camera_margin),
         backgrounds=tuple(backgrounds),
         description=description,
+        dust=dust,
         props=tuple(props),
         ambient=ambient,
         underside_art=underside_art,

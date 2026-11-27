@@ -11,6 +11,7 @@ id = "dune_bazaar"
 display_name = "Dune Bazaar"
 description = "A desert market. A sandstorm gusts left, then right."
 tileset = "bazaar"
+dust = "sand"         # sand blown off the market's paving (decision D-079)
 music = "dune_bazaar"            # a song in assets/audio/music
 
 # Legend: '.' = void. 's' paving, '1' and '2' the terrace's two steps.
