@@ -141,7 +141,7 @@ def test_player_colors_follow_the_plan_and_wrap() -> None:
     assert art.player_color(0) == (232, 59, 59, 255)
     assert art.player_color(1) == (77, 155, 230, 255)
     assert art.player_color(2) == (249, 194, 43, 255)
-    assert art.player_color(3) == (30, 188, 115, 255)
+    assert art.player_color(3) == (48, 225, 185, 255), "P4 aqua (D-081)"
     assert art.player_color(4) == art.player_color(0)
     assert art.build_fighter(1, Dir8.S).tobytes() != art.build_fighter(0, Dir8.S).tobytes()
 

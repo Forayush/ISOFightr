@@ -111,9 +111,10 @@ PLAYER_COLORS: Final[tuple[Rgba, ...]] = (
     (232, 59, 59, 255),
     (77, 155, 230, 255),
     (249, 194, 43, 255),
-    (30, 188, 115, 255),
+    (48, 225, 185, 255),
 )
-"""P1 red, P2 blue, P3 yellow, P4 green (plan note 09). Player indices wrap around."""
+"""P1 red, P2 blue, P3 yellow, P4 aqua (plan note 09; green until decision D-081). Player indices
+wrap around."""
 LYING_HALF_LENGTH: Final[int] = BODY_HEIGHT // 2
 LYING_HEIGHT: Final[int] = BODY_HALF_WIDTH * 2
 """A knocked-down fighter is the same capsule on its side."""

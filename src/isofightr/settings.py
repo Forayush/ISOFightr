@@ -201,7 +201,7 @@ class SavedRules:
     stage_hazards: bool = True
     hud_display: bool = True
     score_display: bool = False
-    player_tags: bool = False
+    player_tags: bool = True
     pausing: bool = True
     random_pool: tuple[str, ...] = ()
     """Stage ids "Random" may pick; empty means every stage."""

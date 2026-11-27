@@ -1370,7 +1370,7 @@ def test_the_mouse_steps_and_switches_rules(window: Any) -> None:
     assert rules.setup.parry and rules.cursor == "parry"
     row = rules.rects["player_tags"]
     click(window, row.left + 60, row.bottom + 5)
-    assert rules.setup.player_tags, "anywhere on a switch row flips it"
+    assert not rules.setup.player_tags, "anywhere on a switch row flips it (on by default)"
     launch = rules.rects["launch_rate"]
     click(window, launch.left + 60, launch.bottom + 5)
     assert rules.setup.launch_rate == 1.25, "a value row without a switch steps forward"
@@ -1513,9 +1513,9 @@ def test_score_display_shows_kos_minus_falls(window: Any) -> None:
 
 
 def test_player_tags_float_over_the_fighters(window: Any) -> None:
-    plain = battle_with(window)
-    assert not plain.tag_shown(0), "off by default"
-    battle = battle_with(window, player_tags=True, cpus=(0, 4))
+    plain = battle_with(window, player_tags=False)
+    assert not plain.tag_shown(0), "the rule turns them off"
+    battle = battle_with(window, cpus=(0, 4))  # on by default since decision D-081
     assert battle.tag_shown(0) and battle.tag_shown(1)
     names = [name_label.text for name_label, _ in battle._tags]
     assert names == ["P1", "CPU"]

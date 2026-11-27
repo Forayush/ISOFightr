@@ -63,10 +63,12 @@ def test_the_default_setup_gives_exactly_the_rules_from_before_this_milestone() 
         stage_hazards=True,
     )
     setup = MatchSetup()
+    # Player tags are on by default since decision D-081 (players are told apart by number,
+    # not only by colour); a saved setting keeps whatever the player chose.
     assert (setup.hud_display, setup.score_display, setup.player_tags, setup.pausing) == (
         True,
         False,
-        False,
+        True,
         True,
     )
     assert setup.random_pool == () and setup.pool(STAGES) == STAGES, "every stage is in"

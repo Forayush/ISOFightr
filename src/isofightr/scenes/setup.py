@@ -74,7 +74,7 @@ class MatchSetup:
     the clock are always shown."""
     score_display: bool = False
     """Whether the HUD shows each player's score (KOs minus falls)."""
-    player_tags: bool = False
+    player_tags: bool = True
     """Whether a coloured name tag floats over each fighter."""
     pausing: bool = True
     """Whether a versus match can be paused. Training always can."""

@@ -34,6 +34,7 @@ STEEL: Final[Rgb] = rgb("4d65b4")
 SKY: Final[Rgb] = rgb("4d9be6")
 ICE: Final[Rgb] = rgb("8fd3ff")
 DEEP_TEAL: Final[Rgb] = rgb("0b5e65")
+FOAM: Final[Rgb] = rgb("8ff8e2")
 TEAL: Final[Rgb] = rgb("0b8a8f")
 AQUA: Final[Rgb] = rgb("0eaf9b")
 MINT: Final[Rgb] = rgb("30e1b9")
@@ -117,8 +118,11 @@ DIM_OVERLAY: Final[Rgba] = with_alpha(NIGHT, 205)
 BACKGROUND: Final[Rgba] = with_alpha(NIGHT, 255)
 """What a menu clears to before the backdrop is drawn."""
 
-PLAYER_COLORS: Final[tuple[Rgb, ...]] = (RED, SKY, GOLD, GREEN)
-"""P1 red, P2 blue, P3 yellow, P4 green: the same entries the fighters' rings use."""
+PLAYER_COLORS: Final[tuple[Rgb, ...]] = (RED, SKY, GOLD, MINT)
+"""P1 red, P2 blue, P3 yellow, P4 aqua: the same entries the fighters' rings use. P4 was
+green until decision D-081: with simulated colour-blind vision its closest pair of
+player colours was 0.087 apart in Oklab (deutan) and 0.049 (tritan), against 0.22 in
+normal vision; with aqua the worst is 0.142 (normal 0.214)."""
 
 
 def player_color(index: int) -> Rgb:
@@ -132,7 +136,7 @@ PLAYER_RAMPS: Final[tuple[Ramp, ...]] = (
     (SALMON, RED, CRIMSON, MAROON),
     (ICE, SKY, STEEL, NAVY),
     (PALE_GOLD, GOLD, AMBER, BRICK),
-    (LEAF, GREEN, FOREST, PINE),
+    (FOAM, MINT, TEAL, DEEP_TEAL),
 )
 """Each player colour with its lighter and darker neighbours, for art painted in it."""
 EMPTY_RAMP: Final[Ramp] = (MIST, DUST, ASH, SLATE)
