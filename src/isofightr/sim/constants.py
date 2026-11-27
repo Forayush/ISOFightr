@@ -107,6 +107,11 @@ HAZARD_SHIELDSTUN_MULT: Final[float] = 0.5
 """A hazard blocked with a shield stuns less than a direct attack, like a projectile."""
 MAX_BOUNCE: Final[float] = 0.6
 """The most a spring cell may throw a fighter upward, in units per frame."""
+SPRING_HEADROOM: Final[float] = 2.0
+"""A spring never throws a fighter higher than this far under the top blast zone: its throw
+is cut to what the fighter's own gravity carries there (decision D-080). The floatiest
+fighter would otherwise be carried off the top by landing on a bumper; no one heavier comes
+near it."""
 
 KO_CREDIT_FRAMES: Final[int] = 480
 """A KO is credited to the last fighter that hit the victim within this many frames;

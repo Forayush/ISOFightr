@@ -278,3 +278,40 @@ def test_z_marks_rise_while_it_naps_and_only_then() -> None:
     assert asleep and min(asleep) > 3 + 10, "not while it discharges"
     assert all(shown for _, nap, shown in sleeping if nap)
     assert not napping(match.fighters[1])
+
+
+def test_no_spring_throws_anyone_off_the_top() -> None:
+    """D-080: a spring cell never throws a fighter higher than SPRING_HEADROOM under the top
+    blast zone. Found with Nimbus: landing on a Neon Circuit bumper carried the floatiest
+    fighter off the top. The cut is from the fighter's own gravity, so it only ever applies
+    to the floatiest: the other four peak exactly where a spring always threw them."""
+    from isofightr.data.stage_loader import list_stage_ids
+    from isofightr.sim.constants import SPRING_HEADROOM
+    from isofightr.sim.match import spring_speed
+
+    everyone = [*OTHERS, NIMBUS]
+    for stage_id in list_stage_ids():
+        stage = load_stage(stage_id)
+        springs = {
+            (cell.top, cell.bounce): (cx + 0.5, cy + 0.5)
+            for cy, row in enumerate(stage.cells)
+            for cx, cell in enumerate(row)
+            if cell is not None and cell.bounce > 0.0
+        }
+        for (top, bounce), (x, y) in springs.items():
+            for character in everyone:
+                match = Match.create(
+                    stage, [character, character], seed=1,
+                    rules=MatchRules(stocks=3, stage_hazards=True),
+                )  # fmt: skip
+                fighter = match.fighters[0]
+                place(match, fighter, x, y, top + 1.0)
+                highest = fighter.pos.z
+                for _ in range(300):
+                    run(match, [NEUTRAL])
+                    highest = max(highest, fighter.pos.z)
+                assert fighter.stocks == 3, (stage_id, character.id)
+                assert highest <= stage.blast_zone.z_max - SPRING_HEADROOM + 0.01
+                if character is not NIMBUS:
+                    place(match, fighter, x, y, top)
+                    assert spring_speed(stage, fighter, bounce) == bounce, "never cut for them"

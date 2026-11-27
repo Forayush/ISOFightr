@@ -9,6 +9,7 @@ Pure sim code: never import ``arcade`` or ``pyglet``, read a clock, or use ``ran
 from __future__ import annotations
 
 import hashlib
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from typing import Final
@@ -20,7 +21,12 @@ from isofightr.sim.combat.grab_resolution import resolve_grabs
 from isofightr.sim.combat.hazard_hits import resolve_hazard_hits, wind_push
 from isofightr.sim.combat.hit_resolution import resolve_hits, step_hitlag
 from isofightr.sim.combat.projectile_hits import resolve_projectile_hits
-from isofightr.sim.constants import DEFAULT_STOCKS, PUSH_HEIGHT_TOLERANCE, PUSH_SPEED
+from isofightr.sim.constants import (
+    DEFAULT_STOCKS,
+    PUSH_HEIGHT_TOLERANCE,
+    PUSH_SPEED,
+    SPRING_HEADROOM,
+)
 from isofightr.sim.events import (
     BounceEvent,
     Event,
@@ -346,7 +352,9 @@ class Match:
         cell = self.stage.cell_at(fighter.pos.x, fighter.pos.y)
         if cell is None or cell.bounce <= 0.0:
             return
-        fighter.vel = Vec3(fighter.vel.x, fighter.vel.y, cell.bounce)
+        fighter.vel = Vec3(
+            fighter.vel.x, fighter.vel.y, spring_speed(self.stage, fighter, cell.bounce)
+        )
         fighter.ground = GroundKind.NONE
         fighter.platform = NO_PLATFORM
         fighter.fast_falling = False
@@ -526,6 +534,21 @@ def _canonical_vec2(vector: Vec2) -> tuple[float, float]:
 
 def _canonical_vec3(vector: Vec3) -> tuple[float, float, float]:
     return (_round(vector.x), _round(vector.y), _round(vector.z))
+
+
+def spring_speed(stage: Stage, fighter: Fighter, bounce: float) -> float:
+    """The upward speed a spring cell of strength ``bounce`` gives a fighter: the cell's own,
+    cut so the throw tops out at least :data:`SPRING_HEADROOM` under the top blast zone with
+    the fighter's own gravity (decision D-080). Only the floatiest fighters are ever cut."""
+    headroom = stage.blast_zone.z_max - SPRING_HEADROOM - fighter.pos.z
+    if headroom <= 0.0:
+        return 0.0
+    gravity = fighter.character.movement.gravity
+    # The sim moves in whole frames: a throw at speed v peaks v^2 / 2g - v / 2 higher, so the
+    # fastest that stays under the line solves that for the headroom.
+    return min(
+        bounce, gravity / 2.0 + math.sqrt(gravity * gravity / 4.0 + 2.0 * gravity * headroom)
+    )
 
 
 def _canonical_projectile(projectile: Projectile) -> tuple[object, ...]:
