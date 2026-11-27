@@ -11,5 +11,6 @@
   "stocks": 3,
   "input_seed": 120,
   "ticks": 3000,
-  "hash": "80b8d748cd278eebc3f2eaeb1eb06cf4"
+  "hash": "80b8d748cd278eebc3f2eaeb1eb06cf4",
+  "sim_version": 2
 }

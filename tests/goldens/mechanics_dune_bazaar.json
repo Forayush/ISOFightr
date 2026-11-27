@@ -15,5 +15,6 @@
   "rules": {
     "stage_hazards": true
   },
-  "hash": "c4c2a8044cd80a3ab3dce2f0d08f7390"
+  "hash": "c4c2a8044cd80a3ab3dce2f0d08f7390",
+  "sim_version": 2
 }

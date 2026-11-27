@@ -16,5 +16,6 @@
     "parry": true,
     "air_dodge_helpless": true
   },
-  "hash": "e0ad2d1c18cdc6b7cf7b52e51e7ebc53"
+  "hash": "e0ad2d1c18cdc6b7cf7b52e51e7ebc53",
+  "sim_version": 2
 }

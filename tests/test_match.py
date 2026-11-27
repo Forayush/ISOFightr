@@ -17,6 +17,7 @@ from isofightr.data.stage_loader import load_stage
 from isofightr.sim.fighter import StateId
 from isofightr.sim.input_frame import NEUTRAL_INPUT, Button, Dir8, InputFrame
 from isofightr.sim.match import Match, MatchRules
+from isofightr.sim.replay import SIM_VERSION
 from isofightr.sim.rng import Rng
 from isofightr.sim.states import STATES
 
@@ -182,10 +183,18 @@ def test_golden_state_hash(path: Path, update_goldens: bool) -> None:
     inputs = random_inputs(golden["input_seed"], golden["ticks"], len(golden["characters"]))
     actual = play(match, inputs).state_hash()
     if update_goldens:
+        # A run that changed must come with a new rules' version, so replays recorded
+        # before the change can say why they no longer match (decision D-081).
+        changed = actual != golden["hash"]
+        assert not changed or golden.get("sim_version") != SIM_VERSION, (
+            f"{path.stem} changed: bump SIM_VERSION in sim/replay.py, then re-record"
+        )
         golden["hash"] = actual
+        golden["sim_version"] = SIM_VERSION
         text = json.dumps(golden, indent=2) + "\n"
         path.write_text(text, encoding="utf-8", newline="\n")  # LF on every platform
     assert actual == golden["hash"]
+    assert golden.get("sim_version") == SIM_VERSION, "re-record: the rules' version moved"
 
 
 SCENARIO_ONLY_STATES = {
@@ -231,6 +240,7 @@ def test_goldens_exist() -> None:
         "mechanics_twin_isles",
         "movement_sky_ruins",
         "movement_training_grid",
+        "nimbus_lily_pads",
         "roster_sky_ruins",
     ]
 

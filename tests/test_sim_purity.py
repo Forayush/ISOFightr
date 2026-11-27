@@ -143,6 +143,7 @@ WINDOWLESS_MODULES = (
     "isofightr.render.vfx_art",
     "isofightr.render.tints",
     "isofightr.vfx_scenes",
+    "isofightr.crash",
     "isofightr.scenes.setup",
     "isofightr.scenes.stage_info",
     "isofightr.settings",

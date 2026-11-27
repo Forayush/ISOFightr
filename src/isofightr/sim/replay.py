@@ -19,6 +19,11 @@ from isofightr.sim.match import Match, MatchRules
 from isofightr.sim.math3d import Vec2
 
 REPLAY_VERSION: Final[int] = 1
+SIM_VERSION: Final[int] = 2
+"""The version of the game's rules: a replay keeps the one it was recorded under, so one
+that no longer plays back the same can say why (decision D-081). Bump it with every
+change that moves a golden (``tests/test_match.py`` will not re-record the goldens
+otherwise). 2: the regrab guard (D-081); 1, or none in the file: anything before."""
 
 type Tick = tuple[InputFrame, ...]
 """One tick's input: a frame per player, in player order."""
@@ -39,6 +44,9 @@ class Replay:
     inputs: tuple[Tick, ...]
     final_hash: str
     """State hash after the last recorded tick."""
+    sim_version: int = 0
+    """The rules' version it was recorded under (``SIM_VERSION``); 0 for a replay from
+    before replays carried it."""
 
     @property
     def ticks(self) -> int:
@@ -75,6 +83,7 @@ class Recorder:
             rules=self.rules,
             inputs=tuple(self.inputs),
             final_hash=match.state_hash(),
+            sim_version=SIM_VERSION,
         )
 
 
@@ -125,6 +134,7 @@ def to_data(replay: Replay) -> dict[str, Any]:
         "rules": rules,
         "ticks": replay.ticks,
         "hash": replay.final_hash,
+        "sim": replay.sim_version,
         "inputs": runs,
     }
 
@@ -159,6 +169,7 @@ def from_data(data: object) -> Replay:
             rules=rules,
             inputs=tuple(inputs),
             final_hash=str(data["hash"]),
+            sim_version=int(data.get("sim", 0)),
         )
     except (KeyError, TypeError, ValueError) as error:
         if isinstance(error, ReplayError):
@@ -167,6 +178,23 @@ def from_data(data: object) -> Replay:
     if replay.ticks != data.get("ticks"):
         raise ReplayError(f"replay says {data.get('ticks')} ticks but holds {replay.ticks}")
     return replay
+
+
+def version_note(replay: Replay) -> str | None:
+    """Why a replay may not play back the same, if its rules' version says so: ``None``
+    when it was recorded under this game's rules."""
+    if replay.sim_version == SIM_VERSION:
+        return None
+    if replay.sim_version == 0:
+        return (
+            "it was recorded before replays kept the rules' version, and the rules have "
+            "changed since"
+        )
+    newer = replay.sim_version > SIM_VERSION
+    return (
+        f"it was recorded under the rules' version {replay.sim_version}, this game has "
+        f"{SIM_VERSION}" + (" (a newer game made it)" if newer else "")
+    )
 
 
 def play_back(match: Match, replay: Replay) -> bool:

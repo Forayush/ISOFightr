@@ -29,7 +29,7 @@ from isofightr.data.replay_io import load_replay, match_for, save_replay
 from isofightr.data.stage_loader import load_stage
 from isofightr.data.validation import DataError
 from isofightr.headless import HEADLESS_RULES, replay_headless, run_headless
-from isofightr.sim.replay import Recorder, ReplayError
+from isofightr.sim.replay import Recorder, ReplayError, version_note
 
 EXIT_DATA_ERROR = 2
 EXIT_REPLAY_MISMATCH = 3
@@ -197,6 +197,16 @@ def cpu_levels(
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Parse the command line and run the game. Returns the process exit code: on an error
+    nothing expected, a crash log is written beside the settings (decision D-081)."""
+    from isofightr.crash import guarded
+    from isofightr.settings import config_dir
+
+    shown = list(sys.argv if argv is None else ["isofightr", *argv])
+    return guarded(lambda: _main(argv), config_dir, shown)
+
+
+def _main(argv: Sequence[str] | None = None) -> int:
     """Parse the command line and run the game. Returns the process exit code."""
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -271,6 +281,9 @@ def _replay(args: argparse.Namespace) -> int:
         report, matches = replay_headless(match, replay)
         print(report.summary())
         print("replay matches the recorded state" if matches else REPLAY_MISMATCH_TEXT)
+        note = version_note(replay)
+        if not matches and note is not None:
+            print(f"  {note}")
         return 0 if matches else EXIT_REPLAY_MISMATCH
 
     from isofightr.app import run_replay

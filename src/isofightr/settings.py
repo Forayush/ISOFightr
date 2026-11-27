@@ -620,6 +620,11 @@ def load_settings(path: Path) -> Settings:
 
 
 def save_settings(path: Path, settings: Settings) -> None:
-    """Write ``settings.toml``, creating its directory if needed."""
+    """Write ``settings.toml``, creating its directory if needed. The text goes to a file
+    beside it first and is then moved into place in one step, so a crash or a full disk in
+    the middle never leaves a half-written file (which would load as the defaults and lose
+    the player's bindings, decision D-081)."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(to_toml(settings), encoding="utf-8", newline="\n")
+    partial = path.with_name(path.name + ".partial")
+    partial.write_text(to_toml(settings), encoding="utf-8", newline="\n")
+    os.replace(partial, path)
