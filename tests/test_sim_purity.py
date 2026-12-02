@@ -122,6 +122,8 @@ WINDOWLESS_MODULES = (
     "isofightr.render.hazard_look",
     "isofightr.data.tileset_art",
     "isofightr.render.ground_items",
+    "isofightr.render.lru",
+    "isofightr.gc_quiet",
     "isofightr.render.projectile_art",
     "isofightr.render.anim_select",
     "isofightr.render.hurt_motion",

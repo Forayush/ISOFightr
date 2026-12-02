@@ -35,7 +35,9 @@ class HazardRenderer:
             effect = wanted[index]
             texture = self._textures.get(effect.key)
             if texture is None:
-                texture = arcade.Texture(effect.build())
+                texture = arcade.Texture(
+                    effect.build(), hit_box_algorithm=arcade.hitbox.algo_bounding_box
+                )
                 self._textures[effect.key] = texture
             if sprite.texture is not texture:
                 sprite.texture = texture

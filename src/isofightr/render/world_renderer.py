@@ -26,7 +26,9 @@ from isofightr.config import (
     NATIVE_H,
     NATIVE_W,
     OCCLUDED_FIGHTER_ALPHA,
+    OUTLINE_TEXTURE_CACHE,
     TILE_H,
+    WORLD_TEXTURE_CACHE,
     Z_PX,
 )
 from isofightr.data.paths import STAGES_DIR
@@ -49,6 +51,7 @@ from isofightr.render.depth_cues import Cue, Place, cue
 from isofightr.render.fighter_look import DEFAULT_LOOK, FighterLook, Pose
 from isofightr.render.ground_items import GroundItem, StandingItem, platform_shadows
 from isofightr.render.iso import project
+from isofightr.render.lru import LruDict
 from isofightr.render.pixel_buffer import PixelBuffer
 from isofightr.render.props import (
     PROP_ITEM_BASE,
@@ -204,7 +207,7 @@ class WorldRenderer:
             projection=LRBT(-NATIVE_W / 2, NATIVE_W / 2, -NATIVE_H / 2, NATIVE_H / 2),
             render_target=pixel_buffer.framebuffer,
         )
-        self._textures: dict[object, arcade.Texture] = {}
+        self._textures: LruDict[object, arcade.Texture] = LruDict(WORLD_TEXTURE_CACHE)
         self._static_sprites = [self._make_static_sprite(item) for item in self.sorter.statics]
         self._parts: dict[tuple[int, Part], _RankedSprite] = {}
         self._ground: dict[int, _RankedSprite] = {}
@@ -271,9 +274,13 @@ class WorldRenderer:
         # a platform or the island it shows.
         self._ghosts: arcade.SpriteList[arcade.Sprite] = arcade.SpriteList()
         self._ghost_of: dict[int, arcade.Sprite] = {}
-        self._outlines: dict[tuple[arcade.Texture, int], arcade.Texture] = {}
+        self._outlines: LruDict[tuple[arcade.Texture, int], arcade.Texture] = LruDict(
+            OUTLINE_TEXTURE_CACHE
+        )
         self._ghost_source: dict[int, tuple[arcade.Texture, int]] = {}
-        self._alphas: dict[tuple[arcade.Texture, int], Image.Image] = {}
+        self._alphas: LruDict[tuple[arcade.Texture, int], Image.Image] = LruDict(
+            WORLD_TEXTURE_CACHE
+        )
         """Which pixels of a texture are solid at a given least alpha, for :meth:`_covers`."""
 
         # A marker or a height line that the stage is in front of is drawn once more over
@@ -1193,7 +1200,7 @@ class WorldRenderer:
         """Return the cached texture for ``key``, building its image on first use."""
         texture = self._textures.get(key)
         if texture is None:
-            texture = arcade.Texture(build())
+            texture = arcade.Texture(build(), hit_box_algorithm=arcade.hitbox.algo_bounding_box)
             self._textures[key] = texture
         return texture
 
@@ -1202,7 +1209,10 @@ class WorldRenderer:
         key = (texture, player_index)
         found = self._outlines.get(key)
         if found is None:
-            found = arcade.Texture(art.build_outline(texture.image, player_index))
+            found = arcade.Texture(
+                art.build_outline(texture.image, player_index),
+                hit_box_algorithm=arcade.hitbox.algo_bounding_box,
+            )
             self._outlines[key] = found
         return found
 

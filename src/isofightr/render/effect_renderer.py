@@ -253,7 +253,9 @@ class EffectRenderer:
             name = f"splash-{image.width}x{image.height}-{digest}"
             texture = self._by_content.get(name)
             if texture is None:
-                texture = arcade.Texture(image, hash=name)
+                texture = arcade.Texture(
+                    image, hash=name, hit_box_algorithm=arcade.hitbox.algo_bounding_box
+                )
                 self._by_content[name] = texture
             self._textures[key] = texture
         return texture
@@ -266,6 +268,6 @@ class EffectRenderer:
     def _texture(self, key: object, build: Callable[[], Image.Image]) -> arcade.Texture:
         texture = self._textures.get(key)
         if texture is None:
-            texture = arcade.Texture(build())
+            texture = arcade.Texture(build(), hit_box_algorithm=arcade.hitbox.algo_bounding_box)
             self._textures[key] = texture
         return texture

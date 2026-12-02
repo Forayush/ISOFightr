@@ -11,10 +11,13 @@ from pathlib import Path
 
 import arcade
 import pyglet
+from arcade.texture_atlas import DefaultTextureAtlas
 
 from isofightr.audio.arcade_backend import ArcadeBackend
 from isofightr.audio.sound_director import NullBackend, SoundDirector
 from isofightr.config import (
+    ATLAS_CAPACITY,
+    ATLAS_SIZE,
     DEFAULT_WINDOW_SCALE,
     NATIVE_H,
     NATIVE_W,
@@ -75,6 +78,7 @@ class GameWindow(arcade.Window):
             draw_rate=TICK_SECONDS,
         )
         self.background_color = LETTERBOX_COLOR
+        self._make_atlas()
         self.pixel_buffer = PixelBuffer(self)
         self.audio = SoundDirector(ArcadeBackend() if sound and visible else NullBackend())
         if self.get_pixel_ratio() != REAL_PIXEL_RATIO:
@@ -82,6 +86,18 @@ class GameWindow(arcade.Window):
                 "Window pixel ratio is %s, not 1: the pixel-art upscale may not be crisp.",
                 self.get_pixel_ratio(),
             )
+
+    def _make_atlas(self) -> None:
+        """Create Arcade's default texture atlas ourselves, before anything asks for it:
+        larger than Arcade's own (see ``ATLAS_SIZE``) and with room for ``ATLAS_CAPACITY``
+        thousand textures. Arcade raises, it does not repack, when its texture slots run
+        out, and the bounded caches of the menu world, the battle and every sprite bank
+        together come near its default 8192. The context has no setter for it."""
+        side = min(ATLAS_SIZE, self.ctx.info.MAX_TEXTURE_SIZE)
+        self.ctx.atlas_size = (side, side)
+        self.ctx._atlas = DefaultTextureAtlas(
+            (side, side), border=2, auto_resize=True, ctx=self.ctx, capacity=ATLAS_CAPACITY
+        )
 
     def on_key_press(self, symbol: int, modifiers: int) -> None:
         """Window-level hotkeys that work in every view."""

@@ -206,11 +206,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     return guarded(lambda: _main(argv), config_dir, shown)
 
 
+def _skip_gl_error_checks() -> None:
+    """Stop pyglet calling ``glGetError`` after every GL call (its default, a debug aid that
+    cost about 0.6 ms a frame). Must run before anything imports ``arcade``, which reads the
+    option once; tests and ``--debug`` keep the checks."""
+    if "pyglet.gl" in sys.modules:
+        return
+    import pyglet
+
+    pyglet.options.debug_gl = False
+
+
 def _main(argv: Sequence[str] | None = None) -> int:
     """Parse the command line and run the game. Returns the process exit code."""
     parser = build_parser()
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.debug else logging.WARNING)
+    if not args.debug:
+        _skip_gl_error_checks()
     if args.headless and args.frames is None and args.replay is None:
         parser.error("--headless needs --frames N")
     if args.replay is not None and (args.record is not None or args.training):

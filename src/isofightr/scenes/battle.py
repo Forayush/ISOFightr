@@ -29,8 +29,10 @@ from typing import TYPE_CHECKING
 
 import arcade
 
+from isofightr import gc_quiet
 from isofightr.ai.controller import CpuController
 from isofightr.ai.dummy import DummyBehavior, dummy_frame
+from isofightr.ai.knowledge import knowledge_for
 from isofightr.ai.view import observe
 from isofightr.audio.cues import MatchSounds, event_cues, hazard_cues
 from isofightr.config import (
@@ -780,8 +782,15 @@ class BattleView(TickedView):
         self._keys.release(symbol)
 
     def on_show_view(self) -> None:
-        """Start the stage's music (silence for a stage without any)."""
+        """Start the stage's music (silence for a stage without any), and freeze what is
+        loaded so the collector's full passes stay short during the match."""
         self.audio.play_music(self.stage.music or "")
+        for player, character in enumerate(self.characters):
+            if self.cpu_level_of(player) > 0:
+                # Recorded once per character (the loading screen already has, from the
+                # menus); here rather than on a CPU's first think, and before the freeze.
+                knowledge_for(character)
+        gc_quiet.settle()
 
     def _pan_of(self, position: Vec3) -> float:
         """Where a world position is on screen, from -1 (left edge) to 1 (right edge)."""
@@ -790,6 +799,7 @@ class BattleView(TickedView):
 
     def on_hide_view(self) -> None:
         """Save the recording and release the controllers when the view goes away."""
+        gc_quiet.thaw()
         self.save_recording()
         if self.inputs is not None:
             self.inputs.close()

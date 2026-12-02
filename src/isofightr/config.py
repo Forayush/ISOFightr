@@ -164,6 +164,26 @@ MIN_WINDOW_SCALE: Final[int] = 1
 
 WINDOW_TITLE: Final[str] = "ISOFightr"
 
+# --- Texture atlas and caches (frame pacing) -------------------------------------------------
+ATLAS_SIZE: Final[int] = 8192
+"""Starting width and height of Arcade's default texture atlas (capped by the GPU's largest
+texture). Arcade starts at 512 and doubles when full, copying everything each time; a
+four-player match reached 8192 within half a minute, the last doubling a 220 ms freeze. The
+room also keeps the atlas's repacking (a freeze of half a second) rare."""
+
+ATLAS_CAPACITY: Final[int] = 4
+"""Thousands of textures (times 4096) the default atlas has slots for; Arcade's default is 2."""
+
+SPRITE_TEXTURE_CACHE: Final[int] = 384
+"""Fighter frame textures one character's sprite bank keeps (least recently used go)."""
+
+WORLD_TEXTURE_CACHE: Final[int] = 2000
+"""Textures the world renderer keeps: shadows clipped to edges, height lines, afterimages,
+ground decals, tiles and props (least recently used go)."""
+
+OUTLINE_TEXTURE_CACHE: Final[int] = 400
+"""Outline pictures of hidden fighters, and their alpha masks, the renderer keeps."""
+
 # --- CPU AI (plan note "15 - CPU AI") ------------------------------------------------------
 # Per-level parameters are given at the plan's anchor levels 1, 3, 5, 7 and 9; the even
 # levels sit halfway between their neighbours (``isofightr.ai.levels``).

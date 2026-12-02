@@ -15,7 +15,9 @@ from typing import Final
 import arcade
 from PIL import Image
 
+from isofightr.config import SPRITE_TEXTURE_CACHE
 from isofightr.data.sprite_sheet import FrameRect, SpriteSet
+from isofightr.render.lru import LruDict
 from isofightr.render.placeholder_art import DIM_SHADE
 from isofightr.render.tints import GLOW_RAMP, PHASE_RAMP, on_ramp
 from isofightr.sim.input_frame import Dir8
@@ -49,7 +51,9 @@ class SpriteBank:
             Image.open(sprite_set.folder / name).convert("P") for name in sprite_set.sheets
         ]
         self._coloured: dict[tuple[int, Tint], list[Image.Image]] = {}
-        self._textures: dict[tuple[str, int, Dir8, int, Tint], arcade.Texture] = {}
+        self._textures: LruDict[tuple[str, int, Dir8, int, Tint], arcade.Texture] = LruDict(
+            SPRITE_TEXTURE_CACHE
+        )
         self._portraits: dict[tuple[str, int], arcade.Texture | None] = {}
 
     def frame(self, anim: str, pose: int, facing: Dir8) -> FrameRect:
@@ -94,10 +98,10 @@ class SpriteBank:
         return self._portraits[key]
 
     def warm(self, costume: int) -> None:
-        """Make every normal texture of a costume now (at match start, not mid-fight)."""
-        for key in self.sprite_set.frames:
-            anim, pose, direction = key.split("/")
-            self.texture(anim, int(pose), Dir8[direction], costume)
+        """Colour a costume's sheets now (at match start, not mid-fight). Frames are cut
+        from them when first shown (about 15 us each): making all of them here would only
+        fill the bounded texture cache with frames it then drops."""
+        self._coloured_sheets(costume, Tint.NORMAL)
 
     def _coloured_sheets(self, costume: int, tint: Tint) -> list[Image.Image]:
         sheets = self._coloured.get((costume, tint))
