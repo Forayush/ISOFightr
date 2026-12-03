@@ -26,8 +26,9 @@ Pure Python (no ``arcade``), so it is unit tested without a window.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, replace
+from types import MappingProxyType
 from typing import Final
 
 from isofightr import config
@@ -41,6 +42,7 @@ from isofightr.sim.combat.shield import shield_damage
 from isofightr.sim.fighter import StateId
 from isofightr.sim.input_frame import facing_from_move
 from isofightr.sim.math3d import Vec2, Vec3
+from isofightr.sim.move_def import StaticBoostDef
 from isofightr.sim.stage import Stage
 
 LOOKAHEAD: Final[int] = 70
@@ -54,6 +56,10 @@ OWN_MOTION: Final[float] = 1.0
 """An air action whose recording travels further than this moves by itself."""
 GRAB_ADVANTAGE: Final[int] = 12
 """Frames a landed grab is counted as being ahead by (a throw follows)."""
+
+
+NO_BOOSTS: Final[Mapping[str, StaticBoostDef]] = MappingProxyType({})
+"""A character without a static meter."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,6 +93,9 @@ class Reading:
     """The recording of the move the target is performing, if it is in one."""
     their_frame: int = 0
     """How far into that recording it is."""
+    boosts: Mapping[str, StaticBoostDef] = NO_BOOSTS
+    """The CPU's own moves that spend its static, by move id (decision D-083): their
+    knowledge was recorded with no charge, so ``weigh`` adds what the stored charge gives."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -285,6 +294,10 @@ def weigh(reading: Reading, action: Action, aim: Vec2, frame: int, chance: float
     """Put a value on a candidate that reaches the target with ``chance`` on ``frame``."""
     me, target = reading.me, reading.target
     outcome, damage, last = _strike(action, frame)
+    boost = reading.boosts.get(action.move_id)
+    charge = reading.me.static_charge if boost is not None else 0
+    if boost is not None and charge:
+        damage *= 1.0 + boost.damage_mult * charge
     remaining = action.remaining(last)
     feet, _spread = reading.track.at(frame)
     kills = False
@@ -292,6 +305,12 @@ def weigh(reading: Reading, action: Action, aim: Vec2, frame: int, chance: float
         advantage = GRAB_ADVANTAGE
     else:
         box = outcome.box
+        if boost is not None and charge:  # the meter it would spend (D-083)
+            box = replace(
+                box,
+                damage=box.damage * (1.0 + boost.damage_mult * charge),
+                kbg=box.kbg + boost.kbg_add * charge,
+            )
         weight = reading.character.weight
         centre = me.pos + Vec3(aim.x, aim.y, 0.0)
         heading = forecast.hit_heading(box, aim, centre, feet)

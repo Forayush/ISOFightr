@@ -67,7 +67,7 @@ from isofightr.sim.stage import Stage
 
 GAME: Final[str] = "game"
 CLASSIC: Final[str] = "classic"
-CHARACTERS: Final[tuple[str, ...]] = ("rook", "bramble", "zephyr", "mote", "nimbus")
+CHARACTERS: Final[tuple[str, ...]] = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt")
 SEATS: Final[int] = 4
 """Players in a free-for-all, mixed-level or team match."""
 STAGES: Final[tuple[str, ...]] = (

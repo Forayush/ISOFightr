@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import chain
 from typing import Final, NamedTuple
@@ -68,6 +68,7 @@ from isofightr.sim.input_frame import (
 )
 from isofightr.sim.match import Match
 from isofightr.sim.math3d import ZERO2, Vec2, Vec3
+from isofightr.sim.move_def import StaticBoostDef
 from isofightr.sim.rng import Rng
 from isofightr.sim.stage import Stage
 
@@ -166,6 +167,7 @@ class CpuController:
             Rng.seeded((seed ^ BELIEF_SALT) * 31 + player_index),
         )
         self.characters: dict[int, CharacterDef] = {}
+        self._boost_cache: tuple[CharacterDef, Mapping[str, StaticBoostDef]] | None = None
         self.habits = habits.Habits(player_index, self.level.adapt, stage.respawn)
         """What it has learned of its opponents this match (M20 group 5)."""
         self.own = habits.OwnMoves()
@@ -986,6 +988,7 @@ class CpuController:
             character=self.characters[index],
             theirs=theirs,
             mine=self.knowledge[self.player],
+            boosts=self._boosts,
             combos=self.level.can(config.CPU_SKILL_COMBOS),
             their_action=their_action,
             their_frame=(their_action.move_start + target.state_frame - 1 if their_action else 0),
@@ -1500,6 +1503,21 @@ class CpuController:
         if distance < config.CPU_WALK_RANGE:
             return InputFrame(move=direction * config.CPU_WALK_TILT)
         return InputFrame(move=direction)
+
+    @property
+    def _boosts(self) -> Mapping[str, StaticBoostDef]:
+        """Its own moves that spend its static meter (decision D-083), worked out once per
+        character."""
+        character = self.characters[self.player]
+        cached = self._boost_cache
+        if cached is None or cached[0] is not character:
+            boosts = {
+                move_id: move.static_boost
+                for move_id, move in character.moves.items()
+                if move.static_boost is not None
+            }
+            cached = self._boost_cache = (character, boosts or intercept.NO_BOOSTS)
+        return cached[1]
 
     def _jumps(self) -> tuple[float, float, float]:
         """How far its jumps carry it when it plans a route: the reach it trusts, the reach

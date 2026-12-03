@@ -3,13 +3,13 @@
 id = "nspecial"
 name = "Arc Snap"
 kind = "special"
-total = 30
-faf = 31
-landing_lag = 8
-static_boost = { damage_mult = 0.3, kbg_add = 25 }
+total = 34
+faf = 35
+landing_lag = 10
+static_boost = { damage_mult = 0.25, kbg_add = 18 }
 
 [[windows]]
-frames = "4-6"
+frames = "7-9"
   [[windows.hitboxes]]
   id = 0
   offset = [0.7, 0.0, 1.0]   # forward, left, up

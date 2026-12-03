@@ -18,7 +18,7 @@ shoulder_r = [60.0, 0.0, -60.0]
 elbow_r = [60.0, 0.0, 0.0]
 
 [[poses]]
-start = 4
+start = 7
 use = "ready"
 shoulder_r = [90.0, 0.0, -10.0]
 elbow_r = [0.0, 0.0, 0.0]
@@ -26,27 +26,27 @@ chest = [-12.0, 0.0, 20.0]
 show = ["dart"]
 
 [[poses]]
-start = 9
+start = 10
 use = "ready"
 shoulder_r = [60.0, 0.0, -60.0]
 elbow_r = [60.0, 0.0, 0.0]
-
-[[poses]]
-start = 11
-use = "ready"
-shoulder_r = [90.0, 0.0, -10.0]
-elbow_r = [0.0, 0.0, 0.0]
-chest = [-12.0, 0.0, 20.0]
-show = ["dart"]
 
 [[poses]]
 start = 12
 use = "ready"
+shoulder_r = [90.0, 0.0, -10.0]
+elbow_r = [0.0, 0.0, 0.0]
+chest = [-12.0, 0.0, 20.0]
+show = ["dart"]
+
+[[poses]]
+start = 14
+use = "ready"
 shoulder_r = [60.0, 0.0, -60.0]
 elbow_r = [60.0, 0.0, 0.0]
 
 [[poses]]
-start = 14
+start = 16
 use = "ready"
 shoulder_r = [90.0, 0.0, -10.0]
 elbow_r = [0.0, 0.0, 0.0]
@@ -54,5 +54,5 @@ chest = [-12.0, 0.0, 20.0]
 show = ["dart"]
 
 [[poses]]
-start = 19
+start = 22
 use = "ready"

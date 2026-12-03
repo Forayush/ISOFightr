@@ -85,6 +85,8 @@ class FighterView:
     """It sends reflectable projectiles back on this frame."""
     intangible_left: int = 0
     """Frames for which hits and grabs still pass through it."""
+    static_charge: int = 0
+    """Static it has stored for a boosted special (decision D-083)."""
 
     @property
     def free(self) -> bool:
@@ -216,6 +218,7 @@ def view_fighter(fighter: Fighter, stats: PlayerStats | None = None) -> FighterV
         score=stats.score if stats is not None else 0,
         charge_frames=fighter.charge_frames,
         stored_charge=fighter.stored_charge,
+        static_charge=fighter.static_charge,
         armored=attacking and move is not None and move.armor_threshold(frame) is not None,
         countering=attacking
         and move is not None

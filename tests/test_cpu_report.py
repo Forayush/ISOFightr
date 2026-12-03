@@ -202,11 +202,11 @@ def test_the_suites_are_fixed_and_playable() -> None:
     everything = suites()
     assert everything == suites()
     counts = {suite: sum(1 for spec in everything if spec.suite == suite) for suite in SUITES}
-    assert counts == {  # five characters since D-080
-        "ladder": 150,
-        "matrix": 150,
-        "versus": 150,
-        "bots": 240,
+    assert counts == {  # six characters since D-083
+        "ladder": 180,
+        "matrix": 216,
+        "versus": 216,
+        "bots": 288,
         "low": 72,
         "ffa": 22,
         "mix": 44,
@@ -227,7 +227,7 @@ def test_the_quick_sample_is_a_thin_slice_of_every_suite() -> None:
     quick = suites(quick=True)
     assert {spec.suite for spec in quick} == set(SUITES)
     assert set(quick) <= set(suites())
-    assert 30 <= len(quick) <= 60
+    assert 30 <= len(quick) <= 70
     assert {spec.suite for spec in suites(only=("bots", "low"))} == {"bots", "low"}
 
 

@@ -7,7 +7,7 @@ archetype = "the rushdown"
 blurb = "A spark-ferret mechanic. Every hit stores static; every special spends it."
 description = "A spark-ferret mechanic who never stops moving. Each hit stores static, and its specials spend it with a crack."
 hit_theme = "electric"   # how its normal hits look (D-068)
-weight = 82
+weight = 78
 
 [movement]
 walk_speed = 0.072

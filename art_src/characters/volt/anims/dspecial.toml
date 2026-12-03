@@ -21,7 +21,7 @@ shoulder_r = [90.0, -80.0, 0.0]
 shoulder_l = [90.0, 80.0, 0.0]
 
 [[poses]]
-start = 8
+start = 10
 use = "ready"
 hips = [0.0, 0.0, 0.0]
 shoulder_r = [90.0, -80.0, 0.0]
@@ -31,7 +31,7 @@ elbow_l = [0.0, 0.0, 0.0]
 show = ["whirl"]
 
 [[poses]]
-start = 11
+start = 13
 use = "ready"
 hips = [0.0, 0.0, 110.0]
 shoulder_r = [90.0, -80.0, 0.0]
@@ -41,7 +41,7 @@ elbow_l = [0.0, 0.0, 0.0]
 show = ["whirl"]
 
 [[poses]]
-start = 13
+start = 16
 use = "ready"
 hips = [0.0, 0.0, 220.0]
 shoulder_r = [90.0, -80.0, 0.0]
@@ -51,7 +51,7 @@ elbow_l = [0.0, 0.0, 0.0]
 show = ["whirl"]
 
 [[poses]]
-start = 16
+start = 19
 use = "ready"
 hips = [0.0, 0.0, 330.0]
 shoulder_r = [90.0, -80.0, 0.0]
@@ -61,7 +61,7 @@ elbow_l = [0.0, 0.0, 0.0]
 show = ["whirl"]
 
 [[poses]]
-start = 19
+start = 22
 use = "ready"
 hips = [0.0, 0.0, 440.0]
 shoulder_r = [90.0, -80.0, 0.0]
@@ -71,7 +71,7 @@ elbow_l = [0.0, 0.0, 0.0]
 show = ["whirl"]
 
 [[poses]]
-start = 21
+start = 25
 use = "ready"
 hips = [0.0, 0.0, 550.0]
 shoulder_r = [90.0, -80.0, 0.0]
@@ -81,7 +81,7 @@ elbow_l = [0.0, 0.0, 0.0]
 show = ["whirl"]
 
 [[poses]]
-start = 24
+start = 28
 use = "ready"
 hips = [0.0, 0.0, 660.0]
 shoulder_r = [90.0, -80.0, 0.0]
@@ -91,11 +91,11 @@ elbow_l = [0.0, 0.0, 0.0]
 show = ["whirl"]
 
 [[poses]]
-start = 25
+start = 29
 use = "ready"
 shoulder_r = [60.0, -60.0, 0.0]
 shoulder_l = [60.0, 60.0, 0.0]
 
 [[poses]]
-start = 31
+start = 36
 use = "ready"

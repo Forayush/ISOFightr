@@ -130,15 +130,15 @@ def test_a_boosted_special_spends_the_whole_meter_for_more_damage() -> None:
     charged = perform(match, volt, "nspecial", 20)
     assert volt.static_charge == 1, "spent all three, then the hit stored one"
     assert volt.move_static == 3
-    assert charged[0].damage == pytest.approx(hits[0].damage * (1 + 0.3 * 3))
+    assert charged[0].damage == pytest.approx(hits[0].damage * (1 + 0.25 * 3))
     assert charged[0].knockback > hits[0].knockback
 
 
-def test_a_full_arc_snap_knocks_rook_out_near_110() -> None:
+def test_a_full_arc_snap_knocks_rook_out_near_145() -> None:
     stage = load_stage("sky_ruins")
     assert kill_percent(stage, VOLT, ROOK, "nspecial", static=0) is None
     full = kill_percent(stage, VOLT, ROOK, "nspecial", static=3)
-    assert full is not None and 100 <= full <= 115
+    assert full is not None and 135 <= full <= 155, "a reward, not a frame-7 KO move"
 
 
 def test_the_meter_empties_on_a_ko() -> None:
@@ -194,3 +194,35 @@ def test_ground_out_strikes_both_sides() -> None:
     match, volt, _ = duel(gap=-1.0)
     hits = perform(match, volt, "dspecial", 20)
     assert [hit.move_id for hit in hits] == ["dspecial"], "behind it too"
+
+
+# --- the CPU ------------------------------------------------------------------------------------
+
+
+def test_the_cpu_weighs_a_boosted_special_by_the_static_it_would_spend() -> None:
+    from dataclasses import replace
+
+    from isofightr.ai import intercept
+    from isofightr.ai.knowledge import knowledge_for
+    from isofightr.ai.predict import Track
+    from isofightr.ai.view import observe
+
+    known = knowledge_for(VOLT)
+    match, _, _ = duel(gap=0.7, damage=160.0)
+    me, target = observe(match).fighters
+    sure = Track((target.pos,) * 70, (0.0,) * 70, 70)
+    boosts = {"nspecial": VOLT.moves["nspecial"].static_boost}
+    snap = known.action("nspecial")
+    values = {}
+    for charge in (0, 3):
+        reading = intercept.Reading(
+            match.stage, replace(me, static_charge=charge), target, sure, ROOK, known,
+            boosts=boosts,  # type: ignore[arg-type]
+        )  # fmt: skip
+        values[charge] = intercept.weigh(reading, snap, Dir8.SE.world, snap.first_hit, 1.0)
+    assert not values[0].kills and values[3].kills, (
+        "a full Arc Snap KOs Rook at 160%; a plain one never does"
+    )
+    assert values[3].value > values[0].value
+    blind = intercept.Reading(match.stage, replace(me, static_charge=3), target, sure, ROOK, known)
+    assert not intercept.weigh(blind, snap, Dir8.SE.world, snap.first_hit, 1.0).kills
