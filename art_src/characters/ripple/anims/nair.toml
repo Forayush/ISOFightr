@@ -1,0 +1,75 @@
+# Ripple: a spin with its tail out. Adapted from Zephyr's nair and retimed to Ripple's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m26/author_ripple.py (throwaway; this file is the source).
+
+[[smears]]
+name = "smear0"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.95]
+r_in = 0.332
+r_out = 0.665
+a0 = -90.0
+a1 = 250.0
+thickness = 0.05
+turn = [0.0, 0.0, 0.0]
+
+[[smears]]
+name = "smear1"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.95]
+r_in = 0.332
+r_out = 0.57
+a0 = -90.0
+a1 = 250.0
+thickness = 0.05
+turn = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 1
+use = "tuck"
+
+[[poses]]
+start = 6
+use = "air"
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [90.0, 0.0, 90.0]
+hips = [0.0, 0.0, 0.0]
+show = ["smear0"]
+
+[[poses]]
+start = 9
+use = "air"
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [90.0, 0.0, 90.0]
+hips = [0.0, 0.0, 0.0]
+show = ["smear1"]
+
+[[poses]]
+start = 14
+use = "air"
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [90.0, 0.0, 90.0]
+hips = [0.0, 0.0, 120.0]
+show = ["smear1"]
+
+[[poses]]
+start = 18
+use = "air"
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [90.0, 0.0, 90.0]
+hips = [0.0, 0.0, 240.0]
+show = ["smear1"]
+
+[[poses]]
+start = 33
+use = "air"

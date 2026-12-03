@@ -1,0 +1,532 @@
+# Ripple: a tide-calling axolotl (decision D-084). A chubby, upright body with a pale belly
+# and a kelp sash hung with shells, a broad flat head with small dark eyes set wide and a
+# wide smile, three frilly gills a side, a broad tail with a pale fin, and a conch in its
+# right paw.
+# Puppet rig (decision D-044): rigid parts on joints, no skinning.
+#
+# Blender space: forward +y, the character's right +x, up +z, feet at the origin; 1 unit =
+# one tile edge. Joint names match Rook's (rig.toml there explains the conventions) and
+# Zephyr's proportions, so poses and animations carry over; `cape` is the tail (on the
+# hips). The conch lies on hand_r along +y where Rook's sword does. Written by
+# build/scratch/m26/author_ripple.py (throwaway; this file is the source).
+
+[[joints]]
+name = "origin"
+parent = ""
+at = [0.0, 0.0, 0.0]
+
+[[joints]]
+name = "hips"
+parent = ""
+at = [0.0, 0.0, 0.62]
+
+[[joints]]
+name = "chest"
+parent = "hips"
+at = [0.0, 0.0, 0.08]
+
+[[joints]]
+name = "head"
+parent = "chest"
+at = [0.0, 0.04, 0.44]
+
+[[joints]]
+name = "cape"
+parent = "hips"
+at = [0.0, -0.2, -0.02]
+
+[[joints]]
+name = "shoulder_r"
+parent = "chest"
+at = [0.25, 0.0, 0.3]
+
+[[joints]]
+name = "elbow_r"
+parent = "shoulder_r"
+at = [0.0, 0.0, -0.18]
+
+[[joints]]
+name = "hand_r"
+parent = "elbow_r"
+at = [0.0, 0.0, -0.16]
+
+[[joints]]
+name = "shoulder_l"
+parent = "chest"
+at = [-0.25, 0.0, 0.3]
+
+[[joints]]
+name = "elbow_l"
+parent = "shoulder_l"
+at = [0.0, 0.0, -0.18]
+
+[[joints]]
+name = "hand_l"
+parent = "elbow_l"
+at = [0.0, 0.0, -0.16]
+
+[[joints]]
+name = "hip_r"
+parent = "hips"
+at = [0.13, 0.0, -0.03]
+
+[[joints]]
+name = "knee_r"
+parent = "hip_r"
+at = [0.0, 0.0, -0.24]
+
+[[joints]]
+name = "ankle_r"
+parent = "knee_r"
+at = [0.0, 0.0, -0.25]
+
+[[joints]]
+name = "hip_l"
+parent = "hips"
+at = [-0.13, 0.0, -0.03]
+
+[[joints]]
+name = "knee_l"
+parent = "hip_l"
+at = [0.0, 0.0, -0.24]
+
+[[joints]]
+name = "ankle_l"
+parent = "knee_l"
+at = [0.0, 0.0, -0.25]
+
+[[parts]]
+name = "torso"
+joint = "chest"
+shape = "rod"
+a = [0.0, 0.0, -0.04]
+b = [0.0, 0.0, 0.34]
+r1 = 0.24
+r2 = 0.2
+material = "skin"
+
+[[parts]]
+name = "belly"
+joint = "chest"
+shape = "ball"
+centre = [0.0, 0.1, 0.1]
+radius = 0.17
+scale = [1.0, 0.75, 1.35]
+material = "belly"
+
+[[parts]]
+name = "seat"
+joint = "hips"
+shape = "ball"
+centre = [0.0, -0.02, 0.0]
+radius = 0.22
+scale = [1.1, 1.0, 0.85]
+material = "skin"
+
+[[parts]]
+name = "sash"
+joint = "chest"
+shape = "rod"
+a = [0.22, 0.08, 0.34]
+b = [-0.2, 0.1, -0.02]
+r1 = 0.04
+r2 = 0.04
+material = "kelp"
+
+[[parts]]
+name = "sash_back"
+joint = "chest"
+shape = "rod"
+a = [0.22, -0.08, 0.34]
+b = [-0.2, -0.1, -0.02]
+r1 = 0.04
+r2 = 0.04
+material = "kelp"
+
+[[parts]]
+name = "shell_a"
+joint = "chest"
+shape = "ball"
+centre = [0.08, 0.215, 0.2]
+radius = 0.04
+scale = [1.0, 0.5, 1.0]
+material = "shell"
+
+[[parts]]
+name = "shell_b"
+joint = "chest"
+shape = "ball"
+centre = [-0.06, 0.225, 0.08]
+radius = 0.035
+scale = [1.0, 0.5, 1.0]
+material = "shell"
+
+[[parts]]
+name = "skull"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.04, 0.16]
+radius = 0.2
+scale = [1.35, 1.05, 0.8]
+material = "skin"
+
+[[parts]]
+name = "snout"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.17, 0.1]
+radius = 0.14
+scale = [1.4, 0.9, 0.65]
+material = "skin"
+
+[[parts]]
+name = "chin"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.14, 0.04]
+radius = 0.12
+scale = [1.3, 0.85, 0.45]
+material = "belly"
+
+[[parts]]
+name = "smile"
+joint = "head"
+shape = "box"
+low = [-0.13, 0.27, 0.07]
+high = [0.13, 0.285, 0.085]
+material = "ink"
+
+[[parts]]
+name = "eye_r"
+joint = "head"
+shape = "box"
+low = [0.13, 0.19, 0.17]
+high = [0.2, 0.22, 0.235]
+material = "ink"
+
+[[parts]]
+name = "eye_l"
+joint = "head"
+shape = "box"
+low = [-0.2, 0.19, 0.17]
+high = [-0.13, 0.22, 0.235]
+material = "ink"
+
+[[parts]]
+name = "glint_r"
+joint = "head"
+shape = "box"
+low = [0.165, 0.215, 0.205]
+high = [0.19, 0.225, 0.228]
+material = "eye"
+
+[[parts]]
+name = "glint_l"
+joint = "head"
+shape = "box"
+low = [-0.165, 0.215, 0.205]
+high = [-0.14, 0.225, 0.228]
+material = "eye"
+
+[[parts]]
+name = "gill_r0"
+joint = "head"
+shape = "rod"
+a = [0.24, -0.02, 0.18]
+b = [0.36, -0.12, 0.36]
+r1 = 0.045
+r2 = 0.025
+material = "gill"
+
+[[parts]]
+name = "frill_r0"
+joint = "head"
+shape = "ball"
+centre = [0.36, -0.12, 0.36]
+radius = 0.04
+scale = [1.0, 1.0, 1.3]
+material = "gill"
+
+[[parts]]
+name = "gill_r1"
+joint = "head"
+shape = "rod"
+a = [0.24, -0.02, 0.18]
+b = [0.4, -0.14, 0.22]
+r1 = 0.045
+r2 = 0.025
+material = "gill"
+
+[[parts]]
+name = "frill_r1"
+joint = "head"
+shape = "ball"
+centre = [0.4, -0.14, 0.22]
+radius = 0.04
+scale = [1.0, 1.0, 1.3]
+material = "gill"
+
+[[parts]]
+name = "gill_r2"
+joint = "head"
+shape = "rod"
+a = [0.24, -0.02, 0.18]
+b = [0.36, -0.12, 0.08]
+r1 = 0.045
+r2 = 0.025
+material = "gill"
+
+[[parts]]
+name = "frill_r2"
+joint = "head"
+shape = "ball"
+centre = [0.36, -0.12, 0.08]
+radius = 0.04
+scale = [1.0, 1.0, 1.3]
+material = "gill"
+
+[[parts]]
+name = "gill_l0"
+joint = "head"
+shape = "rod"
+a = [-0.24, -0.02, 0.18]
+b = [-0.36, -0.12, 0.36]
+r1 = 0.045
+r2 = 0.025
+material = "gill"
+
+[[parts]]
+name = "frill_l0"
+joint = "head"
+shape = "ball"
+centre = [-0.36, -0.12, 0.36]
+radius = 0.04
+scale = [1.0, 1.0, 1.3]
+material = "gill"
+
+[[parts]]
+name = "gill_l1"
+joint = "head"
+shape = "rod"
+a = [-0.24, -0.02, 0.18]
+b = [-0.4, -0.14, 0.22]
+r1 = 0.045
+r2 = 0.025
+material = "gill"
+
+[[parts]]
+name = "frill_l1"
+joint = "head"
+shape = "ball"
+centre = [-0.4, -0.14, 0.22]
+radius = 0.04
+scale = [1.0, 1.0, 1.3]
+material = "gill"
+
+[[parts]]
+name = "gill_l2"
+joint = "head"
+shape = "rod"
+a = [-0.24, -0.02, 0.18]
+b = [-0.36, -0.12, 0.08]
+r1 = 0.045
+r2 = 0.025
+material = "gill"
+
+[[parts]]
+name = "frill_l2"
+joint = "head"
+shape = "ball"
+centre = [-0.36, -0.12, 0.08]
+radius = 0.04
+scale = [1.0, 1.0, 1.3]
+material = "gill"
+
+[[parts]]
+name = "arm_r"
+joint = "shoulder_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.18]
+r1 = 0.07
+r2 = 0.06
+material = "skin"
+
+[[parts]]
+name = "forearm_r"
+joint = "elbow_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.16]
+r1 = 0.06
+r2 = 0.055
+material = "skin"
+
+[[parts]]
+name = "paw_r"
+joint = "hand_r"
+shape = "ball"
+centre = [0.0, 0.0, -0.035]
+radius = 0.065
+material = "skin"
+
+[[parts]]
+name = "thigh_r"
+joint = "hip_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.24]
+r1 = 0.11
+r2 = 0.085
+material = "skin"
+
+[[parts]]
+name = "shin_r"
+joint = "knee_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.22]
+r1 = 0.08
+r2 = 0.07
+material = "skin"
+
+[[parts]]
+name = "foot_r"
+joint = "ankle_r"
+shape = "box"
+low = [-0.08, -0.06, -0.06]
+high = [0.08, 0.15, 0.01]
+material = "skin"
+
+[[parts]]
+name = "arm_l"
+joint = "shoulder_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.18]
+r1 = 0.07
+r2 = 0.06
+material = "skin"
+
+[[parts]]
+name = "forearm_l"
+joint = "elbow_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.16]
+r1 = 0.06
+r2 = 0.055
+material = "skin"
+
+[[parts]]
+name = "paw_l"
+joint = "hand_l"
+shape = "ball"
+centre = [0.0, 0.0, -0.035]
+radius = 0.065
+material = "skin"
+
+[[parts]]
+name = "thigh_l"
+joint = "hip_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.24]
+r1 = 0.11
+r2 = 0.085
+material = "skin"
+
+[[parts]]
+name = "shin_l"
+joint = "knee_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.22]
+r1 = 0.08
+r2 = 0.07
+material = "skin"
+
+[[parts]]
+name = "foot_l"
+joint = "ankle_l"
+shape = "box"
+low = [-0.08, -0.06, -0.06]
+high = [0.08, 0.15, 0.01]
+material = "skin"
+
+[[parts]]
+name = "conch_whorl"
+joint = "hand_r"
+shape = "ball"
+centre = [0.0, 0.02, -0.035]
+radius = 0.1
+scale = [1.0, 1.1, 1.0]
+material = "shell"
+
+[[parts]]
+name = "conch_body"
+joint = "hand_r"
+shape = "rod"
+a = [0.0, 0.05, -0.035]
+b = [0.0, 0.36, -0.035]
+r1 = 0.09
+r2 = 0.025
+material = "shell"
+
+[[parts]]
+name = "conch_mouth"
+joint = "hand_r"
+shape = "ball"
+centre = [0.0, 0.12, 0.02]
+radius = 0.06
+scale = [0.7, 1.4, 0.6]
+material = "lining"
+
+[[parts]]
+name = "conch_spike_a"
+joint = "hand_r"
+shape = "rod"
+a = [0.0, 0.0, 0.02]
+b = [0.0, -0.02, 0.11]
+r1 = 0.03
+r2 = 0.01
+material = "shell"
+
+[[parts]]
+name = "conch_spike_b"
+joint = "hand_r"
+shape = "rod"
+a = [0.05, 0.08, 0.02]
+b = [0.1, 0.08, 0.09]
+r1 = 0.025
+r2 = 0.008
+material = "shell"
+
+[[parts]]
+name = "tail_1"
+joint = "cape"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, -0.3, -0.2]
+r1 = 0.15
+r2 = 0.12
+material = "skin"
+
+[[parts]]
+name = "tail_2"
+joint = "cape"
+shape = "rod"
+a = [0.0, -0.3, -0.2]
+b = [0.0, -0.62, -0.3]
+r1 = 0.12
+r2 = 0.04
+material = "skin"
+
+[[parts]]
+name = "fin"
+joint = "cape"
+shape = "ball"
+centre = [0.0, -0.36, -0.12]
+radius = 0.3
+scale = [0.12, 1.3, 0.55]
+material = "fin"

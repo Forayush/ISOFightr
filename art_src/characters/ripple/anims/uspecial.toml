@@ -1,0 +1,91 @@
+# Ripple: Riptide: a spinning ride up a spout. Adapted from Rook's uspecial and retimed to Ripple's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m26/author_ripple.py (throwaway; this file is the source).
+
+[[smears]]
+name = "spin"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 1.064]
+r_in = 0.456
+r_out = 0.988
+a0 = 0.0
+a1 = 240.0
+thickness = 0.05
+turn = [0.0, 0.0, 0.0]
+
+[[smears]]
+name = "rise"
+joint = "origin"
+shape = "rod"
+a = [0.243, 0.038, 1.216]
+b = [0.228, 0.076, 2.28]
+r1 = 0.015
+r2 = 0.106
+
+[[poses]]
+start = 1
+use = "crouch"
+
+[[poses]]
+start = 5
+use = "air"
+show = ["spin"]
+hips = [0.0, 0.0, 0.0]
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "air"
+show = ["spin"]
+hips = [0.0, 0.0, 90.0]
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 11
+use = "air"
+show = ["spin"]
+hips = [0.0, 0.0, 180.0]
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 14
+use = "air"
+show = ["spin"]
+hips = [0.0, 0.0, 270.0]
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 17
+use = "air"
+show = ["spin"]
+hips = [0.0, 0.0, 360.0]
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 19
+use = "air"
+show = ["rise"]
+chest = [14.0, 0.0, 0.0]
+head = [24.0, 0.0, 0.0]
+shoulder_r = [175.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 23
+use = "tuck"
+
+[[poses]]
+start = 32
+use = "air"

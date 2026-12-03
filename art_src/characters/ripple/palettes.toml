@@ -1,0 +1,99 @@
+# Ripple's materials and costumes (decision D-045, D-084). Colours must come from the
+# master palette (art_src/palettes/resurrect64.toml). Each ramp: highlight, light, mid,
+# shadow, outline. Costume 0 is the default; costumes 1-4 are the red, blue, yellow and
+# green team colours (the gills and the sash change); costume 5 is an alternative.
+
+master = "resurrect64"
+bands = [0.86, 0.50, 0.16]   # light >= bands[0]: highlight; >= bands[1]: light; >= bands[2]: mid; else shadow
+
+[[materials]]
+name = "skin"
+# the axolotl's skin
+
+[[materials]]
+name = "belly"
+# belly and chin
+
+[[materials]]
+name = "gill"
+# the main costume colour: the frilly gills
+
+[[materials]]
+name = "kelp"
+# the sash
+
+[[materials]]
+name = "fin"
+# the tail fin
+
+[[materials]]
+name = "shell"
+# the conch and the sash's shells
+
+[[materials]]
+name = "lining"
+# the conch's mouth
+
+[[materials]]
+name = "eye"
+lit = false
+
+[[materials]]
+name = "ink"
+lit = false
+
+[[materials]]
+name = "water"
+lit = false
+# spray, jets and spouts
+
+[[materials]]
+name = "smear"
+lit = false
+outline = false
+
+[[costumes]]
+name = "Leucistic"
+skin = ["ffffff", "fdcbb0", "fca790", "cf657f", "753c54"]
+belly = ["ffffff", "ffffff", "fdcbb0", "fca790", "966c6c"]
+gill = ["f68181", "f04f78", "c32454", "831c5d", "45293f"]
+kelp = ["8ff8e2", "30e1b9", "0eaf9b", "0b8a8f", "0b5e65"]
+fin = ["ffffff", "ffffff", "eaaded", "cf657f", "753c54"]
+shell = ["ffffff", "fbb954", "e6904e", "9e4539", "4c3e24"]
+lining = ["fdcbb0", "ed8099", "cf657f", "a24b6f", "45293f"]
+eye = ["ffffff", "ffffff", "ffffff", "ffffff", "2e222f"]
+ink = ["2e222f", "2e222f", "2e222f", "2e222f", "2e222f"]
+water = ["ffffff", "8ff8e2", "8fd3ff", "4d9be6", "ffffff"]
+smear = ["ffffff", "ffffff", "8fd3ff", "4d9be6", "ffffff"]
+
+[[costumes]]
+name = "Ember"
+gill = ["f57d4a", "ea4f36", "b33831", "6e2727", "2e222f"]
+kelp = ["f57d4a", "ea4f36", "b33831", "6e2727", "2e222f"]
+
+[[costumes]]
+name = "Tide"
+gill = ["8fd3ff", "4d9be6", "4d65b4", "484a77", "323353"]
+kelp = ["8fd3ff", "4d9be6", "4d65b4", "484a77", "323353"]
+
+[[costumes]]
+name = "Sun"
+gill = ["fbff86", "f9c22b", "e6904e", "9e4539", "4c3e24"]
+kelp = ["fbff86", "f9c22b", "e6904e", "9e4539", "4c3e24"]
+
+[[costumes]]
+name = "Wild"
+skin = ["cddf6c", "a2a947", "676633", "4c3e24", "313638"]
+belly = ["d5e04b", "cddf6c", "a2a947", "676633", "4c3e24"]
+fin = ["cddf6c", "b2ba90", "92a984", "547e64", "374e4a"]
+gill = ["91db69", "1ebc73", "239063", "165a4c", "313638"]
+kelp = ["91db69", "1ebc73", "239063", "165a4c", "313638"]
+
+[[costumes]]
+name = "Melanoid"
+skin = ["9babb2", "7f708a", "625565", "3e3546", "2e222f"]
+belly = ["c7dcd0", "9babb2", "7f708a", "625565", "3e3546"]
+fin = ["c7dcd0", "9babb2", "7f708a", "625565", "3e3546"]
+gill = ["a884f3", "905ea9", "6b3e75", "45293f", "2e222f"]
+kelp = ["a884f3", "905ea9", "6b3e75", "45293f", "2e222f"]
+eye = ["fbff86", "fbff86", "fbff86", "fbff86", "2e222f"]

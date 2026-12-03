@@ -1,0 +1,54 @@
+# Ripple: Tide Pool: the conch swung up and over, lobbing the bubble. Adapted from Rook's nspecial and retimed to Ripple's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m26/author_ripple.py (throwaway; this file is the source).
+
+[[smears]]
+name = "crescent"
+joint = "origin"
+shape = "arc"
+centre = [0.228, 0.0, 0.912]
+r_in = 0.532
+r_out = 1.026
+a0 = -40.0
+a1 = 80.0
+thickness = 0.07
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "ready"
+
+[[poses]]
+start = 6
+use = "windup"
+shoulder_r = [160.0, -30.0, -30.0]
+elbow_r = [30.0, 0.0, 0.0]
+hand_r = [-30.0, 0.0, 0.0]
+
+[[poses]]
+start = 9
+use = "windup"
+offset = [0.0, -0.035, -0.056]
+shoulder_r = [170.0, -30.0, -30.0]
+elbow_r = [40.0, 0.0, 0.0]
+hand_r = [-30.0, 0.0, 0.0]
+chest = [14.0, 0.0, -30.0]
+
+[[poses]]
+start = 15
+use = "lunge"
+show = ["crescent"]
+shoulder_r = [75.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-75.0, 0.0, 0.0]
+
+[[poses]]
+start = 18
+use = "lunge"
+shoulder_r = [40.0, 0.0, 10.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-60.0, 0.0, 0.0]
+
+[[poses]]
+start = 29
+use = "ready"

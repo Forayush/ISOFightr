@@ -1,0 +1,58 @@
+# Ripple: Bubble Jet: a flick of the conch that shoots the jet. Adapted from Zephyr's nspecial and retimed to Ripple's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m26/author_ripple.py (throwaway; this file is the source).
+
+[[smears]]
+name = "dart"
+joint = "origin"
+shape = "rod"
+a = [0.142, 0.38, 1.14]
+b = [0.095, 1.14, 1.14]
+r1 = 0.009
+r2 = 0.048
+
+[[poses]]
+start = 1
+use = "ready"
+shoulder_r = [60.0, 0.0, -60.0]
+elbow_r = [60.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "ready"
+shoulder_r = [90.0, 0.0, -10.0]
+elbow_r = [0.0, 0.0, 0.0]
+chest = [-12.0, 0.0, 20.0]
+show = ["dart"]
+
+[[poses]]
+start = 11
+use = "ready"
+shoulder_r = [60.0, 0.0, -60.0]
+elbow_r = [60.0, 0.0, 0.0]
+
+[[poses]]
+start = 13
+use = "ready"
+shoulder_r = [90.0, 0.0, -10.0]
+elbow_r = [0.0, 0.0, 0.0]
+chest = [-12.0, 0.0, 20.0]
+show = ["dart"]
+
+[[poses]]
+start = 15
+use = "ready"
+shoulder_r = [60.0, 0.0, -60.0]
+elbow_r = [60.0, 0.0, 0.0]
+
+[[poses]]
+start = 17
+use = "ready"
+shoulder_r = [90.0, 0.0, -10.0]
+elbow_r = [0.0, 0.0, 0.0]
+chest = [-12.0, 0.0, 20.0]
+show = ["dart"]
+
+[[poses]]
+start = 23
+use = "ready"

@@ -1,0 +1,24 @@
+{
+  "character": "ripple",
+  "source": "76e483586696f553650647d27c910186e57d369febda1a38241aef812c0f2834",
+  "blender": "4.5.5",
+  "scale": 2,
+  "camera": {
+    "turn": 18.0,
+    "elevation": 10.0
+  },
+  "sizes": {
+    "hero": [
+      43,
+      72
+    ],
+    "hero_win": [
+      44,
+      74
+    ],
+    "tile": [
+      40,
+      40
+    ]
+  }
+}
