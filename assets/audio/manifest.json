@@ -2,7 +2,7 @@
   "sample_rate": 22050,
   "synth_version": "2",
   "sfx": {
-    "source": "6b93902328e95cba",
+    "source": "05167f911ad07f85",
     "sounds": {
       "charge": 0.5,
       "clank": 0.12,
@@ -55,6 +55,7 @@
       "puddle": 0.22,
       "pummel": 0.06,
       "respawn": 0.32,
+      "seize": 0.16,
       "shield_break": 0.5,
       "shield_hit": 0.11,
       "shield_up": 0.1,

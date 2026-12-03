@@ -81,6 +81,12 @@ SHARD_SPEED: Final[float] = 0.09
 SHARD_RISE: Final[float] = 0.08
 SHARD_GRAVITY: Final[float] = 0.012
 """How a splinter flies: out, up, and falling back (units a tick, and a tick squared)."""
+CRACK_SHARDS: Final[int] = 4
+"""Splinters a shield throws when a command grab takes the fighter behind it (D-085)."""
+SEIZE_SHAKE_PIXELS: Final[int] = 2
+"""The screen shake of a command grab taking a shield (D-085)."""
+SHIELDED_STATES: Final[frozenset[StateId]] = frozenset({StateId.SHIELD, StateId.SHIELD_STUN})
+"""States in which a fighter's bubble is up (a command grab through it cracks it)."""
 DIZZY_TURN_TICKS: Final[int] = 3
 """Ticks between steps of the stars circling a dizzy fighter's head."""
 DIZZY_ABOVE: Final[float] = 0.3
@@ -227,6 +233,7 @@ CHARACTER_FAMILIES: Final[dict[str, str]] = {
     "nimbus": "pale",  # cloud and frost (D-080)
     "volt": "gold",  # static (D-083)
     "ripple": "pale",  # water (D-084)
+    "morse": "pale",  # spray and ice (D-085)
 }
 """Colour family of each character's own move effects (others get the default)."""
 DEFAULT_FAMILY: Final[str] = "pale"
@@ -573,6 +580,9 @@ class BattleEffects:
     """Where each fighter moving fast in a special has been (its afterimages, D-079)."""
     _dash_fading: dict[int, int] = field(default_factory=dict)
     """Ticks each finished dash's afterimages have been fading."""
+    _states: dict[int, tuple[StateId, Vec3]] = field(default_factory=dict)
+    """Each player's state and place as last observed: a command grab (a grab made from a
+    move) that takes a fighter in its shield cracks the shield (decision D-085)."""
     hit_effects: str = HIT_EFFECTS_FULL
     """How hits look (``settings.HIT_EFFECTS``, decision D-068): ``off`` is the spark and the
     launch streak as they were before the hit splash; ``minimal`` and ``full`` show a hit
@@ -690,6 +700,13 @@ class BattleEffects:
                 at = event.position + Vec3(back.x, back.y, 0.0)
                 self.arrivals.append(Arrival(self._bursts, at, colour))
                 self._bursts += 1
+            elif isinstance(event, GrabEvent) and self._cracks_shield(event):
+                at = self._states[event.target][1] + Vec3(0.0, 0.0, BODY_CENTRE_HEIGHT)
+                if self.hit_effects == HIT_EFFECTS_OFF:
+                    self.sparks.append(Spark(at, SHIELD_SPARK_TIER, Effect.ICE))
+                else:
+                    self._shatter(at, CRACK_SHARDS)
+                self.shake.start(SEIZE_SHAKE_PIXELS)
             elif isinstance(event, ShockwaveEvent):
                 self._ring(event.position, "shock")
                 self._dust("slam", event.position)
@@ -762,6 +779,7 @@ class BattleEffects:
                 fighter.character.id, DEFAULT_FAMILY
             )
             self._colours[fighter.player_index] = fighter.color_index
+            self._states[fighter.player_index] = (fighter.state, fighter.pos)
             if fighter.state is StateId.DIZZY and fighter.in_play:
                 pos = fighter.pos
                 head = pos.z + fighter.character.body.height + DIZZY_ABOVE
@@ -874,12 +892,22 @@ class BattleEffects:
             self.fx.append(Fx("pop", hand, family))
         self._charged[player] = full
 
-    def _shatter(self, at: Vec3) -> None:
+    def _cracks_shield(self, event: GrabEvent) -> bool:
+        """Whether a grab was a command grab (its grabber was in a move) that took a fighter
+        in its shield (decision D-085): read from the states last observed, so the event
+        needs no field."""
+        grabber = self._states.get(event.grabber)
+        target = self._states.get(event.target)
+        if event.clash or grabber is None or target is None:
+            return False
+        return grabber[0] is StateId.ATTACK and target[0] in SHIELDED_STATES
+
+    def _shatter(self, at: Vec3, shards: int = SHARDS) -> None:
         """A shield breaking (decision D-079): a ring pops and splinters of it fly out and
-        fall, all round."""
+        fall, all round. A command grab cracks one with fewer splinters (D-085)."""
         self.fx.append(Fx("pop", at, "pale"))
-        for index in range(SHARDS):
-            turn = 2.0 * math.pi * index / SHARDS
+        for index in range(shards):
+            turn = 2.0 * math.pi * index / shards
             out = SCREEN_ACROSS * math.cos(turn) + TOWARD_CAMERA * math.sin(turn)
             velocity = Vec3(out.x * SHARD_SPEED, out.y * SHARD_SPEED, SHARD_RISE)
             self.fx.append(Fx("shard", at, "pale", index % 4, velocity, gravity=SHARD_GRAVITY))

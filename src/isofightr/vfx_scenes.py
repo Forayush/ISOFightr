@@ -253,6 +253,13 @@ MOVE: Final[tuple[VfxScene, ...]] = (
 )
 """Dust and rings of moving about."""
 
+
+def _hug_a_shield(tick: int, match: Match) -> Sequence[InputFrame]:
+    """Morse's Iron Hug (a command grab, decision D-085) on Rook holding his shield."""
+    hug = frame(vertical=VERTICAL_DOWN, held=SPECIAL) if 12 <= tick <= 13 else NEUTRAL_INPUT
+    return (hug, frame(held=SHIELD) if tick >= 3 else NEUTRAL_INPUT)
+
+
 DEFEND: Final[tuple[VfxScene, ...]] = (
     VfxScene(
         "shield",
@@ -303,8 +310,17 @@ DEFEND: Final[tuple[VfxScene, ...]] = (
         setup=weak_shield,
         crop=(128, 120),
     ),
+    VfxScene(
+        "command grab through a shield",
+        ("morse", "rook"),
+        _hug_a_shield,
+        ticks(17, 41, 3),
+        stage=SPECIALS_STAGE,
+        setup=facing_pair(1.0),
+        crop=(128, 120),
+    ),
 )
-"""Shields, dodges and techs."""
+"""Shields, dodges and techs (and a shield cracked by a command grab, D-085)."""
 
 LAUNCH: Final[tuple[VfxScene, ...]] = (
     VfxScene(
@@ -537,7 +553,7 @@ SHEETS: Final[dict[str, tuple[VfxScene, ...]]] = {
     "dust": tuple(_dust_on(stage) for stage in DUST_STAGES),
     **{
         f"specials_{name}": _specials(name)
-        for name in ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple")
+        for name in ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple", "morse")
     },
 }
 """Every review sheet by name (``capture_scene.py --vfx-sheet NAME``)."""

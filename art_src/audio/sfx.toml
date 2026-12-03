@@ -884,3 +884,24 @@ freq = 2600
 length = 0.1
 release = 0.08
 volume = 0.18
+
+# A command grab takes hold (decision D-085): the grab's latch over a heavy thud and a creak,
+# so seizing a shielding opponent sounds like something gave way.
+[seize]
+include = ["grab"]
+[[seize.layers]]
+wave = "sine"
+freq = 130
+freq_end = 55
+length = 0.16
+release = 0.08
+volume = 0.55
+[[seize.layers]]
+wave = "noise"
+freq = 700
+freq_end = 260
+length = 0.12
+lowpass = 0.25
+delay = 0.02
+release = 0.06
+volume = 0.35

@@ -249,6 +249,8 @@ class MatchSounds:
             return [Cue(name, fighter.pos, vary=True)] if name else []
         if not entered:
             return []
+        if fighter.state is StateId.THROW and before[0] is StateId.ATTACK:
+            return [Cue(SEIZE, fighter.pos)]  # straight from a move: a command grab (D-085)
         name = STATE_SOUNDS.get(fighter.state)
         return [Cue(name, fighter.pos, vary=True)] if name else []
 
@@ -257,6 +259,8 @@ FIELD_FORMS = "puddle"
 """A projectile has landed and become a field (decision D-084)."""
 FIELD_ERUPTS = "geyser"
 """A field was used up before its time (Upwell): the stage geyser's sound."""
+SEIZE = "seize"
+"""A command grab takes hold: a throw that starts straight from a move (decision D-085)."""
 STATIC_FULL = "static_full"
 """A static meter is full (decision D-083)."""
 UI_GLIDE = "ui_glide"
@@ -274,7 +278,7 @@ def required_sounds() -> set[str]:
     names |= {"respawn", "clank", "parry", "shield_hit", "shield_break", "grab", "ledge_grab"}
     names |= {"tech", "wall_bounce", "shoot", "shockwave", "counter", "sudden_death", "game"}
     names |= {"countdown", "go", "spring", HAZARD_WARNING} | set(HAZARD_SOUNDS.values())
-    names |= set(ISLE_SOUNDS) | {STATIC_FULL, FIELD_FORMS, FIELD_ERUPTS}
+    names |= set(ISLE_SOUNDS) | {STATIC_FULL, FIELD_FORMS, FIELD_ERUPTS, SEIZE}
     names |= set(SWING_BY_KIND.values()) | set(STATE_SOUNDS.values())
     for tier in HIT_TIER_NAMES:
         names.add(tier)
