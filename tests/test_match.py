@@ -238,6 +238,7 @@ def test_goldens_exist() -> None:
         "mechanics_neon_circuit",
         "mechanics_storm_galleon",
         "mechanics_twin_isles",
+        "morse_frostpeak",
         "movement_sky_ruins",
         "movement_training_grid",
         "nimbus_lily_pads",

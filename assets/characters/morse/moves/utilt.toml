@@ -1,0 +1,17 @@
+# Morse: a headbutt straight up
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "utilt"
+kind = "tilt"
+total = 36
+faf = 37
+
+[[windows]]
+frames = "8-12"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.2, 0.0, 2.3]   # forward, left, up
+  radius = 0.6
+  damage = 11.0
+  angle = 88
+  bkb = 35
+  kbg = 95

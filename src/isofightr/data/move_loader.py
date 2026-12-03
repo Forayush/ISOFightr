@@ -17,9 +17,11 @@ from isofightr.sim.characters import SCRIPTS
 from isofightr.sim.combat.constants import SAKURAI_ANGLE, SWEETSPOT_SHARE
 from isofightr.sim.math3d import Vec3
 from isofightr.sim.move_def import (
+    COMMAND_THROW_SUFFIX,
     ArmorDef,
     CancelDef,
     ChargeDef,
+    CommandGrabDef,
     CounterDef,
     DirectionMode,
     Effect,
@@ -33,6 +35,7 @@ from isofightr.sim.move_def import (
     MoveKind,
     ProjectileDef,
     StaticBoostDef,
+    ThrowDef,
 )
 
 MOVE_SUFFIX = ".toml"
@@ -60,6 +63,7 @@ _MOVE_KEYS = (
     "once_per_airtime",
     "name",
     "static_boost",
+    "command_grab",
 )
 _PROJECTILE_KEYS = (
     "frame",
@@ -103,6 +107,8 @@ _HITBOX_KEYS = (
 )
 _HIT_TARGETS = ("ground", "air")
 MAX_ELEVATION = 90.0
+THROW_KEYS = ("damage", "angle", "bkb", "kbg", "release", "total")
+"""The keys of a throw (``[throws]`` in ``fighter.toml``, a command grab's ``throw``)."""
 
 
 def load_moves(moves_dir: Path) -> dict[str, MoveDef]:
@@ -203,6 +209,9 @@ def parse_move(
         ),
         counter=_counter(root, total) if root.has("counter") else None,
         static_boost=_static_boost(root) if root.has("static_boost") else None,
+        command_grab=_command_grab(root, move_id, kind, total)
+        if root.has("command_grab")
+        else None,
         armor=tuple(
             _armor(table, source, index, total) for index, table in enumerate(root.tables("armor"))
         ),
@@ -291,6 +300,52 @@ def _static_boost(root: TableReader) -> StaticBoostDef:
     if damage_mult < 0.0 or kbg_add < 0.0:
         raise reader.error("must be 0 or greater", "damage_mult")
     return StaticBoostDef(damage_mult=damage_mult, kbg_add=kbg_add)
+
+
+def parse_throw(reader: TableReader, throw_id: str, *, yaw: bool = False) -> ThrowDef:
+    """Validate one throw table (``[throws]`` in ``fighter.toml``, or a command grab's
+    ``throw``; only the latter may turn its launch with ``yaw``)."""
+    total, release = reader.integer("total"), reader.integer("release")
+    if total < 1:
+        raise reader.error("must be 1 or greater", "total")
+    if not 1 <= release <= total:
+        raise reader.error(f"must be between 1 and total ({total})", "release")
+    damage, angle = reader.number("damage"), reader.number("angle")
+    if damage < 0:
+        raise reader.error("must be 0 or greater", "damage")
+    if not -MAX_ELEVATION <= angle <= MAX_ELEVATION:
+        raise reader.error(f"must be between -{MAX_ELEVATION:g} and {MAX_ELEVATION:g}", "angle")
+    heading = reader.number("yaw", 0.0) if yaw else 0.0
+    if not -180.0 < heading <= 180.0:
+        raise reader.error("must be above -180 and at most 180", "yaw")
+    return ThrowDef(
+        id=throw_id,
+        damage=damage,
+        angle=angle,
+        bkb=reader.number("bkb"),
+        kbg=reader.number("kbg"),
+        release=release,
+        total=total,
+        yaw=heading,
+    )
+
+
+def _command_grab(root: TableReader, move_id: str, kind: MoveKind, total: int) -> CommandGrabDef:
+    if kind is MoveKind.AERIAL:
+        raise root.error("is not allowed on aerials: it only grabs from the ground", "command_grab")
+    reader = root.subtable("command_grab", ("frames", "offset", "radius", "throw"))
+    radius = reader.number("radius")
+    if radius <= 0:
+        raise reader.error("must be greater than 0", "radius")
+    throw = parse_throw(
+        reader.subtable("throw", (*THROW_KEYS, "yaw")), move_id + COMMAND_THROW_SUFFIX, yaw=True
+    )
+    return CommandGrabDef(
+        frames=parse_frame_range(reader.raw("frames"), total, reader, "frames"),
+        offset=Vec3(*reader.numbers("offset", 3)),
+        radius=radius,
+        throw=throw,
+    )
 
 
 def _counter(root: TableReader, total: int) -> CounterDef:

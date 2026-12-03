@@ -20,7 +20,7 @@ from isofightr.sim.states.interrupts import start_move
 
 MASTER = load_master("resurrect64")
 STYLES = (pa.CRESCENT, pa.BOULDER, pa.DART, pa.EMBER, pa.LAMP, pa.GLYPH, pa.HAIL, pa.RAINCLOUD)
-CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple")
+CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple", "morse")
 
 
 def _colours(image: object) -> set[tuple[int, int, int]]:

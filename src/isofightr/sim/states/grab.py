@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 from isofightr.sim import physics
 from isofightr.sim.character_def import ThrowDef
 from isofightr.sim.combat import constants as c
-from isofightr.sim.combat.grab import apply_throw, grab_def, hold_in_front, unlink
+from isofightr.sim.combat.grab import apply_throw, grab_def, hold_in_front, throw_def, unlink
 from isofightr.sim.events import HitEvent
 from isofightr.sim.fighter import NO_PARTNER, Fighter, StateId
 from isofightr.sim.input_frame import Press
@@ -233,9 +233,7 @@ class Throw(GroundState):
 
     @staticmethod
     def _throw(fighter: Fighter) -> ThrowDef:
-        grabs = fighter.character.grabs
-        throws = {throw.id: throw for throw in (grabs.forward, grabs.back, grabs.up, grabs.down)}
-        return throws[fighter.throw_id]
+        return throw_def(fighter.character, fighter.throw_id)
 
     def _maybe_release(self, match: Match, fighter: Fighter) -> None:
         throw = self._throw(fighter)

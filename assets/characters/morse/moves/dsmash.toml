@@ -1,0 +1,27 @@
+# Morse: a belly slam that hits both sides
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dsmash"
+kind = "smash"
+total = 56
+faf = 57
+charge = { frame = 7, max_frames = 60, damage_mult = 1.4 }
+
+[[windows]]
+frames = "15-18"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.95, 0.0, 0.3]   # forward, left, up
+  radius = 0.6
+  damage = 16.0
+  angle = 30
+  bkb = 30
+  kbg = 98
+  [[windows.hitboxes]]
+  id = 1
+  offset = [-0.95, 0.0, 0.3]   # forward, left, up
+  radius = 0.6
+  damage = 16.0
+  angle = 30
+  bkb = 30
+  kbg = 98
+  yaw = 180

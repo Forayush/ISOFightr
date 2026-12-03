@@ -1,0 +1,30 @@
+# Morse: a belly spin: strong as it starts, weak after
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "nair"
+kind = "aerial"
+total = 42
+faf = 43
+landing_lag = 10
+autocancel = ["1-5", "36-"]
+
+[[windows]]
+frames = "7-9"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 1.2]   # forward, left, up
+  radius = 0.85
+  damage = 11.0
+  angle = 361
+  bkb = 20
+  kbg = 90
+
+[[windows]]
+frames = "10-18"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 1.2]   # forward, left, up
+  radius = 0.75
+  damage = 6.0
+  angle = 361
+  bkb = 10
+  kbg = 75

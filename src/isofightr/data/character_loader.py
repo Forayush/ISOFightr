@@ -11,7 +11,12 @@ from pathlib import Path
 from types import MappingProxyType
 
 from isofightr.config import HIT_THEMES
-from isofightr.data.move_loader import MAX_ELEVATION, load_moves, parse_frame_range
+from isofightr.data.move_loader import (
+    THROW_KEYS,
+    load_moves,
+    parse_frame_range,
+    parse_throw,
+)
 from isofightr.data.paths import CHARACTER_FILE_NAME, CHARACTERS_DIR, MOVES_DIR_NAME
 from isofightr.data.validation import DataError, TableReader
 from isofightr.sim.character_def import (
@@ -26,7 +31,6 @@ from isofightr.sim.character_def import (
     MoveSet,
     PummelDef,
     StaticDef,
-    ThrowDef,
 )
 from isofightr.sim.constants import CROUCH_HURTBOX_SHARE
 from isofightr.sim.math3d import Vec3
@@ -72,7 +76,7 @@ _SLOT_KINDS = {
 }
 _GRAB_KEYS = ("frames", "total", "offset", "radius", "slide")
 _THROWS = (("forward", "fthrow"), ("back", "bthrow"), ("up", "uthrow"), ("down", "dthrow"))
-_THROW_KEYS = ("damage", "angle", "bkb", "kbg", "release", "total")
+_THROW_IDS = frozenset(throw_id for _, throw_id in _THROWS)
 
 
 def list_character_ids(characters_dir: Path = CHARACTERS_DIR) -> list[str]:
@@ -250,7 +254,7 @@ def _grabs(grab: TableReader, throws: TableReader) -> GrabSet:
     if pummel_def.cooldown < 1:
         raise pummel.error("must be 1 or greater", "cooldown")
     parsed = {
-        name: _throw(throws.subtable(name, _THROW_KEYS), throw_id) for name, throw_id in _THROWS
+        name: parse_throw(throws.subtable(name, THROW_KEYS), throw_id) for name, throw_id in _THROWS
     }
     return GrabSet(
         standing=_grab(grab.subtable("standing", _GRAB_KEYS)),
@@ -282,28 +286,6 @@ def _grab(reader: TableReader) -> GrabDef:
     )
 
 
-def _throw(reader: TableReader, throw_id: str) -> ThrowDef:
-    total, release = reader.integer("total"), reader.integer("release")
-    if total < 1:
-        raise reader.error("must be 1 or greater", "total")
-    if not 1 <= release <= total:
-        raise reader.error(f"must be between 1 and total ({total})", "release")
-    damage, angle = reader.number("damage"), reader.number("angle")
-    if damage < 0:
-        raise reader.error("must be 0 or greater", "damage")
-    if not -MAX_ELEVATION <= angle <= MAX_ELEVATION:
-        raise reader.error(f"must be between -{MAX_ELEVATION:g} and {MAX_ELEVATION:g}", "angle")
-    return ThrowDef(
-        id=throw_id,
-        damage=damage,
-        angle=angle,
-        bkb=reader.number("bkb"),
-        kbg=reader.number("kbg"),
-        release=release,
-        total=total,
-    )
-
-
 def _moveset(reader: TableReader, moves: Mapping[str, MoveDef]) -> MoveSet:
     jab = reader.raw(_JAB_SLOT)
     if not isinstance(jab, list) or not jab or not all(isinstance(item, str) for item in jab):
@@ -319,6 +301,10 @@ def _moveset(reader: TableReader, moves: Mapping[str, MoveDef]) -> MoveSet:
             raise reader.error(f"move {move.id!r} cancels into unknown move {move.cancel.into!r}")
         if move.counter is not None and move.counter.into not in moves:
             raise reader.error(f"move {move.id!r} counters with unknown move {move.counter.into!r}")
+        grab = move.command_grab
+        if grab is not None and (grab.throw.id in moves or grab.throw.id in _THROW_IDS):
+            # Its id stales in the same queue as the moves, and names its animation (D-085).
+            raise reader.error(f"move {move.id!r}'s command throw {grab.throw.id!r} is taken")
     return MoveSet(jab=tuple(jab), **slots)
 
 

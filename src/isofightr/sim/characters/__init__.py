@@ -55,6 +55,7 @@ def register_script(name: str, script: MoveScript) -> None:
 # Registered last, so the character modules can import the names above.
 from isofightr.sim.characters import (  # noqa: E402, F401
     bramble,
+    morse,
     mote,
     nimbus,
     ripple,

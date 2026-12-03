@@ -1,0 +1,21 @@
+# Morse: a flipper slap
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "jab1"
+kind = "jab"
+total = 18
+faf = 19
+
+[[windows]]
+frames = "4-5"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.65, 0.0, 1.2]   # forward, left, up
+  radius = 0.42
+  damage = 4.0
+  angle = 70
+  bkb = 10
+  kbg = 30
+
+[cancel]
+frames = "7-18"
+into = "jab2"

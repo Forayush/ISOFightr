@@ -1,0 +1,21 @@
+# Morse: a running dropkick
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dash_attack"
+kind = "dash_attack"
+total = 44
+faf = 45
+
+[[windows]]
+frames = "9-14"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.85, 0.0, 0.9]   # forward, left, up
+  radius = 0.6
+  damage = 13.0
+  angle = 45
+  bkb = 55
+  kbg = 70
+
+[[motion]]
+frames = "1-14"
+velocity = [0.11, 0.0, 0.0]

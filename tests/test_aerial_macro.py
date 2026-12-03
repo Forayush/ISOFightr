@@ -29,7 +29,7 @@ ROOK_SHORT_HOP_APEX = 1.26
 ROOK_FULL_HOP_APEX = 3.60
 JUMP_HELD_TICKS = 6
 """How long a person typically holds jump: longer than any character's jumpsquat."""
-CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple")
+CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple", "morse")
 TOWARD, AWAY = Dir8.SE, Dir8.NW
 """P1 faces south-east, so these are stick toward and away from the facing."""
 

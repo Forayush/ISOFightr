@@ -1,0 +1,18 @@
+# Morse: a climb with a belly bump
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "ledge_attack"
+kind = "recovery"
+total = 36
+faf = 37
+intangible = "1-8"
+
+[[windows]]
+frames = "6-9"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.0, 0.0, 0.7]   # forward, left, up
+  radius = 0.6
+  damage = 9.0
+  angle = 45
+  bkb = 70
+  kbg = 40

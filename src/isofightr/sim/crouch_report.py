@@ -189,10 +189,13 @@ def scan_action(
                 first.append(box)
         elif attacker.state is StateId.ATTACK:
             volumes = [box.volume for box in active_hitboxes(attacker)]
-            in_first = (
-                first_window is not None
-                and attacker.move_id == action
-                and attacker.state_frame in first_window.frames
+            seize = grab_box(attacker)  # a command grab (D-085) reaches like a hitbox
+            if seize is not None:
+                volumes.append(seize)
+            in_first = attacker.move_id == action and (
+                attacker.state_frame in first_window.frames
+                if first_window is not None
+                else seize is not None
             )
             (first if in_first else later).extend(volumes)
         shots = [shot.volume for shot in match.projectiles if shot.owner == attacker.player_index]

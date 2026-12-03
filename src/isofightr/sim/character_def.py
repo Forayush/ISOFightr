@@ -14,6 +14,7 @@ from typing import Final, Self
 
 from isofightr.sim.math3d import Vec3
 from isofightr.sim.move_def import FrameRange, MoveDef
+from isofightr.sim.move_def import ThrowDef as ThrowDef  # defined with the moves (D-085)
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,21 +101,6 @@ class PummelDef:
     damage: float
     cooldown: int
     """Frames before the next pummel."""
-
-
-@dataclass(frozen=True, slots=True)
-class ThrowDef:
-    """One throw: knockback numbers and timing."""
-
-    id: str
-    """Stale-queue id of the throw (``fthrow``, ``bthrow``, ``uthrow``, ``dthrow``)."""
-    damage: float
-    angle: float
-    bkb: float
-    kbg: float
-    release: int
-    """Frame on which the victim is damaged and launched."""
-    total: int
 
 
 @dataclass(frozen=True, slots=True)

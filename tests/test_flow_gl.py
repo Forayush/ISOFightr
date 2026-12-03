@@ -1610,14 +1610,15 @@ def test_a_cursor_walks_the_roster_and_the_panel_and_detail_follow(window: Any) 
     _, css = open_select(window)
     slot, panel = css.slots[0], css.panels[0]
     start = slot.character
+    row = min(TILES_PER_ROW, len(css.tiles))
+    assert start < row, "Rook is on the first row"
     press(window, keys().D)
-    assert slot.character == (start + 1) % len(css.tiles)
+    assert slot.character == (start + 1) % row, "the next tile along the row, wrapping"
     hovered = css.character_of(slot)
     assert panel.name.text == hovered.upper() and css.detail_name.text == hovered.upper()
     assert css.cursors[0].sprite.visible and css.cursor_tags[0].text == "P1"
     tile = css.tile_rects[slot.character]
     assert abs(css.cursors[0].sprite.center_x - (tile.left + tile.width / 2)) < 1
-    row = min(TILES_PER_ROW, len(css.tiles))
     for _ in range(row - 1):  # the rest of the first row: right wraps along it
         press(window, keys().D)
     assert slot.character == start, "the cursor wraps along the row"
@@ -1644,7 +1645,8 @@ def test_bramble_and_zephyr_show_opposite_stat_bars(window: Any) -> None:
         for _ in range(len(css.tiles) - TILES_PER_ROW):  # the second row, ending on Random
             bars[css.character_of(slot)] = {stat: css.gauges[stat].value for stat in css.gauges}
             press(window, keys().D)
-    assert bars["bramble"]["weight"] == 1.0 and bars["zephyr"]["weight"] < bars["rook"]["weight"]
+    assert bars["morse"]["weight"] == 1.0, "the heaviest fills the bar (D-085)"
+    assert bars["zephyr"]["weight"] < bars["rook"]["weight"] < bars["bramble"]["weight"]
     assert bars["zephyr"]["speed"] == 1.0 and bars["bramble"]["speed"] < bars["rook"]["speed"]
     fighters = [stats for name, stats in bars.items() if name != "random"]
     assert min(stats["speed"] for stats in fighters) == pytest.approx(0.2), "the slowest's floor"

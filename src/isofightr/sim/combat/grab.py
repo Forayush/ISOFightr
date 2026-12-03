@@ -1,7 +1,9 @@
 """Grab helpers: grab boxes, who may be grabbed, holding, and applying throws.
 
 Plan note "06 - Shield Dodge Grab and Ledge" ("Grabs and throws"). Grab boxes ignore shields
-and only take grounded targets that can be touched. Which grabs connect each tick is decided
+and only take grounded targets that can be touched. A move's ``[command_grab]`` is a grab box
+too, out while its fighter is on the ground, whose catch goes straight into the move's own
+throw (decision D-085). Which grabs connect each tick is decided
 in :mod:`isofightr.sim.combat.grab_resolution`; the states are in
 :mod:`isofightr.sim.states.grab`. Nothing here changes a fighter's state, so the state
 modules can import it freely.
@@ -13,7 +15,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
-from isofightr.sim.character_def import GrabDef, ThrowDef
+from isofightr.sim.character_def import CharacterDef, GrabDef, ThrowDef
 from isofightr.sim.combat import constants as c
 from isofightr.sim.combat import knockback as kb_math
 from isofightr.sim.combat.hitbox import local_to_world
@@ -21,7 +23,7 @@ from isofightr.sim.combat.staling import push_stale, stale_multiplier
 from isofightr.sim.events import HitEvent
 from isofightr.sim.fighter import NO_PARTNER, Fighter, GroundKind, Launch, StateId
 from isofightr.sim.math3d import ZERO3, Capsule, Vec2, Vec3
-from isofightr.sim.move_def import Effect
+from isofightr.sim.move_def import COMMAND_THROW_SUFFIX, CommandGrabDef, Effect
 
 if TYPE_CHECKING:
     from isofightr.sim.match import Match
@@ -51,13 +53,43 @@ def grab_def(fighter: Fighter) -> GrabDef | None:
     return grabs.dash if dash else grabs.standing
 
 
-def grab_box(fighter: Fighter) -> Capsule | None:
-    """Return the fighter's grab sphere if it is out this tick."""
-    definition = grab_def(fighter)
-    if definition is None or fighter.state_frame not in definition.frames:
+def command_grab(fighter: Fighter) -> CommandGrabDef | None:
+    """Return the command grab whose box is out this tick (decision D-085): during a move
+    that has one, on its frames, with the fighter on the ground. ``None`` otherwise."""
+    if fighter.state is not StateId.ATTACK or not fighter.grounded:
         return None
-    centre = local_to_world(fighter.pos, fighter.facing.world, definition.offset)
-    return Capsule(centre, centre, definition.radius)
+    grab = fighter.character.moves[fighter.move_id].command_grab
+    if grab is None or fighter.state_frame not in grab.frames:
+        return None
+    return grab
+
+
+def grab_box(fighter: Fighter) -> Capsule | None:
+    """Return the fighter's grab sphere if it is out this tick (a grab or a command grab)."""
+    definition = grab_def(fighter)
+    if definition is not None:
+        if fighter.state_frame not in definition.frames:
+            return None
+        offset, radius = definition.offset, definition.radius
+    else:
+        command = command_grab(fighter)
+        if command is None:
+            return None
+        offset, radius = command.offset, command.radius
+    centre = local_to_world(fighter.pos, fighter.facing.world, offset)
+    return Capsule(centre, centre, radius)
+
+
+def throw_def(character: CharacterDef, throw_id: str) -> ThrowDef:
+    """Return one of a character's throws by id: an ordinary throw or a command grab's."""
+    grabs = character.grabs
+    for throw in (grabs.forward, grabs.back, grabs.up, grabs.down):
+        if throw.id == throw_id:
+            return throw
+    move = character.moves.get(throw_id.removesuffix(COMMAND_THROW_SUFFIX))
+    if move is None or move.command_grab is None or move.command_grab.throw.id != throw_id:
+        raise KeyError(f"{character.id} has no throw {throw_id!r}")
+    return move.command_grab.throw
 
 
 def can_be_grabbed(target: Fighter) -> bool:

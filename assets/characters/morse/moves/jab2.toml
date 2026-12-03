@@ -1,0 +1,21 @@
+# Morse: a headbutt that knocks them back
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "jab2"
+kind = "jab"
+total = 30
+faf = 31
+
+[[windows]]
+frames = "5-7"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.75, 0.0, 1.4]   # forward, left, up
+  radius = 0.48
+  damage = 7.0
+  angle = 361
+  bkb = 45
+  kbg = 80
+
+[[motion]]
+frames = "1-4"
+velocity = [0.045, 0.0, 0.0]

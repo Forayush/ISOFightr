@@ -1,0 +1,21 @@
+# Morse: Bellow, a roar that sends projectiles back and shoves everyone near away
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "nspecial"
+name = "Bellow"
+kind = "special"
+total = 44
+faf = 45
+landing_lag = 12
+reflect = "12-22"
+
+[[windows]]
+frames = "12-22"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.3, 0.0, 1.2]   # forward, left, up
+  radius = 1.3
+  damage = 1.0
+  angle = 20
+  fkb = 60                   # a shove: set knockback, never a KO
+  hitlag_mult = 0.5
+  clank = false

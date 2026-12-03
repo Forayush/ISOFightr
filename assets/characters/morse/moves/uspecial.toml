@@ -1,0 +1,39 @@
+# Morse: Breach, an armored spinning leap along the stick, then helpless
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "uspecial"
+name = "Breach"
+kind = "special"
+total = 46
+faf = 47
+script = "morse.up_special"   # rises on frames 5-19 along the stick
+helpless = true
+ledge_grab_from = 8
+landing_lag = 16
+
+[[armor]]
+frames = "1-8"               # super armor: a jab cannot stop the leap
+
+[[windows]]
+frames = "5-16"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 1.2]   # forward, left, up
+  radius = 0.8
+  damage = 1.5
+  angle = 20
+  fkb = 12
+  rehit = 4
+  hitlag_mult = 0.5
+  direction_mode = "autolink"
+
+[[windows]]
+frames = "17-19"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 1.6]   # forward, left, up
+  radius = 0.9
+  damage = 5.0
+  angle = 80
+  bkb = 55
+  kbg = 75
+  group = 1

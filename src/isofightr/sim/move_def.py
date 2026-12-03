@@ -226,6 +226,43 @@ class ArmorDef:
 
 
 @dataclass(frozen=True, slots=True)
+class ThrowDef:
+    """One throw: knockback numbers and timing."""
+
+    id: str
+    """Stale-queue id of the throw (``fthrow``, ``bthrow``, ``uthrow``, ``dthrow``, or
+    ``<move>_throw`` for a command grab's)."""
+    damage: float
+    angle: float
+    bkb: float
+    kbg: float
+    release: int
+    """Frame on which the victim is damaged and launched."""
+    total: int
+    yaw: float = 0.0
+    """Command throws only: the launch's heading from the thrower's facing, in degrees
+    (180 throws the victim behind). Ordinary throws are aimed with the stick."""
+
+
+COMMAND_THROW_SUFFIX = "_throw"
+"""A command grab's throw is staled and animated as ``<move id>_throw`` (D-085)."""
+
+
+@dataclass(frozen=True, slots=True)
+class CommandGrabDef:
+    """A grab box carried by a move (decision D-085): on its frames, while its fighter is on
+    the ground, it takes a standing opponent the way a grab does (through a shield) and goes
+    straight into the move's own throw, with no hold and no pummel."""
+
+    frames: FrameRange
+    """Move frames on which the grab box is out."""
+    offset: Vec3
+    """Centre of the grab sphere in fighter-local space: forward, left, up."""
+    radius: float
+    throw: ThrowDef
+
+
+@dataclass(frozen=True, slots=True)
 class MoveDef:
     """Everything about one move."""
 
@@ -243,6 +280,7 @@ class MoveDef:
     landing_lag: int
     """Aerials only: landing lag when the move is interrupted by landing."""
     autocancel: tuple[FrameRange, ...]
+    """Aerials only: frames on which landing uses the normal landing lag instead."""
     intangible: FrameRange | None = None
     """Frames during which the fighter cannot be hit or grabbed (getup attacks)."""
     low_profile: FrameRange | None = None
@@ -259,13 +297,14 @@ class MoveDef:
     ledge_grab_from: int = 0
     """First frame on which the move can catch a ledge (0 = never)."""
     once_per_airtime: bool = False
+    """Whether the move can be used only once in the air until landing or a ledge."""
     static_boost: StaticBoostDef | None = None
     """Spends the static meter when it starts (``[static_boost]``; D-083)."""
-    """Whether the move can be used only once in the air until landing or a ledge."""
+    command_grab: CommandGrabDef | None = None
+    """A grab box that throws at once (``[command_grab]``; D-085)."""
     name: str = ""
     """What menus call the move ("Crescent Wave"); every special has one (decision D-077).
     Text only: the sim never reads it."""
-    """Aerials only: frames on which landing uses the normal landing lag instead."""
 
     def active_hitboxes(self, frame: int) -> tuple[HitboxDef, ...]:
         """Return the hitboxes that are out on a move frame."""

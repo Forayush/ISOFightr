@@ -1,0 +1,29 @@
+# Morse: Haul Out, a lunge along the stick; on the ground it grabs and slams
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "sspecial"
+name = "Haul Out"
+kind = "special"
+total = 50
+faf = 51
+landing_lag = 14
+once_per_airtime = true
+ledge_grab_from = 14
+script = "morse.side_special"   # aims along the stick (8-way) and lunges on frames 8-18
+
+[[windows]]
+frames = "10-18"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.8, 0.0, 1.0]   # forward, left, up
+  radius = 0.55
+  damage = 8.0
+  angle = 45
+  bkb = 40
+  kbg = 70
+  hits = ["air"]             # the dive: grounded opponents are grabbed instead
+
+[command_grab]               # a grab through shields, straight into its throw (D-085)
+frames = "10-18"
+offset = [0.8, 0.0, 1.0]
+radius = 0.55
+throw = { damage = 9.0, angle = 40, bkb = 70, kbg = 55, release = 18, total = 36 }

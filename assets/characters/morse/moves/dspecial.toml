@@ -1,0 +1,14 @@
+# Morse: Iron Hug, a point-blank grab through shields into a suplex behind it
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dspecial"
+name = "Iron Hug"
+kind = "special"
+total = 50
+faf = 51
+landing_lag = 14
+
+[command_grab]               # a grab through shields, straight into its throw (D-085)
+frames = "8-10"
+offset = [0.7, 0.0, 1.1]
+radius = 0.55
+throw = { damage = 15.0, angle = 45, bkb = 60, kbg = 96, release = 20, total = 44, yaw = 180 }

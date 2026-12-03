@@ -1,0 +1,18 @@
+# Morse: a low flipper slap from the crouch
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dtilt"
+kind = "tilt"
+total = 26
+faf = 27
+low_profile = "1-26"
+
+[[windows]]
+frames = "6-7"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.95, 0.0, 0.3]   # forward, left, up
+  radius = 0.45
+  damage = 7.0
+  angle = 80
+  bkb = 45
+  kbg = 50

@@ -1,0 +1,30 @@
+# Morse: a gore with both tusks: short, and the strongest hit it has
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "fsmash"
+kind = "smash"
+total = 58
+faf = 59
+charge = { frame = 8, max_frames = 60, damage_mult = 1.4 }
+
+[[windows]]
+frames = "17-20"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.05, 0.0, 1.2]   # forward, left, up
+  radius = 0.6
+  damage = 19.0
+  angle = 38
+  bkb = 36
+  kbg = 94
+  [[windows.hitboxes]]
+  id = 1
+  offset = [0.5, 0.0, 1.2]   # forward, left, up
+  radius = 0.5
+  damage = 16.0
+  angle = 38
+  bkb = 32
+  kbg = 92
+
+[[motion]]
+frames = "10-16"
+velocity = [0.04, 0.0, 0.0]

@@ -143,7 +143,8 @@ def test_bars_are_scaled_across_the_roster() -> None:
     for stat in STAT_NAMES:
         values = [entry.stats[stat] for entry in entries.values()]
         assert min(values) == pytest.approx(STAT_FLOOR) and max(values) == pytest.approx(1.0)
-    assert entries["bramble"].stats["weight"] == 1.0, "the heavy"
+    assert entries["morse"].stats["weight"] == 1.0, "the heaviest (D-085)"
+    assert entries["bramble"].stats["weight"] > entries["rook"].stats["weight"], "the heavy"
     assert entries["zephyr"].stats["speed"] == 1.0, "the rushdown"
     assert entries["nimbus"].stats["air"] == 1.0, "the featherweight, best in the air (D-080)"
     assert entries["mote"].stats["air"] > entries["rook"].stats["air"], "the floaty zoner"
@@ -161,9 +162,9 @@ def test_every_character_has_an_archetype_and_a_blurb_that_fit_the_strip() -> No
         assert entry.blurb.endswith(".") and 20 <= len(entry.blurb) <= 80
         assert font.text_width(entry.blurb) <= 2 * 286, "two lines of the detail strip"
     archetypes = [entry.archetype for entry in entries.values()]
-    # Volt shares Zephyr's archetype (the rushdown, D-083) and Ripple Mote's (the zoner,
-    # D-084); the rest are one each.
-    assert len(set(archetypes)) == len(archetypes) - 2
+    # Volt shares Zephyr's archetype (the rushdown, D-083), Ripple Mote's (the zoner, D-084)
+    # and Morse Bramble's (the heavyweight, D-085); the rest are one each.
+    assert len(set(archetypes)) == len(archetypes) - 3
     assert roster_model.RANDOM_ENTRY.stats == {} and roster_model.RANDOM_ENTRY.blurb
 
 

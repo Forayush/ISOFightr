@@ -2,7 +2,7 @@
 
 Plan note "06 - Shield Dodge Grab and Ledge" ("Grabs and throws"). Runs right after hit
 resolution each tick: a grabber that was hit on the same tick does not grab (attack beats
-grab).
+grab). A command grab (decision D-085) catches the same way, then throws at once.
 Pure sim code: never import ``arcade`` or ``pyglet``, read a clock, or use ``random``.
 """
 
@@ -10,7 +10,14 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from isofightr.sim.combat.grab import can_be_grabbed, grab_box, hold_frames, hold_in_front
+from isofightr.sim.character_def import ThrowDef
+from isofightr.sim.combat.grab import (
+    can_be_grabbed,
+    command_grab,
+    grab_box,
+    hold_frames,
+    hold_in_front,
+)
 from isofightr.sim.combat.hitbox import hurtbox
 from isofightr.sim.events import GrabEvent
 from isofightr.sim.fighter import Fighter, StateId
@@ -54,10 +61,25 @@ def resolve_grabs(match: Match) -> None:
 
 
 def _start_hold(match: Match, grabber: Fighter, target: Fighter) -> None:
+    command = command_grab(grabber)
     change_state(match, target, StateId.GRABBED)
+    if command is not None:
+        _start_command_throw(match, grabber, target, command.throw)
+        return
     change_state(match, grabber, StateId.GRAB_HOLD)
     grabber.grab_partner = target.player_index
     target.grab_partner = grabber.player_index
     grabber.grab_timer = hold_frames(target.damage)
     grabber.pummel_cooldown = 0
     hold_in_front(grabber, target)
+
+
+def _start_command_throw(match: Match, grabber: Fighter, target: Fighter, throw: ThrowDef) -> None:
+    """A command grab caught: no hold and no pummel, straight into its own throw, launched
+    along the thrower's facing turned by the throw's ``yaw`` (decision D-085)."""
+    grabber.grab_partner = target.player_index
+    target.grab_partner = grabber.player_index
+    grabber.throw_id = throw.id
+    grabber.drive = grabber.facing.world.rotated(throw.yaw)
+    hold_in_front(grabber, target)
+    change_state(match, grabber, StateId.THROW)

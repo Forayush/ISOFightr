@@ -1,0 +1,29 @@
+# Morse: a body drop: a spike as it starts, then a pop
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dair"
+kind = "aerial"
+total = 50
+faf = 51
+landing_lag = 18
+
+[[windows]]
+frames = "14-16"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.1, 0.0, 0.1]   # forward, left, up
+  radius = 0.7
+  damage = 14.0
+  angle = -60
+  bkb = 20
+  kbg = 85
+
+[[windows]]
+frames = "17-24"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.1, 0.0, 0.2]   # forward, left, up
+  radius = 0.65
+  damage = 9.0
+  angle = 60
+  bkb = 30
+  kbg = 70

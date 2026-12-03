@@ -1,0 +1,20 @@
+{
+  "description": "Morse, Zephyr, Ripple and Rook on Frostpeak with its mechanics on, all starting at 40%, driven by 6000 ticks of seeded random input: the eighth fighter's command grabs catching a fighter in the open and one through its shield, straight into their throws, so a change to Morse or to command grabs moves a golden too (decision D-085).",
+  "stage": "frostpeak",
+  "characters": [
+    "morse",
+    "zephyr",
+    "ripple",
+    "rook"
+  ],
+  "seed": 5,
+  "stocks": null,
+  "start_damage": 40.0,
+  "input_seed": 514,
+  "ticks": 6000,
+  "rules": {
+    "stage_hazards": true
+  },
+  "hash": "de284561d35ffdfec89b6aac6c0d78a2",
+  "sim_version": 2
+}
