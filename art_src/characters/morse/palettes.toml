@@ -1,0 +1,102 @@
+# Morse's materials and costumes (decision D-045, D-085). Colours must come from the
+# master palette (art_src/palettes/resurrect64.toml). Each ramp: highlight, light, mid,
+# shadow, outline. Costume 0 is the default; costumes 1-4 are the red, blue, yellow and
+# green team colours (the singlet changes); costume 5 is an alternative.
+
+master = "resurrect64"
+bands = [0.86, 0.50, 0.16]   # light >= bands[0]: highlight; >= bands[1]: light; >= bands[2]: mid; else shadow
+
+[[materials]]
+name = "skin"
+# the walrus's hide
+
+[[materials]]
+name = "muzzle"
+# the muzzle and belly
+
+[[materials]]
+name = "flipper"
+# flippers, nose and tail
+
+[[materials]]
+name = "whisker"
+# the moustache
+
+[[materials]]
+name = "tusk"
+# the tusks
+
+[[materials]]
+name = "singlet"
+# the main costume colour: the strap singlet
+
+[[materials]]
+name = "belt"
+# the championship belt's strap
+
+[[materials]]
+name = "plate"
+# the belt's gold plate and studs
+
+[[materials]]
+name = "gem"
+# the plate's stone
+
+[[materials]]
+name = "eye"
+lit = false
+
+[[materials]]
+name = "ink"
+lit = false
+
+[[materials]]
+name = "spray"
+lit = false
+# splashes and the roar's breath
+
+[[materials]]
+name = "smear"
+lit = false
+outline = false
+
+[[costumes]]
+name = "Brine"
+skin = ["ab947a", "966c6c", "694f62", "45293f", "2e222f"]
+muzzle = ["fdcbb0", "fdcbb0", "ab947a", "966c6c", "45293f"]
+flipper = ["966c6c", "694f62", "45293f", "3e3546", "2e222f"]
+whisker = ["ffffff", "fdcbb0", "ab947a", "966c6c", "45293f"]
+tusk = ["ffffff", "ffffff", "c7dcd0", "9babb2", "625565"]
+singlet = ["8ff8e2", "30e1b9", "0eaf9b", "0b8a8f", "0b5e65"]
+belt = ["7f708a", "625565", "3e3546", "2e222f", "2e222f"]
+plate = ["fbff86", "f9c22b", "e6904e", "9e4539", "4c3e24"]
+gem = ["f68181", "e83b3b", "ae2334", "6e2727", "2e222f"]
+eye = ["ffffff", "ffffff", "ffffff", "ffffff", "2e222f"]
+ink = ["2e222f", "2e222f", "2e222f", "2e222f", "2e222f"]
+spray = ["ffffff", "c7dcd0", "8fd3ff", "4d9be6", "ffffff"]
+smear = ["ffffff", "ffffff", "c7dcd0", "9babb2", "ffffff"]
+
+[[costumes]]
+name = "Ember"
+singlet = ["f57d4a", "ea4f36", "b33831", "6e2727", "2e222f"]
+
+[[costumes]]
+name = "Tide"
+singlet = ["8fd3ff", "4d9be6", "4d65b4", "484a77", "323353"]
+
+[[costumes]]
+name = "Sun"
+singlet = ["fbff86", "f9c22b", "e6904e", "9e4539", "4c3e24"]
+plate = ["ffffff", "fbff86", "f9c22b", "e6904e", "4c3e24"]
+
+[[costumes]]
+name = "Moss"
+singlet = ["91db69", "1ebc73", "239063", "165a4c", "313638"]
+
+[[costumes]]
+name = "Polar"
+skin = ["ffffff", "c7dcd0", "9babb2", "7f708a", "3e3546"]
+muzzle = ["ffffff", "ffffff", "c7dcd0", "9babb2", "625565"]
+flipper = ["c7dcd0", "9babb2", "7f708a", "625565", "3e3546"]
+whisker = ["ffffff", "ffffff", "ffffff", "c7dcd0", "625565"]
+singlet = ["a884f3", "905ea9", "6b3e75", "45293f", "2e222f"]

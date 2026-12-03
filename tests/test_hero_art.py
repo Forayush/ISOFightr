@@ -33,7 +33,16 @@ def ui_folder(character_id: str) -> Path:
 
 
 def test_every_character_with_sprites_has_hero_art() -> None:
-    assert sorted(ANIMATED) == ["bramble", "mote", "nimbus", "ripple", "rook", "volt", "zephyr"]
+    assert sorted(ANIMATED) == [
+        "bramble",
+        "morse",
+        "mote",
+        "nimbus",
+        "ripple",
+        "rook",
+        "volt",
+        "zephyr",
+    ]
     for character_id in ANIMATED:
         assert hero.has_hero(character_id), f"{character_id} needs art_src hero.toml"
         folder = ui_folder(character_id)

@@ -193,7 +193,9 @@ def test_the_title_drops_its_logo_in_over_the_isle(window: Any) -> None:
 
     shot = frame(window)
     colours = shot.getcolors(maxcolors=200000)
-    assert colours is not None and len(colours) > 60, "sky, island, sprites and logo"
+    # The first four characters stroll (58 colours with Morse among them, D-085): a blank or
+    # half-drawn screen has far fewer.
+    assert colours is not None and len(colours) > 50, "sky, island, sprites and logo"
     assert ui_cover(window, view) <= MAX_COVER, "the world is the screen"
 
 

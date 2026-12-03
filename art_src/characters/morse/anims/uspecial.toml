@@ -1,0 +1,91 @@
+# Morse: Breach: a spinning leap up, like a whale breaching. Adapted from Rook's uspecial and retimed to Morse's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m27/author_morse.py (throwaway; this file is the source).
+
+[[smears]]
+name = "spin"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 1.288]
+r_in = 0.552
+r_out = 1.196
+a0 = 0.0
+a1 = 240.0
+thickness = 0.05
+turn = [0.0, 0.0, 0.0]
+
+[[smears]]
+name = "rise"
+joint = "origin"
+shape = "rod"
+a = [0.294, 0.046, 1.472]
+b = [0.276, 0.092, 2.76]
+r1 = 0.018
+r2 = 0.129
+
+[[poses]]
+start = 1
+use = "crouch"
+
+[[poses]]
+start = 5
+use = "air"
+show = ["spin"]
+hips = [0.0, 0.0, 0.0]
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "air"
+show = ["spin"]
+hips = [0.0, 0.0, 90.0]
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 10
+use = "air"
+show = ["spin"]
+hips = [0.0, 0.0, 180.0]
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 13
+use = "air"
+show = ["spin"]
+hips = [0.0, 0.0, 270.0]
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 15
+use = "air"
+show = ["spin"]
+hips = [0.0, 0.0, 360.0]
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 17
+use = "air"
+show = ["rise"]
+chest = [14.0, 0.0, 0.0]
+head = [24.0, 0.0, 0.0]
+shoulder_r = [175.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 21
+use = "tuck"
+
+[[poses]]
+start = 32
+use = "air"

@@ -1,0 +1,112 @@
+# Morse: Haul Out's slam. Whoever the lunge caught is heaved overhead and slammed down
+# in front (release 18), the ground splashing. Written by
+# build/scratch/m27/author_morse.py (throwaway; this file is the source).
+
+[[smears]]
+name = "splash"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.9, 0.04]
+r_in = 0.43
+r_out = 0.55
+a0 = -180.0
+a1 = 180.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+
+[[smears]]
+name = "splash_far"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.9, 0.04]
+r_in = 0.75
+r_out = 0.85
+a0 = -180.0
+a1 = 180.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 1
+use = "crouch"
+offset = [0.0, 0.0, -0.04]
+chest = [8.0, 0.0, 0.0]
+head = [10.0, 0.0, 0.0]
+shoulder_r = [70.0, -30.0, 26.0]
+elbow_r = [80.0, 0.0, 0.0]
+hand_r = [0.0, 0.0, 0.0]
+shoulder_l = [70.0, 30.0, -26.0]
+elbow_l = [80.0, 0.0, 0.0]
+hand_l = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "ready"
+offset = [0.0, -0.04, 0.04]
+chest = [14.0, 0.0, 0.0]
+head = [20.0, 0.0, 0.0]
+shoulder_r = [165.0, -15.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+shoulder_l = [165.0, 15.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]
+
+[[poses]]
+start = 14
+use = "ready"
+offset = [0.0, -0.06, 0.06]
+chest = [18.0, 0.0, 0.0]
+head = [24.0, 0.0, 0.0]
+shoulder_r = [165.0, -15.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+shoulder_l = [165.0, 15.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]
+
+[[poses]]
+start = 18
+use = "crouch"
+offset = [0.0, 0.16, -0.14]
+show = ["splash"]
+chest = [-45.0, 0.0, 0.0]
+head = [30.0, 0.0, 0.0]
+shoulder_r = [60.0, -15.0, 0.0]
+elbow_r = [10.0, 0.0, 0.0]
+shoulder_l = [60.0, 15.0, 0.0]
+elbow_l = [10.0, 0.0, 0.0]
+hip_r = [50.0, -12.0, -8.0]
+knee_r = [-80.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+hip_l = [50.0, 12.0, 8.0]
+knee_l = [-80.0, 0.0, 0.0]
+ankle_l = [30.0, 0.0, 0.0]
+
+[[poses]]
+start = 22
+use = "crouch"
+offset = [0.0, 0.16, -0.14]
+show = ["splash_far"]
+chest = [-45.0, 0.0, 0.0]
+head = [30.0, 0.0, 0.0]
+shoulder_r = [60.0, -15.0, 0.0]
+elbow_r = [10.0, 0.0, 0.0]
+shoulder_l = [60.0, 15.0, 0.0]
+elbow_l = [10.0, 0.0, 0.0]
+hip_r = [50.0, -12.0, -8.0]
+knee_r = [-80.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+hip_l = [50.0, 12.0, 8.0]
+knee_l = [-80.0, 0.0, 0.0]
+ankle_l = [30.0, 0.0, 0.0]
+
+[[poses]]
+start = 28
+use = "crouch"
+offset = [0.0, 0.1, -0.08]
+chest = [-20.0, 0.0, 0.0]
+head = [14.0, 0.0, 0.0]
+shoulder_r = [30.0, -20.0, 0.0]
+shoulder_l = [30.0, 20.0, 0.0]
+
+[[poses]]
+start = 34
+use = "ready"
+offset = [0.0, 0.0, 0.0]

@@ -1,0 +1,79 @@
+# Morse: a belly spin. Adapted from Bramble's nair and retimed to Morse's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m27/author_morse.py (throwaway; this file is the source).
+
+[[smears]]
+name = "smear0"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 1.031]
+r_in = 0.317
+r_out = 0.912
+a0 = -90.0
+a1 = 250.0
+thickness = 0.05
+turn = [0.0, 0.0, 0.0]
+
+[[smears]]
+name = "smear1"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 1.031]
+r_in = 0.278
+r_out = 0.833
+a0 = -90.0
+a1 = 250.0
+thickness = 0.05
+turn = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 1
+use = "tuck"
+
+[[poses]]
+start = 4
+use = "tuck"
+
+[[poses]]
+start = 7
+use = "air"
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [90.0, 0.0, 90.0]
+hips = [0.0, 0.0, 0.0]
+show = ["smear0"]
+
+[[poses]]
+start = 9
+use = "air"
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [90.0, 0.0, 90.0]
+hips = [0.0, 0.0, 120.0]
+show = ["smear0"]
+
+[[poses]]
+start = 10
+use = "air"
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [90.0, 0.0, 90.0]
+hips = [0.0, 0.0, 0.0]
+show = ["smear1"]
+
+[[poses]]
+start = 14
+use = "air"
+shoulder_r = [90.0, 0.0, -90.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [90.0, 0.0, 90.0]
+hips = [0.0, 0.0, 120.0]
+show = ["smear1"]
+
+[[poses]]
+start = 33
+use = "air"

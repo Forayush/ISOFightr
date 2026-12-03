@@ -1,0 +1,40 @@
+# Morse: Haul Out: a lunge along the stick, flippers out. Adapted from Bramble's sspecial and retimed to Morse's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m27/author_morse.py (throwaway; this file is the source).
+
+[[smears]]
+name = "rush"
+joint = "origin"
+shape = "rod"
+a = [0.0, -0.476, 1.269]
+b = [0.0, 0.793, 1.269]
+r1 = 0.008
+r2 = 0.127
+
+[[poses]]
+start = 1
+use = "crouch"
+chest = [-20.0, 0.0, -30.0]
+shoulder_r = [30.0, 0.0, 20.0]
+shoulder_l = [30.0, 0.0, -20.0]
+
+[[poses]]
+start = 10
+use = "lunge"
+offset = [0.0, 0.063, -0.126]
+chest = [-30.0, 0.0, -35.0]
+shoulder_r = [20.0, -10.0, 30.0]
+elbow_r = [90.0, 0.0, 0.0]
+shoulder_l = [60.0, 10.0, -20.0]
+elbow_l = [80.0, 0.0, 0.0]
+show = ["rush"]
+
+[[poses]]
+start = 29
+use = "lunge"
+offset = [0.0, 0.063, -0.126]
+chest = [-25.0, 0.0, -20.0]
+
+[[poses]]
+start = 39
+use = "ready"

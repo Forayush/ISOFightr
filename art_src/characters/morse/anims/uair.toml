@@ -1,0 +1,47 @@
+# Morse: a headbutt overhead. Adapted from Bramble's uair and retimed to Morse's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m27/author_morse.py (throwaway; this file is the source).
+
+[[smears]]
+name = "smear0"
+joint = "origin"
+shape = "arc"
+centre = [0.198, 0.0, 1.265]
+r_in = 0.887
+r_out = 1.443
+a0 = 30.0
+a1 = 160.0
+thickness = 0.05
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "tuck"
+
+[[poses]]
+start = 4
+use = "tuck"
+
+[[poses]]
+start = 7
+use = "air"
+chest = [16.0, 0.0, 0.0]
+head = [24.0, 0.0, 0.0]
+shoulder_r = [170.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-80.0, 0.0, 0.0]
+shoulder_l = [160.0, 0.0, 0.0]
+show = ["smear0"]
+
+[[poses]]
+start = 12
+use = "air"
+chest = [20.0, 0.0, 0.0]
+head = [24.0, 0.0, 0.0]
+shoulder_r = [205.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-80.0, 0.0, 0.0]
+
+[[poses]]
+start = 27
+use = "air"

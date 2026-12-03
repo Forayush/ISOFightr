@@ -1,0 +1,42 @@
+# Morse: a hammering flipper that knocks them back. Adapted from Bramble's jab2 and retimed to Morse's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m27/author_morse.py (throwaway; this file is the source).
+
+[[smears]]
+name = "smear0"
+joint = "origin"
+shape = "rod"
+a = [0.174, 0.238, 1.11]
+b = [0.119, 1.348, 1.11]
+r1 = 0.016
+r2 = 0.079
+
+[[poses]]
+start = 1
+use = "ready"
+chest = [6.0, 0.0, -20.0]
+shoulder_r = [40.0, 0.0, -20.0]
+elbow_r = [90.0, 0.0, 0.0]
+hand_r = [-70.0, 0.0, 0.0]
+
+[[poses]]
+start = 3
+use = "ready"
+chest = [6.9, 0.0, -23.0]
+shoulder_r = [46.0, 0.0, -23.0]
+elbow_r = [103.5, 0.0, 0.0]
+hand_r = [-80.5, 0.0, 0.0]
+
+[[poses]]
+start = 5
+use = "lunge"
+offset = [0.0, 0.032, -0.038]
+show = ["smear0"]
+
+[[poses]]
+start = 8
+use = "lunge"
+
+[[poses]]
+start = 21
+use = "ready"

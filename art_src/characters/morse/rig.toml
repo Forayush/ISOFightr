@@ -1,0 +1,497 @@
+# Morse: a walrus wrestler (decision D-085). A huge round body with a pale belly on short
+# legs, a small proud head sunk into the shoulders with a broad bristly muzzle, a heavy
+# moustache and two long ivory tusks, front flippers for fists and broad rear flippers
+# for feet, a strap singlet, and a championship belt with a gold plate.
+# Puppet rig (decision D-044): rigid parts on joints, no skinning.
+#
+# Blender space: forward +y, the character's right +x, up +z, feet at the origin; 1 unit =
+# one tile edge. Joint names match Rook's (rig.toml there explains the conventions), so
+# poses and animations carry over; `cape` holds a stubby tail. Written by
+# build/scratch/m27/author_morse.py (throwaway; this file is the source).
+
+[[joints]]
+name = "origin"
+parent = ""
+at = [0.0, 0.0, 0.0]
+
+[[joints]]
+name = "hips"
+parent = ""
+at = [0.0, 0.0, 0.6]
+
+[[joints]]
+name = "chest"
+parent = "hips"
+at = [0.0, 0.0, 0.12]
+
+[[joints]]
+name = "head"
+parent = "chest"
+at = [0.0, 0.14, 0.84]
+
+[[joints]]
+name = "cape"
+parent = "hips"
+at = [0.0, -0.45, 0.1]
+
+[[joints]]
+name = "shoulder_r"
+parent = "chest"
+at = [0.56, 0.02, 0.5]
+
+[[joints]]
+name = "elbow_r"
+parent = "shoulder_r"
+at = [0.0, 0.0, -0.28]
+
+[[joints]]
+name = "hand_r"
+parent = "elbow_r"
+at = [0.0, 0.0, -0.24]
+
+[[joints]]
+name = "shoulder_l"
+parent = "chest"
+at = [-0.56, 0.02, 0.5]
+
+[[joints]]
+name = "elbow_l"
+parent = "shoulder_l"
+at = [0.0, 0.0, -0.28]
+
+[[joints]]
+name = "hand_l"
+parent = "elbow_l"
+at = [0.0, 0.0, -0.24]
+
+[[joints]]
+name = "hip_r"
+parent = "hips"
+at = [0.24, 0.0, -0.04]
+
+[[joints]]
+name = "knee_r"
+parent = "hip_r"
+at = [0.0, 0.0, -0.27]
+
+[[joints]]
+name = "ankle_r"
+parent = "knee_r"
+at = [0.0, 0.0, -0.27]
+
+[[joints]]
+name = "hip_l"
+parent = "hips"
+at = [-0.24, 0.0, -0.04]
+
+[[joints]]
+name = "knee_l"
+parent = "hip_l"
+at = [0.0, 0.0, -0.27]
+
+[[joints]]
+name = "ankle_l"
+parent = "knee_l"
+at = [0.0, 0.0, -0.27]
+
+[[parts]]
+name = "gut"
+joint = "hips"
+shape = "ball"
+centre = [0.0, 0.04, 0.3]
+radius = 0.56
+scale = [1.0, 0.92, 1.0]
+material = "skin"
+
+[[parts]]
+name = "torso"
+joint = "chest"
+shape = "rod"
+a = [0.0, 0.0, 0.1]
+b = [0.0, 0.02, 0.56]
+r1 = 0.48
+r2 = 0.3
+material = "skin"
+
+[[parts]]
+name = "belly"
+joint = "hips"
+shape = "ball"
+centre = [0.0, 0.2, 0.46]
+radius = 0.36
+scale = [1.0, 0.85, 1.15]
+material = "muzzle"
+
+[[parts]]
+name = "singlet"
+joint = "hips"
+shape = "ball"
+centre = [0.0, 0.04, 0.16]
+radius = 0.57
+scale = [1.0, 0.93, 0.95]
+material = "singlet"
+
+[[parts]]
+name = "strap_r"
+joint = "chest"
+shape = "rod"
+a = [0.3, 0.44, 0.02]
+b = [0.3, 0.18, 0.56]
+r1 = 0.06
+r2 = 0.06
+material = "singlet"
+
+[[parts]]
+name = "strap_l"
+joint = "chest"
+shape = "rod"
+a = [-0.3, 0.44, 0.02]
+b = [-0.3, 0.18, 0.56]
+r1 = 0.06
+r2 = 0.06
+material = "singlet"
+
+[[parts]]
+name = "strap_rb"
+joint = "chest"
+shape = "rod"
+a = [0.3, -0.42, 0.02]
+b = [0.3, -0.16, 0.56]
+r1 = 0.06
+r2 = 0.06
+material = "singlet"
+
+[[parts]]
+name = "strap_lb"
+joint = "chest"
+shape = "rod"
+a = [-0.3, -0.42, 0.02]
+b = [-0.3, -0.16, 0.56]
+r1 = 0.06
+r2 = 0.06
+material = "singlet"
+
+[[parts]]
+name = "belt"
+joint = "hips"
+shape = "ball"
+centre = [0.0, 0.04, 0.27]
+radius = 0.595
+scale = [1.0, 0.94, 0.17]
+material = "belt"
+
+[[parts]]
+name = "plate"
+joint = "hips"
+shape = "ball"
+centre = [0.0, 0.58, 0.27]
+radius = 0.21
+scale = [1.3, 0.3, 0.9]
+material = "plate"
+
+[[parts]]
+name = "gem"
+joint = "hips"
+shape = "ball"
+centre = [0.0, 0.645, 0.27]
+radius = 0.07
+scale = [1.0, 0.5, 1.0]
+material = "gem"
+
+[[parts]]
+name = "stud_r"
+joint = "hips"
+shape = "ball"
+centre = [0.33, 0.5, 0.27]
+radius = 0.055
+scale = [1.0, 0.5, 1.0]
+material = "plate"
+
+[[parts]]
+name = "stud_l"
+joint = "hips"
+shape = "ball"
+centre = [-0.33, 0.5, 0.27]
+radius = 0.055
+scale = [1.0, 0.5, 1.0]
+material = "plate"
+
+[[parts]]
+name = "tail"
+joint = "cape"
+shape = "ball"
+centre = [0.0, 0.0, 0.0]
+radius = 0.12
+scale = [1.4, 0.7, 0.6]
+material = "flipper"
+
+[[parts]]
+name = "skull"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.0, 0.2]
+radius = 0.3
+scale = [1.1, 1.0, 0.95]
+material = "skin"
+
+[[parts]]
+name = "brow"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.16, 0.32]
+radius = 0.2
+scale = [1.35, 0.6, 0.45]
+material = "skin"
+
+[[parts]]
+name = "lobe_r"
+joint = "head"
+shape = "ball"
+centre = [0.13, 0.32, 0.08]
+radius = 0.19
+scale = [1.0, 0.85, 0.85]
+material = "muzzle"
+
+[[parts]]
+name = "lobe_l"
+joint = "head"
+shape = "ball"
+centre = [-0.13, 0.32, 0.08]
+radius = 0.19
+scale = [1.0, 0.85, 0.85]
+material = "muzzle"
+
+[[parts]]
+name = "nose"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.4, 0.19]
+radius = 0.075
+scale = [1.4, 0.7, 0.6]
+material = "flipper"
+
+[[parts]]
+name = "eye_r"
+joint = "head"
+shape = "box"
+low = [0.1, 0.25, 0.25]
+high = [0.17, 0.29, 0.31]
+material = "ink"
+
+[[parts]]
+name = "eye_l"
+joint = "head"
+shape = "box"
+low = [-0.17, 0.25, 0.25]
+high = [-0.1, 0.29, 0.31]
+material = "ink"
+
+[[parts]]
+name = "glint_r"
+joint = "head"
+shape = "box"
+low = [0.125, 0.285, 0.28]
+high = [0.15, 0.295, 0.3]
+material = "eye"
+
+[[parts]]
+name = "glint_l"
+joint = "head"
+shape = "box"
+low = [-0.15, 0.285, 0.28]
+high = [-0.125, 0.295, 0.3]
+material = "eye"
+
+[[parts]]
+name = "tusk_r"
+joint = "head"
+shape = "rod"
+a = [0.1, 0.4, -0.02]
+b = [0.13, 0.56, -0.5]
+r1 = 0.055
+r2 = 0.018
+material = "tusk"
+
+[[parts]]
+name = "tusk_l"
+joint = "head"
+shape = "rod"
+a = [-0.1, 0.4, -0.02]
+b = [-0.13, 0.56, -0.5]
+r1 = 0.055
+r2 = 0.018
+material = "tusk"
+
+[[parts]]
+name = "bristle_r0"
+joint = "head"
+shape = "rod"
+a = [0.06, 0.46, 0.06]
+b = [0.16, 0.48, -0.02]
+r1 = 0.026
+r2 = 0.014
+material = "whisker"
+
+[[parts]]
+name = "bristle_r1"
+joint = "head"
+shape = "rod"
+a = [0.14, 0.46, 0.04]
+b = [0.26, 0.48, -0.02]
+r1 = 0.026
+r2 = 0.014
+material = "whisker"
+
+[[parts]]
+name = "bristle_r2"
+joint = "head"
+shape = "rod"
+a = [0.22, 0.46, 0.06]
+b = [0.34, 0.48, 0.04]
+r1 = 0.026
+r2 = 0.014
+material = "whisker"
+
+[[parts]]
+name = "bristle_l0"
+joint = "head"
+shape = "rod"
+a = [-0.06, 0.46, 0.06]
+b = [-0.16, 0.48, -0.02]
+r1 = 0.026
+r2 = 0.014
+material = "whisker"
+
+[[parts]]
+name = "bristle_l1"
+joint = "head"
+shape = "rod"
+a = [-0.14, 0.46, 0.04]
+b = [-0.26, 0.48, -0.02]
+r1 = 0.026
+r2 = 0.014
+material = "whisker"
+
+[[parts]]
+name = "bristle_l2"
+joint = "head"
+shape = "rod"
+a = [-0.22, 0.46, 0.06]
+b = [-0.34, 0.48, 0.04]
+r1 = 0.026
+r2 = 0.014
+material = "whisker"
+
+[[parts]]
+name = "arm_r"
+joint = "shoulder_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.28]
+r1 = 0.15
+r2 = 0.12
+material = "skin"
+
+[[parts]]
+name = "forearm_r"
+joint = "elbow_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.24]
+r1 = 0.12
+r2 = 0.11
+material = "skin"
+
+[[parts]]
+name = "flipper_r"
+joint = "hand_r"
+shape = "ball"
+centre = [0.0, 0.03, -0.09]
+radius = 0.14
+scale = [0.7, 1.05, 1.3]
+material = "flipper"
+
+[[parts]]
+name = "thigh_r"
+joint = "hip_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.27]
+r1 = 0.17
+r2 = 0.14
+material = "skin"
+
+[[parts]]
+name = "shin_r"
+joint = "knee_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.25]
+r1 = 0.13
+r2 = 0.11
+material = "skin"
+
+[[parts]]
+name = "foot_r"
+joint = "ankle_r"
+shape = "box"
+low = [-0.12, -0.08, -0.05]
+high = [0.12, 0.26, 0.02]
+material = "flipper"
+
+[[parts]]
+name = "arm_l"
+joint = "shoulder_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.28]
+r1 = 0.15
+r2 = 0.12
+material = "skin"
+
+[[parts]]
+name = "forearm_l"
+joint = "elbow_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.24]
+r1 = 0.12
+r2 = 0.11
+material = "skin"
+
+[[parts]]
+name = "flipper_l"
+joint = "hand_l"
+shape = "ball"
+centre = [0.0, 0.03, -0.09]
+radius = 0.14
+scale = [0.7, 1.05, 1.3]
+material = "flipper"
+
+[[parts]]
+name = "thigh_l"
+joint = "hip_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.27]
+r1 = 0.17
+r2 = 0.14
+material = "skin"
+
+[[parts]]
+name = "shin_l"
+joint = "knee_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.25]
+r1 = 0.13
+r2 = 0.11
+material = "skin"
+
+[[parts]]
+name = "foot_l"
+joint = "ankle_l"
+shape = "box"
+low = [-0.12, -0.08, -0.05]
+high = [0.12, 0.26, 0.02]
+material = "flipper"

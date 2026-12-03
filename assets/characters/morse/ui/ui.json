@@ -1,0 +1,24 @@
+{
+  "character": "morse",
+  "source": "9f147307e2af21c39d38a993aeda60fcaa08b0fca39d88990908a12ad16f8ac0",
+  "blender": "4.5.5",
+  "scale": 2,
+  "camera": {
+    "turn": 16.0,
+    "elevation": 6.0
+  },
+  "sizes": {
+    "hero": [
+      87,
+      99
+    ],
+    "hero_win": [
+      71,
+      99
+    ],
+    "tile": [
+      40,
+      40
+    ]
+  }
+}
