@@ -1,0 +1,78 @@
+# Volt's win picture (decision D-083): the wrench propped on its shoulder, the other fist
+# punched up and crackling, chin up and grinning. Rendered from hero.toml's camera.
+
+[[poses]]
+use = "ready"
+offset = [0.0, 0.0, 0.02]
+chest = [6.0, 0.0, 10.0]
+head = [14.0, 0.0, 16.0]
+cape = [-80.0, 0.0, 30.0]
+shoulder_r = [40.0, -60.0, 0.0]
+elbow_r = [120.0, 0.0, 0.0]
+hand_r = [-30.0, 0.0, 0.0]
+shoulder_l = [0.0, 150.0, 0.0]
+elbow_l = [20.0, 0.0, 0.0]
+hip_r = [10.0, -6.0, -8.0]
+knee_r = [-14.0, 0.0, 0.0]
+hip_l = [-6.0, 8.0, 12.0]
+knee_l = [-8.0, 0.0, 0.0]
+
+[[parts]]
+name = "grin"
+joint = "head"
+shape = "box"
+low = [-0.06, 0.24, 0.045]
+high = [0.06, 0.29, 0.07]
+material = "ink"
+
+[[parts]]
+name = "fang"
+joint = "head"
+shape = "box"
+low = [0.02, 0.27, 0.03]
+high = [0.045, 0.29, 0.05]
+material = "eye"
+
+[[parts]]
+name = "brow_r"
+joint = "head"
+shape = "rod"
+a = [0.04, 0.23, 0.25]
+b = [0.12, 0.2, 0.23]
+r1 = 0.018
+r2 = 0.018
+material = "ink"
+
+[[parts]]
+name = "brow_l"
+joint = "head"
+shape = "rod"
+a = [-0.04, 0.23, 0.25]
+b = [-0.12, 0.2, 0.23]
+r1 = 0.018
+r2 = 0.018
+material = "ink"
+
+[[parts]]
+name = "spark_0"
+joint = "hand_l"
+shape = "ball"
+centre = [0.09, 0.08, 0.04]
+radius = 0.035
+material = "spark"
+
+[[parts]]
+name = "spark_1"
+joint = "hand_l"
+shape = "ball"
+centre = [-0.1, 0.12, -0.04]
+radius = 0.03
+material = "spark"
+
+[[parts]]
+name = "spark_2"
+joint = "hand_l"
+shape = "ball"
+centre = [0.13, 0.02, -0.14]
+radius = 0.025
+material = "spark"

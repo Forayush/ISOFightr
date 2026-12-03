@@ -32,6 +32,7 @@ land_lag = 2
 radius = 0.27
 height = 1.8
 hurtbox = { radius = 0.30, z0 = 0.15, z1 = 1.70 }
+crouch_hurtbox = { radius = 0.30, z0 = 0.15, z1 = 1.18 }   # crouching and in a down tilt: measured from the drawn crouch (D-069)
 shield_radius_max = 1.0
 
 [moveset]

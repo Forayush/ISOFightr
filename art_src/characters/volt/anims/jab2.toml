@@ -1,0 +1,34 @@
+# Volt: the other paw. Adapted from Zephyr's jab2 and retimed to Volt's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m25/author_volt.py (throwaway; this file is the source).
+
+[[smears]]
+name = "smear0"
+joint = "origin"
+shape = "rod"
+a = [0.198, 0.27, 0.99]
+b = [0.135, 0.9, 0.99]
+r1 = 0.018
+r2 = 0.09
+
+[[poses]]
+start = 1
+use = "ready"
+chest = [6.0, 0.0, -20.0]
+shoulder_r = [40.0, 0.0, -20.0]
+elbow_r = [90.0, 0.0, 0.0]
+hand_r = [-70.0, 0.0, 0.0]
+
+[[poses]]
+start = 3
+use = "lunge"
+offset = [0.0, 0.05, -0.06]
+show = ["smear0"]
+
+[[poses]]
+start = 5
+use = "lunge"
+
+[[poses]]
+start = 11
+use = "ready"

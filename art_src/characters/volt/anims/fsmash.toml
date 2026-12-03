@@ -1,0 +1,54 @@
+# Volt: a charged wrench swing, short and fast. Adapted from Rook's fsmash and retimed to Volt's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m25/author_volt.py (throwaway; this file is the source).
+
+[[smears]]
+name = "cleave"
+joint = "origin"
+shape = "arc"
+centre = [0.216, 0.0, 0.9]
+r_in = 0.36
+r_out = 1.08
+a0 = -30.0
+a1 = 110.0
+thickness = 0.06
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "crouch"
+shoulder_r = [90.0, -20.0, -20.0]
+elbow_r = [60.0, 0.0, 0.0]
+hand_r = [-40.0, 0.0, 0.0]
+
+[[poses]]
+start = 5
+use = "windup"
+offset = [0.0, -0.035, -0.035]
+shoulder_r = [175.0, -10.0, -10.0]
+elbow_r = [40.0, 0.0, 0.0]
+hand_r = [-30.0, 0.0, 0.0]
+chest = [14.0, 0.0, -20.0]
+
+[[poses]]
+start = 11
+use = "lunge"
+offset = [0.0, 0.106, -0.141]
+show = ["cleave"]
+shoulder_r = [80.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-80.0, 0.0, 0.0]
+chest = [-30.0, 0.0, 0.0]
+
+[[poses]]
+start = 14
+use = "lunge"
+offset = [0.0, 0.106, -0.155]
+shoulder_r = [35.0, 0.0, 10.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-60.0, 0.0, 0.0]
+chest = [-34.0, 0.0, 0.0]
+
+[[poses]]
+start = 27
+use = "ready"

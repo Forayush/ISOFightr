@@ -1,0 +1,69 @@
+# Volt: a double stomp. Adapted from Zephyr's dair and retimed to Volt's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m25/author_volt.py (throwaway; this file is the source).
+
+[[smears]]
+name = "smear0"
+joint = "origin"
+shape = "rod"
+a = [0.27, 0.18, 0.9]
+b = [0.225, 0.18, -0.36]
+r1 = 0.018
+r2 = 0.108
+
+[[smears]]
+name = "smear1"
+joint = "origin"
+shape = "rod"
+a = [0.27, 0.18, 1.17]
+b = [0.225, 0.18, -0.09]
+r1 = 0.018
+r2 = 0.108
+
+[[poses]]
+start = 1
+use = "tuck"
+shoulder_r = [150.0, 0.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [-60.0, 0.0, 0.0]
+shoulder_l = [150.0, 0.0, 0.0]
+
+[[poses]]
+start = 6
+use = "tuck"
+shoulder_r = [172.5, 0.0, 0.0]
+elbow_r = [23.0, 0.0, 0.0]
+hand_r = [-69.0, 0.0, 0.0]
+shoulder_l = [172.5, 0.0, 0.0]
+
+[[poses]]
+start = 9
+use = "tuck"
+offset = [0.0, 0.0, 0.3]
+shoulder_r = [0.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [0.0, 0.0, 0.0]
+show = ["smear0"]
+
+[[poses]]
+start = 12
+use = "tuck"
+offset = [0.0, 0.0, 0.3]
+shoulder_r = [0.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [0.0, 0.0, 0.0]
+show = ["smear1"]
+
+[[poses]]
+start = 15
+use = "tuck"
+offset = [0.0, 0.0, 0.3]
+shoulder_r = [10.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 29
+use = "air"

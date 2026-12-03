@@ -1,0 +1,24 @@
+{
+  "character": "volt",
+  "source": "ad6f900c3aa30bda3d22d92019fbb94d0fb050f793c862cb366a02ba50a23650",
+  "blender": "4.5.5",
+  "scale": 2,
+  "camera": {
+    "turn": 12.0,
+    "elevation": 12.0
+  },
+  "sizes": {
+    "hero": [
+      39,
+      70
+    ],
+    "hero_win": [
+      46,
+      72
+    ],
+    "tile": [
+      40,
+      40
+    ]
+  }
+}

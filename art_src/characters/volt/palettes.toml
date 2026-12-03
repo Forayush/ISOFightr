@@ -1,0 +1,97 @@
+# Volt's materials and costumes (decision D-045, D-083). Colours must come from the
+# master palette (art_src/palettes/resurrect64.toml). Each ramp: highlight, light, mid,
+# shadow, outline. Costume 0 is the default; costumes 1-4 are the red, blue, yellow and
+# green team colours (the vest changes); costume 5 is an alternative.
+
+master = "resurrect64"
+bands = [0.86, 0.50, 0.16]   # light >= bands[0]: highlight; >= bands[1]: light; >= bands[2]: mid; else shadow
+
+[[materials]]
+name = "fur"
+# the sable fur
+
+[[materials]]
+name = "mask"
+# the dark mask, ears and tail tip
+
+[[materials]]
+name = "cream"
+# muzzle, cheeks and belly
+
+[[materials]]
+name = "vest"
+# the main costume colour: the mechanic's vest
+
+[[materials]]
+name = "brass"
+# goggles, buckle, pocket and the wrench's coil
+
+[[materials]]
+name = "steel"
+# the wrench
+
+[[materials]]
+name = "boot"
+# boots, gloves, belt, strap
+
+[[materials]]
+name = "lens"
+lit = false
+# the goggles' glow
+
+[[materials]]
+name = "eye"
+lit = false
+
+[[materials]]
+name = "ink"
+lit = false
+
+[[materials]]
+name = "spark"
+lit = false
+# static: sparks and arcs
+
+[[materials]]
+name = "smear"
+lit = false
+outline = false
+
+[[costumes]]
+name = "Sparkwork"
+fur = ["fdcbb0", "ab947a", "966c6c", "694f62", "45293f"]
+mask = ["966c6c", "694f62", "45293f", "2e222f", "2e222f"]
+cream = ["ffffff", "ffffff", "c7dcd0", "9babb2", "625565"]
+vest = ["9babb2", "7f708a", "625565", "3e3546", "2e222f"]
+brass = ["fbff86", "f9c22b", "e6904e", "9e4539", "4c3e24"]
+steel = ["ffffff", "c7dcd0", "9babb2", "7f708a", "3e3546"]
+boot = ["966c6c", "694f62", "45293f", "2e222f", "2e222f"]
+lens = ["fbff86", "fbff86", "f9c22b", "f79617", "4c3e24"]
+eye = ["ffffff", "ffffff", "ffffff", "c7dcd0", "2e222f"]
+ink = ["2e222f", "2e222f", "2e222f", "2e222f", "2e222f"]
+spark = ["ffffff", "fbff86", "f9c22b", "f79617", "fbff86"]
+smear = ["ffffff", "ffffff", "fbff86", "f9c22b", "ffffff"]
+
+[[costumes]]
+name = "Ember"
+vest = ["f57d4a", "ea4f36", "b33831", "6e2727", "2e222f"]
+
+[[costumes]]
+name = "Tide"
+vest = ["8fd3ff", "4d9be6", "4d65b4", "484a77", "323353"]
+
+[[costumes]]
+name = "Sun"
+vest = ["fbff86", "f9c22b", "e6904e", "9e4539", "4c3e24"]
+brass = ["ffffff", "c7dcd0", "9babb2", "7f708a", "3e3546"]
+
+[[costumes]]
+name = "Grove"
+vest = ["91db69", "1ebc73", "239063", "165a4c", "313638"]
+
+[[costumes]]
+name = "Albino"
+fur = ["ffffff", "c7dcd0", "9babb2", "7f708a", "3e3546"]
+mask = ["c7dcd0", "9babb2", "7f708a", "625565", "3e3546"]
+vest = ["f68181", "f04f78", "c32454", "831c5d", "45293f"]
+eye = ["f68181", "f68181", "f04f78", "c32454", "2e222f"]

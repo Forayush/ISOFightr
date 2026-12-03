@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 
 from isofightr.config import TICK_SECONDS
+from isofightr.scenes.roster_model import TILES_PER_ROW
 from isofightr.sim.constants import COUNTDOWN_FRAMES
 from isofightr.sim.input_frame import Button
 from isofightr.sim.math3d import Vec3
@@ -1616,25 +1617,31 @@ def test_a_cursor_walks_the_roster_and_the_panel_and_detail_follow(window: Any) 
     assert css.cursors[0].sprite.visible and css.cursor_tags[0].text == "P1"
     tile = css.tile_rects[slot.character]
     assert abs(css.cursors[0].sprite.center_x - (tile.left + tile.width / 2)) < 1
-    while css.character_of(slot) != "random":
+    row = min(TILES_PER_ROW, len(css.tiles))
+    for _ in range(row - 1):  # the rest of the first row: right wraps along it
         press(window, keys().D)
+    assert slot.character == start, "the cursor wraps along the row"
+    if len(css.tiles) > TILES_PER_ROW:  # Random is on a row of its own (D-083)
+        press(window, keys().S)
+    else:
+        press(window, keys().A)
+    assert css.character_of(slot) == "random"
     assert panel.name.text == "RANDOM" and panel.unknown.visible
     assert css.world.ring[0] is None, "Random has no fighter on the spot, a question mark"
     assert css.detail_kind.text == "the wildcard"
     assert not any(swatch.sprite.visible for swatch in panel.swatches), "no costume for Random"
-    press(window, keys().D)
-    assert slot.character == 0, "the cursor wraps along the row"
-    press(window, keys().A)
-    assert css.character_of(slot) == "random"
 
 
 def test_bramble_and_zephyr_show_opposite_stat_bars(window: Any) -> None:
     _, css = open_select(window)
     slot = css.slots[0]
     bars = {}
-    for _ in range(len(css.tiles)):
+    for _ in range(min(TILES_PER_ROW, len(css.tiles))):  # the first row, then Random
         bars[css.character_of(slot)] = {stat: css.gauges[stat].value for stat in css.gauges}
         press(window, keys().D)
+    if len(css.tiles) > TILES_PER_ROW:
+        press(window, keys().S)
+        bars[css.character_of(slot)] = {stat: css.gauges[stat].value for stat in css.gauges}
     assert bars["bramble"]["weight"] == 1.0 and bars["zephyr"]["weight"] < bars["rook"]["weight"]
     assert bars["zephyr"]["speed"] == 1.0 and bars["bramble"]["speed"] == pytest.approx(0.2)
     assert bars["bramble"]["power"] > bars["zephyr"]["power"]
@@ -1702,8 +1709,8 @@ def test_random_is_resolved_when_the_match_starts(window: Any) -> None:
     from isofightr.data.character_loader import list_character_ids
 
     _, css = open_select(window)
-    while css.character_of(css.slots[0]) != "random":
-        press(window, keys().D)
+    press(window, keys().S)  # Random is on the row under the fighters (D-083)
+    assert css.character_of(css.slots[0]) == "random"
     press(window, keys().NUM_4)
     assert css.current_setup().characters[0] == "random", "not yet"
     press(window, keys().J)

@@ -1,0 +1,563 @@
+# Volt: a spark-ferret mechanic (decision D-083). A long, lean body in a mechanic's vest
+# open over a cream belly, a dark bandit mask, small round ears and a tuft of fur that
+# stands up, goggles pushed up on the brow, gloves and boots, a long dark-tipped tail, and
+# a short wrench in its right paw.
+# Puppet rig (decision D-044): rigid parts on joints, no skinning.
+#
+# Blender space: forward +y, the character's right +x, up +z, feet at the origin; 1 unit =
+# one tile edge. Joint names match Rook's (rig.toml there explains the conventions) and
+# Zephyr's proportions, so poses and animations carry over; `cape` is the tail. The wrench
+# lies on hand_r along +y where Rook's sword does. Written by
+# build/scratch/m25/author_volt.py (throwaway; this file is the source).
+
+[[joints]]
+name = "origin"
+parent = ""
+at = [0.0, 0.0, 0.0]
+
+[[joints]]
+name = "hips"
+parent = ""
+at = [0.0, 0.0, 0.62]
+
+[[joints]]
+name = "chest"
+parent = "hips"
+at = [0.0, 0.0, 0.08]
+
+[[joints]]
+name = "head"
+parent = "chest"
+at = [0.0, 0.04, 0.42]
+
+[[joints]]
+name = "cape"
+parent = "chest"
+at = [0.0, -0.18, -0.02]
+
+[[joints]]
+name = "shoulder_r"
+parent = "chest"
+at = [0.21, 0.0, 0.3]
+
+[[joints]]
+name = "elbow_r"
+parent = "shoulder_r"
+at = [0.0, 0.0, -0.19]
+
+[[joints]]
+name = "hand_r"
+parent = "elbow_r"
+at = [0.0, 0.0, -0.17]
+
+[[joints]]
+name = "shoulder_l"
+parent = "chest"
+at = [-0.21, 0.0, 0.3]
+
+[[joints]]
+name = "elbow_l"
+parent = "shoulder_l"
+at = [0.0, 0.0, -0.19]
+
+[[joints]]
+name = "hand_l"
+parent = "elbow_l"
+at = [0.0, 0.0, -0.17]
+
+[[joints]]
+name = "hip_r"
+parent = "hips"
+at = [0.1, 0.0, -0.03]
+
+[[joints]]
+name = "knee_r"
+parent = "hip_r"
+at = [0.0, 0.0, -0.24]
+
+[[joints]]
+name = "ankle_r"
+parent = "knee_r"
+at = [0.0, 0.0, -0.25]
+
+[[joints]]
+name = "hip_l"
+parent = "hips"
+at = [-0.1, 0.0, -0.03]
+
+[[joints]]
+name = "knee_l"
+parent = "hip_l"
+at = [0.0, 0.0, -0.24]
+
+[[joints]]
+name = "ankle_l"
+parent = "knee_l"
+at = [0.0, 0.0, -0.25]
+
+[[parts]]
+name = "torso"
+joint = "chest"
+shape = "rod"
+a = [0.0, 0.0, -0.02]
+b = [0.0, 0.0, 0.34]
+r1 = 0.17
+r2 = 0.155
+material = "fur"
+
+[[parts]]
+name = "belly"
+joint = "chest"
+shape = "ball"
+centre = [0.0, 0.09, 0.14]
+radius = 0.13
+scale = [0.95, 0.75, 1.35]
+material = "cream"
+
+[[parts]]
+name = "vest_back"
+joint = "chest"
+shape = "box"
+low = [-0.185, -0.19, 0.0]
+high = [0.185, -0.03, 0.36]
+material = "vest"
+
+[[parts]]
+name = "vest_r"
+joint = "chest"
+shape = "box"
+low = [0.07, -0.12, 0.0]
+high = [0.19, 0.13, 0.36]
+material = "vest"
+
+[[parts]]
+name = "vest_l"
+joint = "chest"
+shape = "box"
+low = [-0.19, -0.12, 0.0]
+high = [-0.07, 0.13, 0.36]
+material = "vest"
+
+[[parts]]
+name = "pocket"
+joint = "chest"
+shape = "box"
+low = [0.09, 0.125, 0.06]
+high = [0.17, 0.15, 0.14]
+material = "brass"
+
+[[parts]]
+name = "collar"
+joint = "chest"
+shape = "rod"
+a = [-0.15, -0.02, 0.37]
+b = [0.15, -0.02, 0.37]
+r1 = 0.05
+r2 = 0.05
+material = "vest"
+
+[[parts]]
+name = "seat"
+joint = "hips"
+shape = "ball"
+centre = [0.0, -0.02, 0.0]
+radius = 0.16
+scale = [1.1, 1.0, 0.9]
+material = "fur"
+
+[[parts]]
+name = "belt"
+joint = "hips"
+shape = "rod"
+a = [-0.17, 0.0, 0.08]
+b = [0.17, 0.0, 0.08]
+r1 = 0.045
+r2 = 0.045
+material = "boot"
+
+[[parts]]
+name = "buckle"
+joint = "hips"
+shape = "box"
+low = [-0.04, 0.15, 0.05]
+high = [0.04, 0.18, 0.11]
+material = "brass"
+
+[[parts]]
+name = "skull"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.02, 0.16]
+radius = 0.16
+scale = [1.0, 1.15, 0.95]
+material = "fur"
+
+[[parts]]
+name = "mask"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.1, 0.19]
+radius = 0.14
+scale = [1.2, 0.95, 0.45]
+material = "mask"
+
+[[parts]]
+name = "muzzle"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.2, 0.1]
+radius = 0.085
+scale = [0.95, 1.35, 0.8]
+material = "cream"
+
+[[parts]]
+name = "cheek_r"
+joint = "head"
+shape = "ball"
+centre = [0.08, 0.12, 0.09]
+radius = 0.07
+material = "cream"
+
+[[parts]]
+name = "cheek_l"
+joint = "head"
+shape = "ball"
+centre = [-0.08, 0.12, 0.09]
+radius = 0.07
+material = "cream"
+
+[[parts]]
+name = "nose"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.31, 0.12]
+radius = 0.035
+material = "ink"
+
+[[parts]]
+name = "ear_r"
+joint = "head"
+shape = "ball"
+centre = [0.13, -0.03, 0.29]
+radius = 0.06
+scale = [1.0, 0.55, 1.1]
+material = "mask"
+
+[[parts]]
+name = "ear_l"
+joint = "head"
+shape = "ball"
+centre = [-0.13, -0.03, 0.29]
+radius = 0.06
+scale = [1.0, 0.55, 1.1]
+material = "mask"
+
+[[parts]]
+name = "eye_r"
+joint = "head"
+shape = "box"
+low = [0.04, 0.215, 0.16]
+high = [0.11, 0.245, 0.22]
+material = "eye"
+
+[[parts]]
+name = "eye_l"
+joint = "head"
+shape = "box"
+low = [-0.11, 0.215, 0.16]
+high = [-0.04, 0.245, 0.22]
+material = "eye"
+
+[[parts]]
+name = "pupil_r"
+joint = "head"
+shape = "box"
+low = [0.07, 0.24, 0.17]
+high = [0.105, 0.255, 0.21]
+material = "ink"
+
+[[parts]]
+name = "pupil_l"
+joint = "head"
+shape = "box"
+low = [-0.105, 0.24, 0.17]
+high = [-0.07, 0.255, 0.21]
+material = "ink"
+
+[[parts]]
+name = "strap"
+joint = "head"
+shape = "rod"
+a = [-0.165, -0.02, 0.27]
+b = [0.165, -0.02, 0.27]
+r1 = 0.03
+r2 = 0.03
+material = "boot"
+
+[[parts]]
+name = "goggle_r"
+joint = "head"
+shape = "ball"
+centre = [0.07, 0.11, 0.3]
+radius = 0.055
+material = "brass"
+
+[[parts]]
+name = "goggle_l"
+joint = "head"
+shape = "ball"
+centre = [-0.07, 0.11, 0.3]
+radius = 0.055
+material = "brass"
+
+[[parts]]
+name = "lens_r"
+joint = "head"
+shape = "ball"
+centre = [0.07, 0.15, 0.31]
+radius = 0.038
+material = "lens"
+
+[[parts]]
+name = "lens_l"
+joint = "head"
+shape = "ball"
+centre = [-0.07, 0.15, 0.31]
+radius = 0.038
+material = "lens"
+
+[[parts]]
+name = "tuft_1"
+joint = "head"
+shape = "rod"
+a = [0.0, -0.02, 0.3]
+b = [0.02, -0.06, 0.44]
+r1 = 0.045
+r2 = 0.01
+material = "fur"
+
+[[parts]]
+name = "tuft_2"
+joint = "head"
+shape = "rod"
+a = [0.05, -0.04, 0.29]
+b = [0.11, -0.1, 0.4]
+r1 = 0.035
+r2 = 0.008
+material = "fur"
+
+[[parts]]
+name = "tuft_3"
+joint = "head"
+shape = "rod"
+a = [-0.05, -0.04, 0.29]
+b = [-0.1, -0.11, 0.39]
+r1 = 0.035
+r2 = 0.008
+material = "fur"
+
+[[parts]]
+name = "shoulder_r_ball"
+joint = "shoulder_r"
+shape = "ball"
+centre = [0.0, 0.0, -0.01]
+radius = 0.07
+material = "vest"
+
+[[parts]]
+name = "arm_r"
+joint = "shoulder_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.19]
+r1 = 0.058
+r2 = 0.05
+material = "fur"
+
+[[parts]]
+name = "forearm_r"
+joint = "elbow_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.17]
+r1 = 0.05
+r2 = 0.045
+material = "mask"
+
+[[parts]]
+name = "glove_r"
+joint = "hand_r"
+shape = "ball"
+centre = [0.0, 0.0, -0.035]
+radius = 0.06
+material = "boot"
+
+[[parts]]
+name = "thigh_r"
+joint = "hip_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.24]
+r1 = 0.08
+r2 = 0.06
+material = "fur"
+
+[[parts]]
+name = "shin_r"
+joint = "knee_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.22]
+r1 = 0.055
+r2 = 0.05
+material = "mask"
+
+[[parts]]
+name = "boot_r"
+joint = "ankle_r"
+shape = "box"
+low = [-0.065, -0.06, -0.06]
+high = [0.065, 0.13, 0.01]
+material = "boot"
+
+[[parts]]
+name = "shoulder_l_ball"
+joint = "shoulder_l"
+shape = "ball"
+centre = [0.0, 0.0, -0.01]
+radius = 0.07
+material = "vest"
+
+[[parts]]
+name = "arm_l"
+joint = "shoulder_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.19]
+r1 = 0.058
+r2 = 0.05
+material = "fur"
+
+[[parts]]
+name = "forearm_l"
+joint = "elbow_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.17]
+r1 = 0.05
+r2 = 0.045
+material = "mask"
+
+[[parts]]
+name = "glove_l"
+joint = "hand_l"
+shape = "ball"
+centre = [0.0, 0.0, -0.035]
+radius = 0.06
+material = "boot"
+
+[[parts]]
+name = "thigh_l"
+joint = "hip_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.24]
+r1 = 0.08
+r2 = 0.06
+material = "fur"
+
+[[parts]]
+name = "shin_l"
+joint = "knee_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.22]
+r1 = 0.055
+r2 = 0.05
+material = "mask"
+
+[[parts]]
+name = "boot_l"
+joint = "ankle_l"
+shape = "box"
+low = [-0.065, -0.06, -0.06]
+high = [0.065, 0.13, 0.01]
+material = "boot"
+
+[[parts]]
+name = "wrench_grip"
+joint = "hand_r"
+shape = "rod"
+a = [0.0, -0.05, -0.035]
+b = [0.0, 0.1, -0.035]
+r1 = 0.03
+r2 = 0.03
+material = "boot"
+
+[[parts]]
+name = "wrench_shaft"
+joint = "hand_r"
+shape = "box"
+low = [-0.025, 0.1, -0.055]
+high = [0.025, 0.44, -0.015]
+material = "steel"
+
+[[parts]]
+name = "wrench_head"
+joint = "hand_r"
+shape = "box"
+low = [-0.08, 0.44, -0.065]
+high = [0.08, 0.52, -0.005]
+material = "steel"
+
+[[parts]]
+name = "wrench_jaw_r"
+joint = "hand_r"
+shape = "box"
+low = [0.035, 0.52, -0.065]
+high = [0.08, 0.6, -0.005]
+material = "steel"
+
+[[parts]]
+name = "wrench_jaw_l"
+joint = "hand_r"
+shape = "box"
+low = [-0.08, 0.52, -0.065]
+high = [-0.035, 0.6, -0.005]
+material = "steel"
+
+[[parts]]
+name = "wrench_coil"
+joint = "hand_r"
+shape = "box"
+low = [-0.035, 0.24, -0.065]
+high = [0.035, 0.3, -0.005]
+material = "brass"
+
+[[parts]]
+name = "tail_1"
+joint = "cape"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, -0.26, -0.14]
+r1 = 0.07
+r2 = 0.085
+material = "fur"
+
+[[parts]]
+name = "tail_2"
+joint = "cape"
+shape = "rod"
+a = [0.0, -0.26, -0.14]
+b = [0.0, -0.52, -0.2]
+r1 = 0.085
+r2 = 0.07
+material = "mask"
+
+[[parts]]
+name = "tail_tip"
+joint = "cape"
+shape = "ball"
+centre = [0.0, -0.58, -0.2]
+radius = 0.075
+material = "mask"
