@@ -194,7 +194,7 @@ def _cpu_style(root: TableReader, moves: Mapping[str, MoveDef]) -> CpuStyleDef:
     """The optional ``[cpu]`` table (decision D-071): every key optional, strictly checked."""
     if not root.has("cpu"):
         return CpuStyleDef()
-    table = root.subtable("cpu", (*CPU_NUMBERS, "range", "favourites", "avoid"))
+    table = root.subtable("cpu", (*CPU_NUMBERS, "range", "favourites", "avoid", "field_trigger"))
     numbers: dict[str, float | None] = {}
     for key in CPU_NUMBERS:
         if not table.has(key):
@@ -219,6 +219,14 @@ def _cpu_style(root: TableReader, moves: Mapping[str, MoveDef]) -> CpuStyleDef:
             raise table.error(f"unknown move(s) {', '.join(map(repr, unknown))}", key)
         return tuple(value)
 
+    trigger = table.optional_string("field_trigger")
+    if trigger is not None:
+        move = moves.get(trigger)
+        if move is None:
+            raise table.error(f"unknown move {trigger!r}", "field_trigger")
+        if not move.projectiles:
+            raise table.error("must be a move that fires a projectile", "field_trigger")
+
     return CpuStyleDef(
         aggression=numbers["aggression"],
         patience=numbers["patience"],
@@ -230,6 +238,7 @@ def _cpu_style(root: TableReader, moves: Mapping[str, MoveDef]) -> CpuStyleDef:
         risk=numbers["risk"],
         favourites=move_ids("favourites"),
         avoid=move_ids("avoid"),
+        field_trigger=trigger,
     )
 
 

@@ -2,8 +2,8 @@
 # Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
 id = "fair"
 kind = "aerial"
-total = 36
-faf = 37
+total = 35
+faf = 36
 landing_lag = 10
 
 [[windows]]

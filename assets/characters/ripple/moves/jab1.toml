@@ -2,8 +2,8 @@
 # Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
 id = "jab1"
 kind = "jab"
-total = 18
-faf = 19
+total = 16
+faf = 17
 
 [[windows]]
 frames = "4-5"
@@ -17,5 +17,5 @@ frames = "4-5"
   kbg = 25
 
 [cancel]
-frames = "6-18"
+frames = "6-16"
 into = "jab2"

@@ -223,3 +223,8 @@ def test_the_cpu_table_is_strict() -> None:
     with pytest.raises(DataError, match="avoid: must be an array of move ids"):
         parse(base + 'avoid = "nair"\n')
     assert parse(base + 'favourites = ["fsmash"]\n').cpu.favourites == ("fsmash",)
+    with pytest.raises(DataError, match="field_trigger: unknown move"):
+        parse(base + 'field_trigger = "laser"\n')
+    with pytest.raises(DataError, match="field_trigger: must be a move that fires a projectile"):
+        parse(base + 'field_trigger = "fsmash"\n')
+    assert parse(base + 'field_trigger = "nspecial"\n').cpu.field_trigger == "nspecial"

@@ -15,7 +15,7 @@ frames = "14-17"
   damage = 14.0
   angle = 30
   bkb = 28
-  kbg = 98
+  kbg = 102
   [[windows.hitboxes]]
   id = 1
   offset = [-1.2, 0.0, 0.3]   # forward, left, up
@@ -23,5 +23,5 @@ frames = "14-17"
   damage = 14.0
   angle = 30
   bkb = 28
-  kbg = 98
+  kbg = 102
   yaw = 180

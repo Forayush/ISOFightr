@@ -522,6 +522,16 @@ CPU_HAZARD_MARGIN: Final[float] = 0.4
 """Room kept around a hazard's cylinder."""
 CPU_HAZARD_STEP: Final[float] = 0.3
 CPU_HAZARD_ACTIVE_GUESS: Final[int] = 30
+CPU_SKILL_PUDDLES: Final[int] = 5
+"""From this level a CPU keeps out of an opponent's puddles while it positions (D-084)."""
+CPU_PUDDLE_HEIGHT: Final[float] = 1.0
+"""How high above a puddle the CPU counts as being in it (the sim's reach is lower)."""
+CPU_ERUPT_VALUE: Final[float] = 14.0
+"""What the CPU thinks a target caught by its own field's trigger is worth, before the
+hit's damage: about a punish's worth, since the target is slowed and cannot see it coming."""
+CPU_ERUPT_SHARE: Final[float] = 0.6
+"""A target counts as caught when its predicted place, plus this share of the doubt in it,
+is within the trigger's reach of a field on the frame the trigger's projectile appears."""
 CPU_INVINCIBLE_KEEP: Final[float] = 2.5
 """Any opponent that cannot be hit and stands this close is backed away from."""
 """Frames a hazard that is not yet active is taken to stay active once it is."""

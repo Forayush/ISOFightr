@@ -905,6 +905,12 @@ class CpuController:
             if safer is not None:
                 self.plan = Plan("space", "hazard")
                 return self._move_toward(me, safer)
+        if self.level.can(config.CPU_SKILL_PUDDLES):
+            pools = crowd.puddles(world.projectiles, me)
+            drier = self._out_of_hazards(me, self._move_goal, pools) if pools else None
+            if drier is not None:
+                self.plan = Plan("space", "puddle")  # walk out of it, or wait outside it
+                return self._move_toward(me, drier)
         return self._move_toward(me, self._move_goal)
 
     def _keep_away(self, me: FighterView) -> Vec3 | None:
@@ -1050,8 +1056,43 @@ class CpuController:
         # Against a free target a candidate must be clearly worth it: a marginal run-up into
         # an opponent that may already be moving is how a CPU gets itself punished. (The M10
         # rule skipped decisions on a dice roll instead.)
+        erupt = self._erupt(reading)
+        if erupt is not None:
+            found.append(erupt)
+            found.sort(key=lambda c: -c.value)
         least = config.CPU_ACT_VALUE if reading.track.locked else config.CPU_FREE_ACT_VALUE
         return intercept.choose(found, self.level.temperature, self.rng.random(), least)
+
+    def _erupt(self, reading: intercept.Reading) -> intercept.Candidate | None:
+        """Setting off its own fields with a target standing in one (decision D-084): the
+        recording only knows the trigger at the CPU's feet, so the fields are read here.
+        ``None`` without a trigger, a field, a free target in one, or a way to perform it."""
+        character = self.characters[self.player]
+        trigger = character.cpu.field_trigger
+        me, target = reading.me, reading.target
+        if trigger is None or not target.in_play or target.invincible or target.intangible:
+            return None
+        fields = [p for p in self._seen().projectiles if p.owner == self.player and p.field > 0.0]
+        if not fields:
+            return None
+        start = Start.GROUND if me.grounded else Start.AIR
+        knowledge = self.knowledge[self.player]
+        action = next(
+            (a for a in knowledge.actions if a.move_id == trigger and a.start is start), None
+        )
+        if action is None:
+            return None
+        shot = character.moves[trigger].projectiles[0]
+        frame = action.move_start + shot.frame - 1  # the geyser rises on this action frame
+        feet, doubt = reading.track.at(frame)
+        reach = shot.hitbox.radius + target.hurtbox.radius
+        near = min((feet.xy - p.pos.xy).length() for p in fields)
+        if near + doubt * config.CPU_ERUPT_SHARE > reach:
+            return None
+        shielding = target.state is StateId.SHIELD
+        chance = 1.0
+        value = (0.0 if shielding else shot.hitbox.damage + config.CPU_ERUPT_VALUE) * chance
+        return intercept.Candidate(action, me.facing.world, frame, chance, value, hit=chance)
 
     def _flavour(self, candidate: intercept.Candidate, target: int | None = None) -> float:
         """What its style, its target's habits and its own recent moves add to a
@@ -1306,8 +1347,8 @@ class CpuController:
                             soonest = Threat(frames, hash(key), sphere.grab, other.pos)
                         break
         for projectile in seen.projectiles:
-            if projectile.owner == self.player:
-                continue
+            if projectile.owner == self.player or projectile.field > 0.0:
+                continue  # a field (a puddle, D-084) never hits: it is no threat
             for frame in range(1, horizon + 1):
                 t = frame + delay
                 centre = projectile.pos + projectile.vel * t

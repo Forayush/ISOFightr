@@ -75,3 +75,4 @@ range = "mid"
 zoning = 1.5
 patience = 1.2
 favourites = ["sspecial", "nspecial", "dspecial"]
+field_trigger = "dspecial"   # Upwell erupts its puddles: used when a target stands in one (D-084)

@@ -17,6 +17,7 @@ from isofightr.sim.fighter import NO_PARTNER, NO_TEAM, Fighter, GroundKind, Laun
 from isofightr.sim.input_frame import Dir8
 from isofightr.sim.match import Match
 from isofightr.sim.math3d import ZERO3, Vec3
+from isofightr.sim.projectile import Projectile
 from isofightr.sim.rules import MatchPhase, PlayerStats
 
 FREE_GROUND_STATES = frozenset(
@@ -87,6 +88,8 @@ class FighterView:
     """Frames for which hits and grabs still pass through it."""
     static_charge: int = 0
     """Static it has stored for a boosted special (decision D-083)."""
+    speed_scale: float = 1.0
+    """What a puddle under it does to its ground speed this tick (decision D-084)."""
 
     @property
     def free(self) -> bool:
@@ -123,6 +126,9 @@ class ProjectileView:
     reflectable: bool = False
     trap: bool = False
     """It does not fly: it waits where it was put."""
+    field: float = 0.0
+    """The radius of the field it lays on the ground now (a puddle, decision D-084); 0 for
+    anything that is not a field yet."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -219,6 +225,7 @@ def view_fighter(fighter: Fighter, stats: PlayerStats | None = None) -> FighterV
         charge_frames=fighter.charge_frames,
         stored_charge=fighter.stored_charge,
         static_charge=fighter.static_charge,
+        speed_scale=fighter.speed_scale,
         armored=attacking and move is not None and move.armor_threshold(frame) is not None,
         countering=attacking
         and move is not None
@@ -230,6 +237,12 @@ def view_fighter(fighter: Fighter, stats: PlayerStats | None = None) -> FighterV
         and frame in move.reflect,
         intangible_left=fighter.intangible_frames,
     )
+
+
+def _field_radius(projectile: Projectile) -> float:
+    """The radius of the field a projectile lays now, 0 if it lays none (decision D-084)."""
+    field = projectile.hitbox.field
+    return field.radius if field is not None else 0.0
 
 
 def _hazards(match: Match) -> tuple[HazardView, ...]:
@@ -291,6 +304,7 @@ def observe(match: Match) -> WorldView:
                 move_id=projectile.move_id,
                 reflectable=projectile.definition.reflectable,
                 trap=projectile.definition.speed == 0.0 and projectile.definition.rise == 0.0,
+                field=_field_radius(projectile),
             )
             for projectile in match.projectiles
             if projectile.alive

@@ -67,7 +67,15 @@ from isofightr.sim.stage import Stage
 
 GAME: Final[str] = "game"
 CLASSIC: Final[str] = "classic"
-CHARACTERS: Final[tuple[str, ...]] = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt")
+CHARACTERS: Final[tuple[str, ...]] = (
+    "rook",
+    "bramble",
+    "zephyr",
+    "mote",
+    "nimbus",
+    "volt",
+    "ripple",
+)
 SEATS: Final[int] = 4
 """Players in a free-for-all, mixed-level or team match."""
 STAGES: Final[tuple[str, ...]] = (
@@ -282,10 +290,10 @@ SUITES: Final[tuple[str, ...]] = (
     "teams",
 )
 QUICK_STRIDE: Final[dict[str, int]] = {
-    "ladder": 30,
-    "matrix": 15,
-    "versus": 15,
-    "bots": 20,
+    "ladder": 35,
+    "matrix": 21,
+    "versus": 21,
+    "bots": 24,
     "low": 9,
     "ffa": 11,
     "mix": 22,

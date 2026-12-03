@@ -208,7 +208,7 @@ def _stunned(stage: Stage, view: FighterView, character: CharacterDef, frames: i
             return Track((view.pos,) * frames, doubts, 0)
         slid = tuple(flown.at(frame) for frame in range(1, frames + 1))
         free = tuple(
-            max(frame - stun, 0) * movement.run_speed * FREE_SPREAD_SHARE
+            max(frame - stun, 0) * movement.run_speed * view.speed_scale * FREE_SPREAD_SHARE
             for frame in range(1, frames + 1)
         )
         return Track(slid, free, stun)
@@ -258,8 +258,8 @@ def _rooted(view: FighterView, frames: int, locked: int) -> Track:
 
 def _free_ground(view: FighterView, character: CharacterDef, frames: int, locked: int) -> Track:
     """Free on the ground (or locked in place for a while first): its speed carries it a
-    little, then it could be anywhere its legs take it."""
-    reach = character.movement.run_speed * FREE_SPREAD_SHARE
+    little, then it could be anywhere its legs take it (less far in a puddle, D-084)."""
+    reach = character.movement.run_speed * view.speed_scale * FREE_SPREAD_SHARE
     points: list[Vec3] = []
     spread: list[float] = []
     position = view.pos

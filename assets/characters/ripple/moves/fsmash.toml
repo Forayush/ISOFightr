@@ -15,7 +15,7 @@ frames = "18-21"
   damage = 16.0
   angle = 40
   bkb = 34
-  kbg = 98
+  kbg = 104
   [[windows.hitboxes]]
   id = 1
   offset = [1.25, 0.0, 1.0]   # forward, left, up
@@ -23,4 +23,4 @@ frames = "18-21"
   damage = 14.0
   angle = 40
   bkb = 32
-  kbg = 100
+  kbg = 104

@@ -2,8 +2,8 @@
 # Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
 id = "dash_attack"
 kind = "dash_attack"
-total = 40
-faf = 41
+total = 36
+faf = 37
 
 [[windows]]
 frames = "8-16"

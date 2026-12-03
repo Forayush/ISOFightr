@@ -207,6 +207,9 @@ class CpuStyleDef:
     """Move ids it likes a little more."""
     avoid: tuple[str, ...] = ()
     """Move ids it likes a little less."""
+    field_trigger: str | None = None
+    """The move that sets off the character's own fields where they lie (Ripple's Upwell,
+    decision D-084): the CPU uses it when a target stands in one."""
 
 
 @dataclass(frozen=True, slots=True)

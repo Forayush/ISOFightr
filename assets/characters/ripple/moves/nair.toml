@@ -2,10 +2,10 @@
 # Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
 id = "nair"
 kind = "aerial"
-total = 40
-faf = 41
+total = 38
+faf = 39
 landing_lag = 8
-autocancel = ["1-4", "34-"]
+autocancel = ["1-4", "32-"]
 
 [[windows]]
 frames = "6-8"

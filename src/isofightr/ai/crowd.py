@@ -21,8 +21,8 @@ from collections.abc import Sequence
 
 from isofightr import config
 from isofightr.ai.knowledge import Action
-from isofightr.ai.view import FighterView, HazardView
-from isofightr.sim.math3d import Vec2, Vec3
+from isofightr.ai.view import FighterView, HazardView, ProjectileView
+from isofightr.sim.math3d import ZERO3, Vec2, Vec3
 
 
 def _rotate(local: Vec3, forward: Vec2) -> Vec3:
@@ -109,6 +109,32 @@ def inside(point: Vec3, zone: HazardView, margin: float) -> bool:
         flat <= zone.radius + margin
         and zone.pos.z - margin <= point.z <= zone.pos.z + zone.height + margin
     )
+
+
+def puddles(projectiles: Sequence[ProjectileView], me: FighterView) -> list[HazardView]:
+    """The fields (puddles, decision D-084) an opponent of ``me`` has laid, as zones to keep
+    out of: they never hit, but they slow whoever walks into them."""
+    zones = []
+    for projectile in projectiles:
+        if projectile.field <= 0.0 or projectile.owner == me.index:
+            continue
+        if me.team >= 0 and projectile.team == me.team:
+            continue
+        zones.append(
+            HazardView(
+                index=-1,
+                kind="field",
+                pos=projectile.pos,
+                radius=projectile.field,
+                height=config.CPU_PUDDLE_HEIGHT,
+                phase="active",
+                frames_to_active=0,
+                frames_left=0,
+                hits=False,
+                push=ZERO3,
+            )
+        )
+    return zones
 
 
 def clear_of(point: Vec3, zones: Sequence[HazardView]) -> Vec3 | None:

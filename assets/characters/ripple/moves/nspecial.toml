@@ -3,8 +3,8 @@
 id = "nspecial"
 name = "Bubble Jet"
 kind = "special"
-total = 36
-faf = 37
+total = 32
+faf = 33
 landing_lag = 10
 
 [[projectiles]]
