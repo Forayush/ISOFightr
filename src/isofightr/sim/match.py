@@ -30,6 +30,7 @@ from isofightr.sim.constants import (
 from isofightr.sim.events import (
     BounceEvent,
     Event,
+    HitEvent,
     KoEvent,
     LandEvent,
     ProjectileEvent,
@@ -255,6 +256,7 @@ class Match:
         if mechanics and self.stage.hazards:
             resolve_hazard_hits(self)
         resolve_grabs(self)
+        self._gain_static()
         self._clear_dead_projectiles()
 
         # 8. Blast zones.
@@ -412,6 +414,25 @@ class Match:
             fighter.shield_hp = min(SHIELD_MAX_HP, fighter.shield_hp + SHIELD_REGEN)
         fighter.air_frames = 0 if fighter.grounded else fighter.air_frames + 1
         rules.upkeep(fighter)
+        static = fighter.character.static
+        if static is not None and fighter.static_charge > 0:
+            fighter.static_timer += 1
+            if fighter.static_timer >= static.decay_frames:
+                fighter.static_charge -= 1
+                fighter.static_timer = 0
+
+    def _gain_static(self) -> None:
+        """Each hit a fighter with a static meter landed this tick stores charge (step 7,
+        after every hit is applied, so trades count too; decision D-083)."""
+        for event in self.events:
+            if not isinstance(event, HitEvent) or event.damage <= 0.0:
+                continue
+            attacker = self.fighters[event.attacker]
+            static = attacker.character.static
+            if static is None:
+                continue
+            attacker.static_charge = min(static.max, attacker.static_charge + static.per_hit)
+            attacker.static_timer = 0
 
     def _apply(self, fighter: Fighter, result: physics.StepResult) -> None:
         """Turn what physics found into state changes and events."""
@@ -460,6 +481,8 @@ class Match:
         if fighter.stocks is not None:
             fighter.stocks -= 1
         credited = rules.record_knockout(self, fighter)
+        fighter.static_charge = 0
+        fighter.static_timer = 0
         self.events.append(
             KoEvent(fighter.player_index, position, normal, fighter.stocks, credited)
         )
@@ -657,4 +680,10 @@ def _canonical_fighter(fighter: Fighter) -> tuple[object, ...]:
         tuple(buffer.ages),
         tuple(_canonical_vec2(move) for move in buffer.history),
         _canonical_vec2(buffer.cstick_press),
+        # The static meter (D-083) only for characters that have one: others hash as before.
+        *(
+            (fighter.static_charge, fighter.static_timer, fighter.move_static)
+            if fighter.character.static is not None
+            else ()
+        ),
     )

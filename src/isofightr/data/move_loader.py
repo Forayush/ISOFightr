@@ -31,6 +31,7 @@ from isofightr.sim.move_def import (
     MoveDef,
     MoveKind,
     ProjectileDef,
+    StaticBoostDef,
 )
 
 MOVE_SUFFIX = ".toml"
@@ -57,6 +58,7 @@ _MOVE_KEYS = (
     "ledge_grab_from",
     "once_per_airtime",
     "name",
+    "static_boost",
 )
 _PROJECTILE_KEYS = (
     "frame",
@@ -198,6 +200,7 @@ def parse_move(
             for index, table in enumerate(root.tables("projectiles"))
         ),
         counter=_counter(root, total) if root.has("counter") else None,
+        static_boost=_static_boost(root) if root.has("static_boost") else None,
         armor=tuple(
             _armor(table, source, index, total) for index, table in enumerate(root.tables("armor"))
         ),
@@ -277,6 +280,15 @@ def _projectile(table: object, source: str, index: int, total: int) -> Projectil
         curve=reader.number("curve", 0.0),
         max_per_owner=max_per_owner,
     )
+
+
+def _static_boost(root: TableReader) -> StaticBoostDef:
+    reader = root.subtable("static_boost", ("damage_mult", "kbg_add"))
+    damage_mult = reader.number("damage_mult", 0.0)
+    kbg_add = reader.number("kbg_add", 0.0)
+    if damage_mult < 0.0 or kbg_add < 0.0:
+        raise reader.error("must be 0 or greater", "damage_mult")
+    return StaticBoostDef(damage_mult=damage_mult, kbg_add=kbg_add)
 
 
 def _counter(root: TableReader, total: int) -> CounterDef:

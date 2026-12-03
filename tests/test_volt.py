@@ -1,0 +1,196 @@
+"""Scenario tests for Volt, the second rushdown, and its static meter (decision D-083).
+
+Plan note "12 - Roster" (Volt) and "05 - Combat Core". Volt is a ground brawler: the fastest
+dash, light hits that chain (a three-hit jab, a forward tilt that cancels into a second one),
+and a static meter: each hit it lands stores a charge (up to three), a charge drains after five
+seconds without a hit, and a special with ``static_boost`` spends the whole meter for more
+damage and knockback. Live Wire dashes through a target and strikes from behind; Surge rises;
+Ground Out strikes both sides.
+"""
+
+import pytest
+
+from helpers import hold, neutral, place, run
+from isofightr.data.character_loader import list_character_ids, load_character
+from isofightr.data.stage_loader import load_stage
+from isofightr.sim.character_def import CharacterDef
+from isofightr.sim.events import HitEvent, KoEvent
+from isofightr.sim.fighter import Fighter, StateId
+from isofightr.sim.input_frame import Button, Dir8, InputFrame
+from isofightr.sim.kill_calc import kill_percent
+from isofightr.sim.match import Match, MatchRules, _canonical_fighter
+from isofightr.sim.math3d import Vec3
+from isofightr.sim.states.interrupts import start_move
+
+VOLT = load_character("volt")
+ROOK = load_character("rook")
+OTHERS = [load_character(name) for name in list_character_ids() if name != "volt"]
+X, Y = 3.0, 6.0
+NEUTRAL = InputFrame()
+ATTACK = hold(buttons=Button.ATTACK, frames=1)
+SIDE_SPECIAL = hold(Dir8.SE, buttons=Button.SPECIAL, frames=1)
+
+
+def duel(
+    first: CharacterDef = VOLT, second: CharacterDef = ROOK, gap: float = 1.2, damage: float = 0.0
+) -> tuple[Match, Fighter, Fighter]:
+    """P1 faces P2 along +x, ``gap`` apart, on Training Grid."""
+    match = Match.create(
+        load_stage("training_grid"), [first, second], seed=1, rules=MatchRules(stocks=3)
+    )
+    one, two = match.fighters
+    place(match, one, X, Y, facing=Dir8.SE)
+    place(match, two, X + gap, Y, facing=Dir8.NW, damage=damage)
+    return match, one, two
+
+
+def perform(match: Match, fighter: Fighter, move_id: str, ticks: int) -> list[HitEvent]:
+    """Start a move and run ``ticks`` neutral ticks; return Volt's hits."""
+    start_move(match, fighter, move_id)
+    hits: list[HitEvent] = []
+    for _ in range(ticks):
+        match.tick([NEUTRAL, NEUTRAL])
+        hits += [e for e in match.events if isinstance(e, HitEvent) and e.attacker == 0]
+    return hits
+
+
+# --- stats ------------------------------------------------------------------------------------
+
+
+def test_volt_has_the_fastest_dash_and_falls_like_a_brawler() -> None:
+    movement = VOLT.movement
+    assert movement.dash_speed > max(other.movement.dash_speed for other in OTHERS)
+    zephyr = load_character("zephyr")
+    assert movement.run_speed < zephyr.movement.run_speed, "Zephyr still runs fastest"
+    assert movement.air_jumps == 1 < zephyr.movement.air_jumps
+    assert movement.gravity > load_character("rook").movement.gravity
+
+
+def test_rooks_forward_smash_knocks_volt_out_between_108_and_118() -> None:
+    percent = kill_percent(load_stage("sky_ruins"), ROOK, VOLT, "fsmash")
+    assert percent is not None and 108 <= percent <= 118
+
+
+# --- chains -----------------------------------------------------------------------------------
+
+
+def test_the_jab_is_three_hits() -> None:
+    match, _, _ = duel()
+    hits: list[HitEvent] = []
+    for _ in range(4):
+        for frame in ATTACK + neutral(5):
+            match.tick([frame, NEUTRAL])
+            hits += [e for e in match.events if isinstance(e, HitEvent) and e.attacker == 0]
+    assert [hit.move_id for hit in hits][:3] == ["jab1", "jab2", "jab3"]
+
+
+def test_forward_tilt_cancels_into_a_second_swing() -> None:
+    match, volt, _ = duel()
+    start_move(match, volt, "ftilt")
+    hits: list[HitEvent] = []
+    for frame in neutral(8) + ATTACK + neutral(30):
+        match.tick([frame, NEUTRAL])
+        hits += [e for e in match.events if isinstance(e, HitEvent) and e.attacker == 0]
+    assert [hit.move_id for hit in hits] == ["ftilt", "ftilt2"]
+
+
+# --- the static meter -------------------------------------------------------------------------
+
+
+def test_each_hit_stores_a_charge_up_to_three() -> None:
+    match, volt, _ = duel()
+    assert volt.static_charge == 0
+    perform(match, volt, "jab1", 14)
+    assert volt.static_charge == 1
+    for _ in range(4):
+        perform(match, volt, "jab1", 14)
+    assert volt.static_charge == 3, "capped at max"
+
+
+def test_other_characters_store_no_static() -> None:
+    match, rook, _ = duel(ROOK, VOLT)
+    perform(match, rook, "jab1", 14)
+    assert rook.static_charge == 0
+
+
+def test_a_charge_drains_after_five_seconds_without_a_hit() -> None:
+    match, volt, _ = duel(gap=6.0)
+    volt.static_charge = 2
+    run(match, neutral(VOLT.static.decay_frames - 1))  # type: ignore[union-attr]
+    assert volt.static_charge == 2
+    run(match, neutral(1))
+    assert volt.static_charge == 1
+
+
+def test_a_boosted_special_spends_the_whole_meter_for_more_damage() -> None:
+    plain = duel()
+    hits = perform(plain[0], plain[1], "nspecial", 20)
+    match, volt, _ = duel()
+    volt.static_charge = 3
+    charged = perform(match, volt, "nspecial", 20)
+    assert volt.static_charge == 1, "spent all three, then the hit stored one"
+    assert volt.move_static == 3
+    assert charged[0].damage == pytest.approx(hits[0].damage * (1 + 0.3 * 3))
+    assert charged[0].knockback > hits[0].knockback
+
+
+def test_a_full_arc_snap_knocks_rook_out_near_110() -> None:
+    stage = load_stage("sky_ruins")
+    assert kill_percent(stage, VOLT, ROOK, "nspecial", static=0) is None
+    full = kill_percent(stage, VOLT, ROOK, "nspecial", static=3)
+    assert full is not None and 100 <= full <= 115
+
+
+def test_the_meter_empties_on_a_ko() -> None:
+    match, volt, _ = duel()
+    volt.static_charge = 3
+    volt.pos = Vec3(volt.pos.x, volt.pos.y, -40.0)
+    match.tick([NEUTRAL, NEUTRAL])
+    assert any(isinstance(e, KoEvent) and e.player == 0 for e in match.events)
+    assert volt.static_charge == 0
+
+
+def test_only_characters_with_a_meter_hash_it() -> None:
+    _, volt, rook = duel()
+    assert len(_canonical_fighter(volt)) == len(_canonical_fighter(rook)) + 3
+
+
+# --- specials ---------------------------------------------------------------------------------
+
+
+def test_live_wire_dashes_through_and_strikes_from_behind() -> None:
+    match, volt, _ = duel(gap=1.5)
+    hits: list[HitEvent] = []
+    for frame in SIDE_SPECIAL + neutral(40):
+        match.tick([frame, NEUTRAL])
+        hits += [e for e in match.events if isinstance(e, HitEvent) and e.attacker == 0]
+    assert [hit.move_id for hit in hits] == ["sspecial"]
+    assert volt.pos.x > X + 1.5, "it ended on the far side of Rook"
+
+
+def test_live_wire_goes_further_with_static() -> None:
+    distances = []
+    for charge in (0, 3):
+        match, volt, _ = duel(gap=8.0)
+        volt.static_charge = charge
+        run(match, SIDE_SPECIAL + neutral(30))
+        distances.append(volt.pos.x - X)
+    assert distances[1] > distances[0] + 0.5
+
+
+def test_surge_rises_and_leaves_volt_helpless() -> None:
+    match, volt, _ = duel(gap=6.0)
+    start_move(match, volt, "uspecial")
+    top = volt.pos.z
+    for _ in range(18):
+        match.tick([NEUTRAL, NEUTRAL])
+        top = max(top, volt.pos.z)
+    assert top > 2.0
+    run(match, neutral(30))
+    assert volt.state in (StateId.HELPLESS, StateId.LAND) or volt.grounded
+
+
+def test_ground_out_strikes_both_sides() -> None:
+    match, volt, _ = duel(gap=-1.0)
+    hits = perform(match, volt, "dspecial", 20)
+    assert [hit.move_id for hit in hits] == ["dspecial"], "behind it too"

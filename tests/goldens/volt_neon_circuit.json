@@ -1,0 +1,20 @@
+{
+  "description": "Volt, Zephyr, Rook and Nimbus on Neon Circuit (conveyors and bumpers on), all starting at 60%, driven by 6000 ticks of seeded random input: the sixth fighter's chains, its static meter filling, draining and being spent by its specials (a burst, a dash through, a rise, a stomp), so a change to Volt or the meter moves a golden too (decision D-083).",
+  "stage": "neon_circuit",
+  "characters": [
+    "volt",
+    "zephyr",
+    "rook",
+    "nimbus"
+  ],
+  "seed": 6,
+  "stocks": null,
+  "start_damage": 60.0,
+  "input_seed": 329,
+  "ticks": 6000,
+  "rules": {
+    "stage_hazards": true
+  },
+  "hash": "57a2da7887c2889a37fd8e8ad8b3a378",
+  "sim_version": 2
+}

@@ -198,6 +198,12 @@ class Fighter:
     pummel_cooldown: int = 0
     throw_id: str = ""
     regrab_guard: int = 0
+    static_charge: int = 0
+    """Stored static (decision D-083); only characters with ``[static]`` gain any."""
+    static_timer: int = 0
+    """Frames since the last charge was gained or drained."""
+    move_static: int = 0
+    """Charge spent by the current move, fixed when it starts (like ``move_stale``)."""
     """Frames a thrown fighter still cannot be grabbed once its hitstun is over (D-081)."""
     """The throw being performed while in the ``THROW`` state."""
     ledge: int = NO_LEDGE

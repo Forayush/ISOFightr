@@ -237,6 +237,7 @@ def test_every_character_has_a_hit_theme() -> None:
         "zephyr": "wind",
         "mote": "fire",
         "nimbus": "ice",
+        "volt": "electric",
     }
     assert set(themes.values()) <= set(HIT_THEMES)
 

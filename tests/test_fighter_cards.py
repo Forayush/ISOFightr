@@ -148,7 +148,9 @@ def test_every_archetype_on_the_roster_has_its_own_colours() -> None:
     assert all(
         look.label in {each.label for each in theme.ARCHETYPE_COLOURS.values()} for look in looks
     )
-    assert len({look.ramp[1] for look in looks}) == len(looks), "one colour per archetype"
+    archetypes = {character.archetype for character in ROSTER}
+    colours = {archetype_colours(archetype).ramp[1] for archetype in archetypes}
+    assert len(colours) == len(archetypes), "one colour per archetype (Volt shares Zephyr's, D-083)"
 
 
 def test_the_archetype_colours_are_the_ones_agreed() -> None:

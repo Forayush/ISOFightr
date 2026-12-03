@@ -1,0 +1,25 @@
+# Volt: a low wrench swipe that keeps them close
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "ftilt"
+kind = "tilt"
+total = 22
+faf = 23
+
+[[windows]]
+frames = "5-6"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.8, 0.0, 0.8]   # forward, left, up
+  radius = 0.4
+  damage = 5.0
+  angle = 70
+  bkb = 30
+  kbg = 35
+
+[[motion]]
+frames = "2-4"
+velocity = [0.045, 0.0, 0.0]
+
+[cancel]
+frames = "8-22"
+into = "ftilt2"

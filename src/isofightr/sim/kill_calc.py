@@ -34,11 +34,13 @@ def move_kills(
     position: Vec2 | None = None,
     facing: Dir8 = Dir8.SE,
     gap: float = DEFAULT_GAP,
+    static: int = 0,
 ) -> bool:
     """Return whether ``move_id`` KOs a target at ``percent`` (see the module docstring).
 
     ``position`` is where the target stands (default: the stage's respawn point); the
-    attacker stands ``gap`` units behind it, facing it.
+    attacker stands ``gap`` units behind it, facing it. ``static`` is the charge the attacker
+    has stored before the move (decision D-083).
     """
     match = Match.create(stage, [attacker, target], rules=MatchRules(stocks=None))
     striker, victim = match.fighters
@@ -50,6 +52,7 @@ def move_kills(
     behind = spot - facing.world * gap
     striker.pos = Vec3(behind.x, behind.y, top)
     striker.facing = facing
+    striker.static_charge = static
     start_move(match, striker, move_id)
 
     for _ in range(MAX_TICKS):
@@ -70,14 +73,15 @@ def kill_percent(
     move_id: str,
     position: Vec2 | None = None,
     facing: Dir8 = Dir8.SE,
+    static: int = 0,
 ) -> int | None:
     """Return the lowest whole percent at which the move KOs, or ``None`` if it never does."""
     low, high = 0, MAX_PERCENT
-    if not move_kills(stage, attacker, target, move_id, high, position, facing):
+    if not move_kills(stage, attacker, target, move_id, high, position, facing, static=static):
         return None
     while low < high:
         middle = (low + high) // 2
-        if move_kills(stage, attacker, target, move_id, middle, position, facing):
+        if move_kills(stage, attacker, target, move_id, middle, position, facing, static=static):
             high = middle
         else:
             low = middle + 1

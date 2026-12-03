@@ -1,0 +1,18 @@
+# Volt: a vault up from the ledge with a kick
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "ledge_attack"
+kind = "recovery"
+total = 32
+faf = 33
+intangible = "1-8"
+
+[[windows]]
+frames = "5-8"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.0, 0.0, 0.7]   # forward, left, up
+  radius = 0.6
+  damage = 8.0
+  angle = 45
+  bkb = 70
+  kbg = 40

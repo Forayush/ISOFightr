@@ -210,6 +210,17 @@ class CpuStyleDef:
 
 
 @dataclass(frozen=True, slots=True)
+class StaticDef:
+    """A static meter (``[static]``; decision D-083): the fighter's own hits store charge,
+    which drains without fresh hits and is spent by a move with ``static_boost``."""
+
+    max: int
+    per_hit: int
+    decay_frames: int
+    """Frames without a fresh hit before one charge drains."""
+
+
+@dataclass(frozen=True, slots=True)
 class CharacterDef:
     """Everything about a character that never changes during a match."""
 
@@ -233,6 +244,8 @@ class CharacterDef:
     """How its hits look when their effect is ``normal`` (``config.HIT_THEMES``; "" is the
     plain look). Presentation only, like ``archetype`` (decision D-068)."""
     cpu: CpuStyleDef = CpuStyleDef()
+    static: StaticDef | None = None
+    """Its static meter, if it has one (D-083)."""
     """How the CPU plays it (``[cpu]``; decision D-071). Read only by ``ai/``."""
 
     def __deepcopy__(self, memo: dict[int, object]) -> Self:

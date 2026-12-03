@@ -1,0 +1,30 @@
+# Volt: a double stomp: a spike as it starts
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dair"
+kind = "aerial"
+total = 38
+faf = 39
+landing_lag = 13
+
+[[windows]]
+frames = "9-11"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.1, 0.0, -0.1]   # forward, left, up
+  radius = 0.45
+  damage = 10.0
+  angle = -70
+  bkb = 20
+  kbg = 80
+  effect = "electric"
+
+[[windows]]
+frames = "12-16"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.1, 0.0, 0.0]   # forward, left, up
+  radius = 0.4
+  damage = 6.0
+  angle = 50
+  bkb = 20
+  kbg = 70

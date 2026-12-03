@@ -116,4 +116,20 @@ def hit_damage(attacker: Fighter, definition: HitboxDef) -> float:
     The reply of a counter deals at least what the countered hit would have dealt, scaled.
     """
     base = max(definition.damage, attacker.counter_damage)
-    return base * charge_multiplier(attacker) * attacker.move_stale
+    return base * charge_multiplier(attacker) * attacker.move_stale * static_multiplier(attacker)
+
+
+def static_multiplier(attacker: Fighter) -> float:
+    """The damage multiplier of the static the current move spent (decision D-083)."""
+    boost = None if attacker.move is None else attacker.move.static_boost
+    if boost is None or attacker.move_static == 0:
+        return 1.0
+    return 1.0 + boost.damage_mult * attacker.move_static
+
+
+def static_kbg(attacker: Fighter) -> float:
+    """Knockback growth the static the current move spent adds (decision D-083)."""
+    boost = None if attacker.move is None else attacker.move.static_boost
+    if boost is None:
+        return 0.0
+    return boost.kbg_add * attacker.move_static

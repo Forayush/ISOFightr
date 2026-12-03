@@ -1,0 +1,38 @@
+# Volt: Surge, a spinning rise that carries them up, then helpless
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "uspecial"
+name = "Surge"
+kind = "special"
+total = 40
+faf = 41
+script = "volt.up_special"
+helpless = true
+ledge_grab_from = 8
+landing_lag = 14
+
+[[windows]]
+frames = "4-13"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 1.2]   # forward, left, up
+  radius = 0.75
+  damage = 1.5
+  angle = 20
+  fkb = 12
+  rehit = 3
+  hitlag_mult = 0.5
+  direction_mode = "autolink"
+  effect = "electric"
+
+[[windows]]
+frames = "14-16"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 1.4]   # forward, left, up
+  radius = 0.85
+  damage = 4.0
+  angle = 80
+  bkb = 55
+  kbg = 75
+  group = 1
+  effect = "electric"

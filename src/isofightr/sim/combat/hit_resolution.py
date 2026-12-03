@@ -28,6 +28,7 @@ from isofightr.sim.combat.hitbox import (
     hits,
     hurtbox,
     remember_hitboxes,
+    static_kbg,
 )
 from isofightr.sim.combat.shield import (
     is_shielding,
@@ -224,6 +225,7 @@ def _apply_hits(match: Match, found: list[_Hit]) -> None:
             grounded[target.player_index],
             carry,
             match.rules.launch_rate * team_multiplier(attacker, target),
+            static_kbg(attacker),
         )
         match.events.append(
             HitEvent(
@@ -257,6 +259,7 @@ def strike(
     was_grounded: bool,
     carry: Vec3 = ZERO3,
     rate: float = 1.0,
+    kbg_add: float = 0.0,
 ) -> float:
     """Damage a fighter and queue its launch. Returns the knockback (0 if invincible).
 
@@ -274,7 +277,7 @@ def strike(
         damage,
         target.character.weight,
         definition.bkb,
-        definition.kbg,
+        definition.kbg + kbg_add,
         definition.fkb,
         rate,
     )

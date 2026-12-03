@@ -47,12 +47,17 @@ class Attack(State):
         """Start the move fresh: no charge, nothing hit yet. Staling is fixed here, so every
         hit of a multi-hit move is staled alike."""
         fighter.move_stale = stale_multiplier(fighter.stale_queue, fighter.move_id)
+        fighter.move_static = 0
         fighter.charge_frames = 0
         fighter.hit_log = {}
         fighter.move_connected = False
         fighter.hitbox_centres = {}
         fighter.counter_damage = 0.0
         move = fighter.character.moves[fighter.move_id]
+        if move.static_boost is not None:  # spends the whole meter (D-083)
+            fighter.move_static = fighter.static_charge
+            fighter.static_charge = 0
+            fighter.static_timer = 0
         if move.once_per_airtime and not fighter.grounded:
             fighter.air_moves_used = [*fighter.air_moves_used, move.id]
         self._intangibility(fighter)

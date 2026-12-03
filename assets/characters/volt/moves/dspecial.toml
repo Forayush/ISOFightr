@@ -1,0 +1,22 @@
+# Volt: Ground Out, a stomp that discharges a ring of static along the ground
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dspecial"
+name = "Ground Out"
+kind = "special"
+total = 40
+faf = 41
+landing_lag = 12
+static_boost = { damage_mult = 0.3, kbg_add = 30 }
+
+[[windows]]
+frames = "8-10"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 0.4]   # forward, left, up
+  radius = 1.4
+  damage = 6.0
+  angle = 70
+  bkb = 40
+  kbg = 50
+  direction_mode = "radial"
+  effect = "electric"

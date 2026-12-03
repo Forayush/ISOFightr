@@ -1,0 +1,81 @@
+# Volt: the rushdown, a ground brawler. A spark-ferret mechanic: the fastest dash, light hits
+# that chain into long strings, a dash that crosses up, and a static meter its hits fill and its
+# specials spend. Units: world units (1 = one tile edge) and frames (60 per second). Decision D-083.
+id = "volt"
+display_name = "Volt"
+archetype = "the rushdown"
+blurb = "A spark-ferret mechanic. Every hit stores static; every special spends it."
+description = "A spark-ferret mechanic who never stops moving. Each hit stores static, and its specials spend it with a crack."
+hit_theme = "electric"   # how its normal hits look (D-068)
+weight = 82
+
+[movement]
+walk_speed = 0.072
+dash_speed = 0.170           # the fastest dash and initial dash (D-083)
+dash_frames = 10
+run_speed = 0.142            # under Zephyr's 0.149
+traction = 0.0085
+jumpsquat = 3
+full_hop_vz = 0.290
+short_hop_vz = 0.180
+double_jump_vz = 0.270
+air_jumps = 1
+air_accel = 0.0078
+air_speed = 0.088
+air_friction = 0.003
+gravity = 0.014              # grounded and heavy-falling
+max_fall = 0.200
+fast_fall = 0.300
+land_lag = 2
+
+[body]
+radius = 0.27
+height = 1.8
+hurtbox = { radius = 0.30, z0 = 0.15, z1 = 1.70 }
+shield_radius_max = 1.0
+
+[moveset]
+jab = ["jab1", "jab2", "jab3"]
+ftilt = "ftilt"      # cancels into ftilt2 with attack
+utilt = "utilt"
+dtilt = "dtilt"
+dash_attack = "dash_attack"
+fsmash = "fsmash"
+usmash = "usmash"
+dsmash = "dsmash"
+nair = "nair"
+fair = "fair"
+bair = "bair"
+uair = "uair"
+dair = "dair"
+getup_attack = "getup_attack"
+ledge_attack = "ledge_attack"
+nspecial = "nspecial"   # Arc Snap
+sspecial = "sspecial"   # Live Wire
+uspecial = "uspecial"   # Surge
+dspecial = "dspecial"   # Ground Out
+taunt = "taunt"
+
+[grab]
+standing = { frames = "6-7", total = 30, offset = [0.6, 0.0, 0.9], radius = 0.4 }
+dash = { frames = "8-10", total = 40, offset = [0.75, 0.0, 0.9], radius = 0.4, slide = 0.09 }
+pummel = { damage = 1.2, cooldown = 10 }
+
+[throws]
+forward = { damage = 6.0, angle = 45, bkb = 60, kbg = 55, release = 10, total = 30 }
+back = { damage = 8.0, angle = 40, bkb = 60, kbg = 65, release = 12, total = 32 }
+up = { damage = 6.0, angle = 88, bkb = 60, kbg = 60, release = 10, total = 30 }
+down = { damage = 5.0, angle = 75, bkb = 45, kbg = 35, release = 12, total = 28 }
+
+[static]                     # the static meter (D-083): its hits fill it, its specials spend it
+max = 3
+per_hit = 1
+decay_frames = 300           # five seconds without a hit drains one charge
+
+[cpu]                        # how the CPU plays Volt (D-071, D-083); every key optional, 1 = neutral
+# A brawler: close, pressing, grabs and strings.
+range = "close"
+aggression = 1.4
+patience = 0.7
+grab_rate = 1.2
+favourites = ["ftilt", "dash_attack", "nspecial"]

@@ -189,6 +189,17 @@ class CounterDef:
 
 
 @dataclass(frozen=True, slots=True)
+class StaticBoostDef:
+    """How a move grows with the static its fighter stored (decision D-083): starting the
+    move spends the whole charge, and each charge adds these on top of the move's own."""
+
+    damage_mult: float
+    """Added to the damage multiplier per charge (0.2: +20% a charge)."""
+    kbg_add: float
+    """Added to every hitbox's knockback growth per charge."""
+
+
+@dataclass(frozen=True, slots=True)
 class ArmorDef:
     """Frames on which hits deal damage but do not launch (super armor), or only launch
     above a knockback threshold (heavy armor)."""
@@ -232,6 +243,8 @@ class MoveDef:
     ledge_grab_from: int = 0
     """First frame on which the move can catch a ledge (0 = never)."""
     once_per_airtime: bool = False
+    static_boost: StaticBoostDef | None = None
+    """Spends the static meter when it starts (``[static_boost]``; D-083)."""
     """Whether the move can be used only once in the air until landing or a ledge."""
     name: str = ""
     """What menus call the move ("Crescent Wave"); every special has one (decision D-077).

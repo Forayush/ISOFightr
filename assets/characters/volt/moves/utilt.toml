@@ -1,0 +1,17 @@
+# Volt: a flip kick overhead
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "utilt"
+kind = "tilt"
+total = 24
+faf = 25
+
+[[windows]]
+frames = "4-8"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.1, 0.0, 1.9]   # forward, left, up
+  radius = 0.55
+  damage = 5.0
+  angle = 88
+  bkb = 30
+  kbg = 90

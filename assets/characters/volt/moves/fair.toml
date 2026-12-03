@@ -1,0 +1,18 @@
+# Volt: a forward paw swipe
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "fair"
+kind = "aerial"
+total = 30
+faf = 31
+landing_lag = 7
+
+[[windows]]
+frames = "5-8"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.8, 0.0, 1.0]   # forward, left, up
+  radius = 0.5
+  damage = 8.0
+  angle = 45
+  bkb = 20
+  kbg = 70

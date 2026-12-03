@@ -1,0 +1,21 @@
+# Volt: Arc Snap, a point-blank burst of the static it stored
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "nspecial"
+name = "Arc Snap"
+kind = "special"
+total = 30
+faf = 31
+landing_lag = 8
+static_boost = { damage_mult = 0.3, kbg_add = 25 }
+
+[[windows]]
+frames = "4-6"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.7, 0.0, 1.0]   # forward, left, up
+  radius = 0.8
+  damage = 7.0
+  angle = 361
+  bkb = 40
+  kbg = 60
+  effect = "electric"

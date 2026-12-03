@@ -25,6 +25,7 @@ from isofightr.sim.character_def import (
     MovementStats,
     MoveSet,
     PummelDef,
+    StaticDef,
     ThrowDef,
 )
 from isofightr.sim.constants import CROUCH_HURTBOX_SHARE
@@ -128,6 +129,7 @@ def parse_character(
             "grab",
             "throws",
             "cpu",
+            "static",
         ),
     )
     character_id = root.string("id")
@@ -158,7 +160,21 @@ def parse_character(
         ),
         moves=MappingProxyType(dict(moves)),
         cpu=_cpu_style(root, moves),
+        static=_static(root) if root.has("static") else None,
     )
+
+
+def _static(root: TableReader) -> StaticDef:
+    """The optional ``[static]`` meter (decision D-083)."""
+    reader = root.subtable("static", ("max", "per_hit", "decay_frames"))
+    static = StaticDef(
+        max=reader.integer("max"),
+        per_hit=reader.integer("per_hit"),
+        decay_frames=reader.integer("decay_frames"),
+    )
+    if static.max < 1 or static.per_hit < 1 or static.decay_frames < 1:
+        raise reader.error("must be 1 or greater", "max")
+    return static
 
 
 CPU_NUMBERS = (

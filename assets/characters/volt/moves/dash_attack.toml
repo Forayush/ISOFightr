@@ -1,0 +1,22 @@
+# Volt: a low baseball slide
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dash_attack"
+kind = "dash_attack"
+total = 34
+faf = 35
+low_profile = "4-16"
+
+[[windows]]
+frames = "6-12"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.7, 0.0, 0.35]   # forward, left, up
+  radius = 0.5
+  damage = 8.0
+  angle = 65
+  bkb = 50
+  kbg = 55
+
+[[motion]]
+frames = "1-14"
+velocity = [0.12, 0.0, 0.0]
