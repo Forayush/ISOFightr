@@ -146,6 +146,39 @@ def stock_pip(ramp: Ramp, lost: bool = False) -> Image.Image:
     return image
 
 
+STATIC_PIP: Final[tuple[int, int]] = (5, 8)
+"""A static pip (decision D-083): one small lightning bolt."""
+STATIC_BOLT: Final[tuple[str, ...]] = (
+    "...##",
+    "..##.",
+    ".##..",
+    "#####",
+    "..##.",
+    ".##..",
+    "##...",
+    "#....",
+)
+STATIC_LIT: Final[tuple[Rgb, Rgb]] = (theme.rgb("fbff86"), theme.rgb("f9c22b"))
+"""A charged bolt: its first column of each stroke in the light yellow, the rest gold."""
+STATIC_EMPTY: Final[Rgb] = theme.rgb("625565")
+
+
+def static_pip(lit: bool) -> Image.Image:
+    """Return a static pip (decision D-083): a bolt in yellow when the charge is stored,
+    in a dim socket grey when it is not."""
+    width, height = STATIC_PIP
+    image = Image.new("RGBA", (width, height), kit_art.TRANSPARENT)
+    light, gold = STATIC_LIT
+    for y, row in enumerate(STATIC_BOLT):
+        for x, cell in enumerate(row):
+            if cell != "#":
+                continue
+            first = x == 0 or row[x - 1] != "#"
+            colour = (light if first else gold) if lit else STATIC_EMPTY
+            image.putpixel((x, y), (*colour, 255))
+    return image
+
+
 def badge(width: int, height: int, color: Rgb) -> Image.Image:
     """Return a small solid badge (CPU level, team) in a colour with an ink rim."""
     return kit_art.filled(

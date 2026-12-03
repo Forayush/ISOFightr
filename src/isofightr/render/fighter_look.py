@@ -32,6 +32,9 @@ CHARGE_THROB_PERIOD: Final[int] = 8
 CHARGE_THROB_FRAMES: Final[int] = 2
 """A charging fighter is drawn in the warm tint for this many frames of every period
 (decision D-079: it was solid white every other 3 frames, a 10 Hz strobe)."""
+STATIC_CRACKLE_PERIOD: Final[int] = 30
+STATIC_CRACKLE_FRAMES: Final[int] = 2
+"""A full static meter flickers into the warm tint for 2 frames in every 30 (D-083)."""
 QUARTER_TURNS: Final[int] = 4
 QUARTER_TURN_DEGREES: Final[int] = 90
 ROLL_SPIN_FRAMES: Final[int] = 4
@@ -166,6 +169,12 @@ def fighter_look(
 
     charging = fighter.state is StateId.ATTACK and fighter.charge_frames > 0
     throb = charging and frame % CHARGE_THROB_PERIOD < CHARGE_THROB_FRAMES
+    static = fighter.character.static
+    crackle = (
+        static is not None
+        and fighter.static_charge >= static.max
+        and frame % STATIC_CRACKLE_PERIOD < STATIC_CRACKLE_FRAMES
+    )  # a full static meter crackles (decision D-083)
     # Only the victim shakes: it is the one with a launch waiting for hitlag to end.
     shaking = fighter.hitlag > 0 and fighter.launch is not None
     offset = 0
@@ -191,7 +200,7 @@ def fighter_look(
         offset,
         dim=fighter.state is StateId.HELPLESS,
         phase=fighter.intangible and phase_on,
-        glow=throb and not reduce_flashing,
+        glow=(throb or crackle) and not reduce_flashing,
         sprite=sprite,
         costume=costume,
         character="" if anims is None else fighter.character.id,

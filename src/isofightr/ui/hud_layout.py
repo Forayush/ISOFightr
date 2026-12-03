@@ -57,6 +57,10 @@ STOCK_BOTTOM: Final[int] = 6
 CARD_STOCK_STEP: Final[int] = 9
 """Stock pips on a card are 8 px tiles a pixel apart (decision D-070; they were overlapping
 head icons), so five fit beside a three-digit percent."""
+STATIC_LEFT: Final[int] = 40
+STATIC_BOTTOM: Final[int] = 15
+STATIC_STEP: Final[int] = 6
+"""A static meter's bolts (decision D-083) sit in a row over the stock pips."""
 SIGN_GAP: Final[int] = -2
 """Pixels between the damage number and its smaller percent sign (negative: the sign's
 glyph has room of its own on its left)."""

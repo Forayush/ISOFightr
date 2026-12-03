@@ -66,6 +66,8 @@ class CardInfo:
     icon: arcade.Texture | None = None
     cpu: int = 0
     team: int | None = None
+    static: int = 0
+    """How many charges the character's static meter holds (0: it has none; D-083)."""
 
 
 class DamageHud:
@@ -97,6 +99,7 @@ class DamageHud:
         self._stock_sockets: list[list[arcade.Sprite]] = []
         """The empty sockets of the stocks a player has lost, under the pips."""
         self._stock_most: list[int] = [0] * len(cards)
+        self._static_pips: list[list[tuple[arcade.Sprite, arcade.Sprite]]] = []
         """The most pips each card has shown: how many sockets it has."""
         self._stock_text: list[TextLabel] = []
         self._crowns: list[arcade.Sprite] = []
@@ -192,6 +195,7 @@ class DamageHud:
                 ui.panels.append(sprite)
                 sprites.append(sprite)
         self._stock_icons.append(row)
+        self._static_pips.append(self._static_row(rect, card.static))
         self._stock_sockets.append(sockets)
         self._shard_textures.append(self._shard_pieces(icon))
         self._stock_text.append(
@@ -312,6 +316,28 @@ class DamageHud:
         share a baseline."""
         return font.face(TextSize.TITLE).descent - font.face(TextSize.NUMERAL).descent
 
+    def _static_row(self, rect: Rect, count: int) -> list[tuple[arcade.Sprite, arcade.Sprite]]:
+        """A static meter's bolts on a card (decision D-083): an empty and a lit bolt per
+        charge, one of each pair shown."""
+        lit = picture_texture(("hud-static", True), lambda: hud_art.static_pip(True))
+        empty = picture_texture(("hud-static", False), lambda: hud_art.static_pip(False))
+        row = []
+        for slot in range(count):
+            x = rect.left + layout.STATIC_LEFT + slot * layout.STATIC_STEP + lit.width / 2
+            y = rect.bottom + layout.STATIC_BOTTOM + lit.height / 2
+            pair = (
+                arcade.Sprite(empty, center_x=x, center_y=y),
+                arcade.Sprite(lit, center_x=x, center_y=y),
+            )
+            pair[1].visible = False
+            self.ui.panels.extend(pair)
+            row.append(pair)
+        return row
+
+    def static_shown(self, player_index: int) -> int:
+        """Return how many static bolts a card shows lit."""
+        return sum(lit.visible for _, lit in self._static_pips[player_index])
+
     @staticmethod
     def _pip_corner(rect: Rect, slot: int) -> tuple[int, int]:
         """Return the bottom-left corner of a card's stock pip."""
@@ -417,6 +443,9 @@ class DamageHud:
             for slot, sprite in enumerate(self._stock_sockets[index]):
                 sprite.visible = shown_icons <= slot < self._stock_most[index]
             self._stock_text[index].text = stock_count_text(fighter.stocks)
+            for slot, (empty, lit) in enumerate(self._static_pips[index]):
+                charged = fighter.in_play and slot < fighter.static_charge
+                lit.visible, empty.visible = charged, not charged
             self._update_combo(index, effects)
         self._update_shards(state)
 

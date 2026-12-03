@@ -839,3 +839,30 @@ attack = 0.18
 lowpass = 0.25
 release = 0.22
 volume = 0.16
+
+# Volt's static meter is full (decision D-083): a rising crackle with a bright ping.
+[[static_full.layers]]
+wave = "square"
+duty = 0.125
+freq = 900
+freq_end = 1800
+length = 0.12
+arpeggio = [0, 7, 12, 19]
+arpeggio_rate = 60
+release = 0.04
+volume = 0.22
+[[static_full.layers]]
+wave = "noise"
+freq = 2400
+length = 0.08
+lowpass = 0.5
+repeat = 2
+repeat_gap = 0.04
+release = 0.03
+volume = 0.16
+[[static_full.layers]]
+wave = "sine"
+freq = 2600
+length = 0.1
+release = 0.08
+volume = 0.18

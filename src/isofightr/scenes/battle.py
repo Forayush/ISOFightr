@@ -854,6 +854,7 @@ class BattleView(TickedView):
                     icon=None if bank is None else bank.portrait("icon", costume),
                     cpu=level,
                     team=fighter.team if team_play else None,
+                    static=0 if fighter.character.static is None else fighter.character.static.max,
                 )
             )
         return cards

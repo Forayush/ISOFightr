@@ -157,12 +157,15 @@ class MatchSounds:
     """Per player: state, move id and state frame last tick."""
     countdown: int = 0
     phase: MatchPhase | None = None
+    charges: dict[int, int] = field(default_factory=dict)
+    """Per player: its static charge last tick (decision D-083)."""
 
     def observe(self, match: Match) -> list[Cue]:
         """Return the sounds of what changed since the last call (once per sim tick)."""
         cues = self._flow(match)
         for fighter in match.fighters:
             cues += self._fighter(fighter)
+            cues += self._static(fighter)
         return cues
 
     def reset(self) -> None:
@@ -170,6 +173,7 @@ class MatchSounds:
         self.seen = {}
         self.countdown = 0
         self.phase = None
+        self.charges = {}
 
     def _flow(self, match: Match) -> list[Cue]:
         cues: list[Cue] = []
@@ -184,6 +188,17 @@ class MatchSounds:
         self.countdown = match.countdown
         self.phase = match.phase
         return cues
+
+    def _static(self, fighter: Fighter) -> list[Cue]:
+        """A crackle as a static meter fills (decision D-083)."""
+        static = fighter.character.static
+        if static is None:
+            return []
+        before = self.charges.get(fighter.player_index, 0)
+        self.charges[fighter.player_index] = fighter.static_charge
+        if fighter.static_charge >= static.max > before:
+            return [Cue(STATIC_FULL, fighter.pos)]
+        return []
 
     def _fighter(self, fighter: Fighter) -> list[Cue]:
         now = (fighter.state, fighter.move_id, fighter.state_frame)
@@ -204,6 +219,8 @@ class MatchSounds:
         return [Cue(name, fighter.pos, vary=True)] if name else []
 
 
+STATIC_FULL = "static_full"
+"""A static meter is full (decision D-083)."""
 UI_GLIDE = "ui_glide"
 """The camera sets off for another station of the Isle (decision D-072)."""
 UI_PRESS = "ui_press"
@@ -219,7 +236,7 @@ def required_sounds() -> set[str]:
     names |= {"respawn", "clank", "parry", "shield_hit", "shield_break", "grab", "ledge_grab"}
     names |= {"tech", "wall_bounce", "shoot", "shockwave", "counter", "sudden_death", "game"}
     names |= {"countdown", "go", "spring", HAZARD_WARNING} | set(HAZARD_SOUNDS.values())
-    names |= set(ISLE_SOUNDS)
+    names |= set(ISLE_SOUNDS) | {STATIC_FULL}
     names |= set(SWING_BY_KIND.values()) | set(STATE_SOUNDS.values())
     for tier in HIT_TIER_NAMES:
         names.add(tier)

@@ -537,7 +537,7 @@ SHEETS: Final[dict[str, tuple[VfxScene, ...]]] = {
     "dust": tuple(_dust_on(stage) for stage in DUST_STAGES),
     **{
         f"specials_{name}": _specials(name)
-        for name in ("rook", "bramble", "zephyr", "mote", "nimbus")
+        for name in ("rook", "bramble", "zephyr", "mote", "nimbus", "volt")
     },
 }
 """Every review sheet by name (``capture_scene.py --vfx-sheet NAME``)."""
