@@ -159,10 +159,42 @@ class MatchSounds:
     phase: MatchPhase | None = None
     charges: dict[int, int] = field(default_factory=dict)
     """Per player: its static charge last tick (decision D-083)."""
+    fields: dict[int, bool] = field(default_factory=dict)
+    """Per projectile id: whether it was a field (a puddle) last tick, or a projectile that
+    may land as one (decision D-084)."""
+
+    def _fields(self, match: Match) -> list[Cue]:
+        """A plop when a puddle forms, an eruption when one ends before its time (D-084)."""
+        cues: list[Cue] = []
+        now: dict[int, bool] = {}
+        for projectile in match.projectiles:
+            if not projectile.alive:
+                continue
+            burst = projectile.definition.burst
+            if burst is None or burst.field is None:
+                continue
+            now[projectile.id] = projectile.bursting
+            if projectile.bursting and not self.fields.get(projectile.id, False):
+                cues.append(Cue(FIELD_FORMS, projectile.pos))
+            if projectile.bursting and projectile.age + 1 < projectile.lifetime:
+                self._places[projectile.id] = projectile.pos
+            else:
+                self._places.pop(projectile.id, None)  # running out is no eruption
+        for projectile_id, was_field in self.fields.items():
+            if was_field and projectile_id not in now:
+                at = self._places.pop(projectile_id, None)
+                if at is not None:
+                    cues.append(Cue(FIELD_ERUPTS, at))
+        self.fields = now
+        return cues
+
+    _places: dict[int, Vec3] = field(default_factory=dict)
+    """Where each field is that has not reached its last tick: one that vanishes from here
+    was erupted, not run out."""
 
     def observe(self, match: Match) -> list[Cue]:
         """Return the sounds of what changed since the last call (once per sim tick)."""
-        cues = self._flow(match)
+        cues = self._flow(match) + self._fields(match)
         for fighter in match.fighters:
             cues += self._fighter(fighter)
             cues += self._static(fighter)
@@ -174,6 +206,8 @@ class MatchSounds:
         self.countdown = 0
         self.phase = None
         self.charges = {}
+        self.fields = {}
+        self._places = {}
 
     def _flow(self, match: Match) -> list[Cue]:
         cues: list[Cue] = []
@@ -219,6 +253,10 @@ class MatchSounds:
         return [Cue(name, fighter.pos, vary=True)] if name else []
 
 
+FIELD_FORMS = "puddle"
+"""A projectile has landed and become a field (decision D-084)."""
+FIELD_ERUPTS = "geyser"
+"""A field was used up before its time (Upwell): the stage geyser's sound."""
 STATIC_FULL = "static_full"
 """A static meter is full (decision D-083)."""
 UI_GLIDE = "ui_glide"
@@ -236,7 +274,7 @@ def required_sounds() -> set[str]:
     names |= {"respawn", "clank", "parry", "shield_hit", "shield_break", "grab", "ledge_grab"}
     names |= {"tech", "wall_bounce", "shoot", "shockwave", "counter", "sudden_death", "game"}
     names |= {"countdown", "go", "spring", HAZARD_WARNING} | set(HAZARD_SOUNDS.values())
-    names |= set(ISLE_SOUNDS) | {STATIC_FULL}
+    names |= set(ISLE_SOUNDS) | {STATIC_FULL, FIELD_FORMS, FIELD_ERUPTS}
     names |= set(SWING_BY_KIND.values()) | set(STATE_SOUNDS.values())
     for tier in HIT_TIER_NAMES:
         names.add(tier)

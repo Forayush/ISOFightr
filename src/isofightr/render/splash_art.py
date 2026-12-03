@@ -70,6 +70,7 @@ SPARK_EFFECT: Final[dict[str, str]] = {
     "ice": "ice",
     "earth": "normal",
     "wind": "normal",
+    "water": "ice",
 }
 """Whose spark colours each theme's placeholder uses (a character theme has none yet)."""
 PARTICLE_FAMILY: Final[dict[str, str]] = {
@@ -81,6 +82,7 @@ PARTICLE_FAMILY: Final[dict[str, str]] = {
     "ice": "pale",
     "earth": "stone",
     "wind": "wind",
+    "water": "pale",
 }
 """The colour family (``vfx_art.FAMILIES``) of each theme's placeholder particles."""
 CORE_SPARK_FRAMES: Final[tuple[int, ...]] = (1, 2, 2)
@@ -101,6 +103,7 @@ SPLIT_COLOURS: Final[dict[str, tuple[Rgba, Rgba]]] = {
     "wind": (_rgba("f04f78"), _rgba("4d65b4")),
     "electric": (_rgba("c32454"), _rgba("30e1b9")),
     "ice": (_rgba("cf657f"), _rgba("0b8a8f")),
+    "water": (_rgba("f04f78"), _rgba("0eaf9b")),
 }
 """The two colours of each theme's chromatic split: drawn left and right of the burst."""
 SLASH_BURST_REACH: Final[tuple[float, ...]] = (4.0, 6.0, 9.0, 12.0)
@@ -1299,6 +1302,133 @@ def _frost_ring(tier: int, frame: int) -> Image.Image:
     return image
 
 
+# --- water (Ripple's tides, D-084) ---------------------------------------------------------
+FOAM: Final[Rgba] = _rgba("c7dcd0")
+WATER_PALE: Final[Rgba] = _rgba("8fd3ff")
+WATER_BLUE: Final[Rgba] = _rgba("4d9be6")
+WATER_DEEP: Final[Rgba] = _rgba("4d65b4")
+WATER_EDGE: Final[Rgba] = _rgba("323353")
+"""The outline of water's art: deep navy, so the white and foam read on light stages."""
+WATER_CROWN: Final[tuple[float, ...]] = (4.0, 6.0, 8.5, 11.0)
+"""How far the splash crown's drops fly from the contact point, by tier."""
+WATER_DROPS: Final[int] = 7
+"""Drops round the splash crown."""
+WATER_JET: Final[tuple[float, ...]] = (6.5, 9.5, 13.5, 17.0)
+"""The length of the held jet, by tier."""
+WATER_JET_WIDTH: Final[tuple[float, ...]] = (1.0, 1.5, 2.0, 2.5)
+WATER_DOUBLE_RING: Final[float] = 14.0
+"""A ripple at least this wide (half-width, px) shows its inner ring too; narrower, the two
+outlined rings would make a solid blob."""
+
+
+def _drop(
+    draw: ImageDraw.ImageDraw, centre: float, along: Point, across: Point, at: float, size: float,
+    fill: Rgba,
+) -> None:  # fmt: skip
+    """A teardrop ``at`` along the direction, its point trailing back toward the centre."""
+    if size < 1.0:
+        draw.point(_at(centre, along, across, at, 0.0), fill=fill)
+        return
+    tail = _at(centre, along, across, at - size * 2.2, 0.0)
+    left = _at(centre, along, across, at, size)
+    right = _at(centre, along, across, at, -size)
+    head = _at(centre, along, across, at + size, 0.0)
+    draw.polygon([tail, left, head, right], fill=fill)
+
+
+def _water_burst(tier: int, frame: int, drops: bool = True) -> Image.Image:
+    """A splash: a white blob with a crown of drops flung out round it; next wider, the drops
+    pale blue (``drops`` off: the blob alone, the split's shape)."""
+    image, draw, centre = _canvas(SIZES[tier])
+    reach = WATER_CROWN[tier] * (1.0 if frame == 0 else 1.3)
+    core = max(1.5, reach * (0.42 if frame == 0 else 0.28))
+    draw.ellipse((centre - core, centre - core, centre + core, centre + core),
+                 fill=WHITE if frame == 0 else WATER_PALE)  # fmt: skip
+    if not drops:
+        return image
+    size = max(0.5, reach * 0.14)
+    for index in range(WATER_DROPS):
+        along, across = _turned((1.0, 0.0), 360.0 * index / WATER_DROPS + 25.0 * frame)
+        fill = WHITE if frame == 0 else (WATER_PALE if index % 2 else FOAM)
+        _drop(draw, centre, along, across, reach, size, fill)
+    return image
+
+
+def _water_core(tier: int, angle: int, frame: int) -> Image.Image:
+    """The held splash: a tapering jet of water shooting the way the target will fly, white
+    along its middle, with drops breaking off its tip; it stretches, then breaks up."""
+    if angle < 0:
+        return _water_crown(tier, frame)
+    image, draw, centre = _canvas(SIZES[tier])
+    along, across = _direction(angle)
+    length = WATER_JET[tier] * (0.8, 1.0, 0.85)[frame]
+    width = WATER_JET_WIDTH[tier]
+    start = 1.0 if frame < 2 else length * 0.3  # it breaks away from the contact point
+    body = [
+        _at(centre, along, across, start, width),
+        _at(centre, along, across, length, width * 0.35),
+        _at(centre, along, across, length, -width * 0.35),
+        _at(centre, along, across, start, -width),
+    ]
+    draw.polygon(body, fill=WATER_BLUE)
+    draw.line((_at(centre, along, across, start, 0.0), _at(centre, along, across, length - 1, 0)),
+              fill=WHITE if frame < 2 else WATER_PALE)  # fmt: skip
+    size = max(0.5, width * 0.6)
+    for share in (1.18, 1.38):
+        _drop(draw, centre, along, across, length * share, size, WATER_PALE)
+    return image
+
+
+def _water_crown(tier: int, frame: int) -> Image.Image:
+    """The held splash when the launch has no direction on screen: a crown of drops round
+    the contact point, spreading a little each frame."""
+    image, draw, centre = _canvas(SIZES[tier])
+    reach = WATER_JET[tier] * (0.5 + 0.05 * frame)
+    size = max(0.5, reach * 0.12)
+    for index in range(WATER_DROPS):
+        along, across = _turned((1.0, 0.0), 360.0 * index / WATER_DROPS + 10.0 + 8.0 * frame)
+        _drop(draw, centre, along, across, reach, size, WATER_PALE if index % 2 else WHITE)
+    return image
+
+
+def _water_lines(tier: int, angle: int) -> Image.Image:
+    """Spray streaks: white with a blue edge, pale blue beside, deep blue behind."""
+    colours = (WHITE, WATER_BLUE, WATER_PALE, WATER_DEEP)
+    return _lines(tier, angle, WATER_JET[tier] * 0.5, colours)
+
+
+def _water_particle(size: int, angle: int, frame: int) -> Image.Image:
+    """A drop of water: a teardrop along its flight, shrinking from white to blue."""
+    image, draw, centre = _canvas(PARTICLE_SIZE)
+    along, across = _direction(angle)
+    colour = (WHITE, WATER_PALE, WATER_BLUE)[frame]
+    radius = ((1.0, 0.5, 0.0), (1.5, 1.0, 0.5))[size][frame]
+    _drop(draw, centre, along, across, 0.0, radius, colour)
+    return image
+
+
+def _ripple_ring(tier: int, frame: int) -> Image.Image:
+    """A ripple spreading from the contact point: two thin flattened rings, the inner one a
+    step behind, white, then pale, then blue and broken."""
+    width = RING_RADII[frame] * (1.3 if tier > HEAVY else 1.0)
+    size = 2 * math.ceil(width) + 3
+    image, draw, centre = _canvas(size)
+    colour = (WHITE, WATER_PALE, WATER_BLUE, WATER_BLUE)[frame]
+    rings = ((1.0, colour), (0.6, FOAM if frame < 2 else WATER_BLUE))
+    for share, fill in rings if width >= WATER_DOUBLE_RING else rings[:1]:
+        half = width * share
+        height = half * RING_SQUASH
+        box = (centre - half, centre - height, centre + half, centre + height)
+        if frame < 2:
+            draw.ellipse(box, outline=fill)
+            continue
+        dashes = 10
+        for index in range(0, dashes, 2):
+            start = 360.0 * index / dashes + 18.0 * share
+            draw.arc(box, start, start + 360.0 / dashes, fill=fill)
+    return image
+
+
 # --- guard (a blocked hit's arc) and parry (its ring) -----------------------------------
 GUARD_COLOURS: Final[dict[str, tuple[Rgba, Rgba, Rgba]]] = {
     "normal": (WHITE, SLASH_PALE, SLASH_DEEP),
@@ -1309,6 +1439,7 @@ GUARD_COLOURS: Final[dict[str, tuple[Rgba, Rgba, Rgba]]] = {
     "wind": (WHITE, WIND_MINT, WIND_EDGE),
     "electric": (WHITE, VOLT_PALE, VOLT_EDGE),
     "ice": (WHITE, ICE_BLUE, ICE_EDGE),
+    "water": (WHITE, WATER_PALE, WATER_EDGE),
 }
 """Each theme's colours for a blocked hit's arc: its bright sparks, the arc, the outline."""
 GUARD_SIZES: Final[int] = 3
@@ -1457,6 +1588,7 @@ def _parry(frame: int) -> Image.Image:
 
 SLASH_RING: Final[tuple[Rgba, Rgba, Rgba]] = (WHITE, SLASH_ICE, SLASH_BLUE)
 ICE_FLARE: Final[tuple[Rgba, Rgba, Rgba]] = (WHITE, FROST, ICE_BLUE)
+WATER_FLARE: Final[tuple[Rgba, Rgba, Rgba]] = (WHITE, WATER_PALE, WATER_BLUE)
 VOLT_FLARE: Final[tuple[Rgba, Rgba, Rgba]] = (WHITE, VOLT_PALE, VOLT_BLUE)
 WIND_FLARE: Final[tuple[Rgba, Rgba, Rgba]] = (WHITE, WIND_MINT, WIND_TEAL)
 EARTH_FLARE: Final[tuple[Rgba, Rgba, Rgba]] = (STONE_PALE, CRYSTAL, STONE_DARK)
@@ -1516,6 +1648,15 @@ DRAWN: Final[dict[str, dict[str, Callable[..., Image.Image]]]] = {
         "particle": _ice_particle,
         "ring": lambda tier, frame: _outlined(_frost_ring(tier, frame), ICE_EDGE),
         "flare": lambda frame: _outlined(_flare(frame, ICE_FLARE), ICE_EDGE),
+    },
+    "water": {
+        "burst": lambda tier, frame: _outlined(_water_burst(tier, frame), WATER_EDGE),
+        "split": lambda tier, frame: _water_burst(tier, frame, drops=False),
+        "core": lambda tier, angle, frame: _outlined(_water_core(tier, angle, frame), WATER_EDGE),
+        "lines": _water_lines,
+        "particle": _water_particle,
+        "ring": lambda tier, frame: _outlined(_ripple_ring(tier, frame), WATER_EDGE),
+        "flare": lambda frame: _outlined(_flare(frame, WATER_FLARE), WATER_EDGE),
     },
     "fire": {
         "burst": lambda tier, frame: _outlined(_fire_burst(tier, frame), FIRE_EDGE),

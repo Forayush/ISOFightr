@@ -73,6 +73,8 @@ class ProjectileLooks:
         """The same by :func:`_kind`: a script may give a projectile a copy of its definition
         with a bigger hitbox (a charged Ember Orb), which is still the same projectile."""
         self._known: set[int] = set()
+        self._fields: dict[ProjectileDef, Style] = {}
+        """The decal style of each projectile that bursts into a field (D-084)."""
 
     def learn(self, characters: Sequence[CharacterDef]) -> None:
         """Add the projectile definitions of ``characters`` (cheap to call every frame)."""
@@ -85,6 +87,16 @@ class ProjectileLooks:
                     style = projectile_art.style_of(character.id, move_id)
                     self._styles[definition] = style
                     self._kinds[_kind(definition)] = style
+                    if definition.burst is not None and definition.burst.field is not None:
+                        field = projectile_art.field_style_of(character.id, move_id)
+                        self._fields[definition] = field
+                        self._fields[_kind(definition)] = field
+
+    def field_style(self, projectile: Projectile) -> Style:
+        """Return the decal style of a projectile that has burst into a field."""
+        definition = projectile.definition
+        found = self._fields.get(definition) or self._fields.get(_kind(definition))
+        return found if found is not None else projectile_art.PUDDLE
 
     def style(self, projectile: Projectile) -> Style | None:
         """Return a projectile's style, or ``None`` for the plain ball."""
@@ -110,15 +122,32 @@ def projectile_items(
     over a surface, or the decal itself for a ground style (the Snare Glyph)."""
     items = []
     for projectile in projectiles:
-        if projectile.bursting or not projectile.alive:
+        if not projectile.alive:
             continue
         pos = projectile.pos
         surface = stage.support_below(pos.x, pos.y, pos.z)
         if surface is None:
             continue
-        style = looks.style(projectile)
         color = colors.get(projectile.owner, projectile.owner)
         base = projectile.id * ITEMS_PER_PROJECTILE
+        if projectile.bursting:
+            if projectile.hitbox.field is not None:  # a puddle (D-084)
+                puddle = looks.field_style(projectile)
+                frame = projectile_art.frame_of(puddle, projectile.age)
+                items.append(
+                    GroundItem(
+                        base,
+                        pos.x,
+                        pos.y,
+                        surface,
+                        ("decal", puddle.name, frame, color),
+                        partial(projectile_art.build, puddle, 0, frame, 0, color),
+                        DECAL_RANK,
+                        on_ground=True,
+                    )
+                )
+            continue
+        style = looks.style(projectile)
         if style is not None and style.decal:
             frame = projectile_art.frame_of(style, projectile.age)
             items.append(

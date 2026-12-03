@@ -840,6 +840,24 @@ lowpass = 0.25
 release = 0.22
 volume = 0.16
 
+# A puddle forms where Tide Pool lands (decision D-084): a plop and a soft splash.
+[[puddle.layers]]
+wave = "sine"
+freq = 620
+freq_end = 170
+length = 0.12
+release = 0.08
+volume = 0.55
+[[puddle.layers]]
+wave = "noise"
+freq = 1800
+freq_end = 700
+length = 0.22
+attack = 0.02
+lowpass = 0.25
+release = 0.15
+volume = 0.3
+
 # Volt's static meter is full (decision D-083): a rising crackle with a bright ping.
 [[static_full.layers]]
 wave = "square"

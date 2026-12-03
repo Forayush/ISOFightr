@@ -127,6 +127,12 @@ DUST_STARTS: Final[dict[StateId, str]] = {
     StateId.RUN_TURN: "turn",
 }
 """The dust burst thrown when each of these states starts (``dust.BURSTS``)."""
+WADE_EVERY: Final[int] = 6
+"""A fighter moving through a puddle (D-084) splashes this often, in ticks."""
+WADE_RAMP: Final[str] = "spray"
+"""The dust ramp of those splashes: water, whatever the stage's dust."""
+WADE_MIN_SPEED: Final[float] = 0.01
+"""Ground speed (units a tick) under which a fighter in a puddle does not splash."""
 
 # --- Hit sparks ----------------------------------------------------------------------------
 SPARK_TIER_KNOCKBACK: Final[tuple[float, ...]] = (40.0, 80.0, 150.0)
@@ -220,6 +226,7 @@ CHARACTER_FAMILIES: Final[dict[str, str]] = {
     "mote": "rune",
     "nimbus": "pale",  # cloud and frost (D-080)
     "volt": "gold",  # static (D-083)
+    "ripple": "pale",  # water (D-084)
 }
 """Colour family of each character's own move effects (others get the default)."""
 DEFAULT_FAMILY: Final[str] = "pale"
@@ -897,6 +904,10 @@ class BattleEffects:
             and fighter.state_frame % RUN_DUST_EVERY == 0
         ):
             self._dust("footfall", fighter.pos, -facing)
+        wading = fighter.speed_scale < 1.0 and fighter.grounded
+        moving = fighter.vel.xy.length() >= WADE_MIN_SPEED
+        if wading and moving and fighter.state_frame % WADE_EVERY == 0:
+            self._dust("footfall", fighter.pos, -facing, WADE_RAMP)  # a puddle's splash (D-084)
 
     @staticmethod
     def _away(pos: Vec3, last: Vec3) -> Vec2:
@@ -905,11 +916,15 @@ class BattleEffects:
         length = back.length()
         return back * (1.0 / length) if length > 1e-9 else Vec2(-1.0, 0.0)
 
-    def _dust(self, kind: str, feet: Vec3, direction: Vec2 | None = None) -> None:
-        """Throw a burst of the stage's dust (``dust.BURSTS``) from ``feet``."""
+    def _dust(
+        self, kind: str, feet: Vec3, direction: Vec2 | None = None, ramp: str | None = None
+    ) -> None:
+        """Throw a burst of the stage's dust (``dust.BURSTS``) from ``feet`` (or of another
+        ``ramp``, such as a puddle's spray)."""
         way = direction if direction is not None else SCREEN_ACROSS
         first = self._bursts * DUST_IDS_PER_BURST
-        self.puffs.extend(burst(kind, feet, way, self.dust_ramp, self._bursts, first))
+        colours = self.dust_ramp if ramp is None else ramp
+        self.puffs.extend(burst(kind, feet, way, colours, self._bursts, first))
         self._bursts += 1
 
     def _ring(self, at: Vec3, style: str) -> None:

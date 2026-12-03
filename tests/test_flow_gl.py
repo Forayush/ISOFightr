@@ -1641,9 +1641,13 @@ def test_bramble_and_zephyr_show_opposite_stat_bars(window: Any) -> None:
         press(window, keys().D)
     if len(css.tiles) > TILES_PER_ROW:
         press(window, keys().S)
-        bars[css.character_of(slot)] = {stat: css.gauges[stat].value for stat in css.gauges}
+        for _ in range(len(css.tiles) - TILES_PER_ROW):  # the second row, ending on Random
+            bars[css.character_of(slot)] = {stat: css.gauges[stat].value for stat in css.gauges}
+            press(window, keys().D)
     assert bars["bramble"]["weight"] == 1.0 and bars["zephyr"]["weight"] < bars["rook"]["weight"]
-    assert bars["zephyr"]["speed"] == 1.0 and bars["bramble"]["speed"] == pytest.approx(0.2)
+    assert bars["zephyr"]["speed"] == 1.0 and bars["bramble"]["speed"] < bars["rook"]["speed"]
+    fighters = [stats for name, stats in bars.items() if name != "random"]
+    assert min(stats["speed"] for stats in fighters) == pytest.approx(0.2), "the slowest's floor"
     assert bars["bramble"]["power"] > bars["zephyr"]["power"]
     assert bars["random"] == dict.fromkeys(bars["random"], 0.0)
 
@@ -2663,7 +2667,12 @@ def test_plates_never_overlap_and_the_ui_leaves_the_world_in_view(
         stamp = panel.sash_rect
         assert stamp.bottom > panel.rect.top and stamp.top < panel.spot[1], "on the feet"
         assert panel.spot[1] - theme.LIP > panel.rect.top, "the spot's marker clears the plate"
-    assert max(covers) <= MAX_COVER, covers
+    # Every roster tile past the seventh (six fighters and Random, all the screen had when it
+    # was measured against D-072) may add its own area: a roster grows, the rest of the
+    # screen still keeps to 35% (decision D-084).
+    tile_share = (select_view.TILE[0] * select_view.TILE[1]) / (640 * 360)
+    allowance = max(0, len(css.tiles) - 7) * tile_share
+    assert max(covers) <= MAX_COVER + allowance, covers
 
 
 def test_a_ring_fighter_is_drawn_at_twice_its_battle_size(window: Any) -> None:

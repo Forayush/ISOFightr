@@ -56,6 +56,13 @@ RAIN_STREAKS: Final[tuple[int, ...]] = (7, 11, 15, 19, 23)
 HALO_ALPHA: Final[int] = 96
 SHADOW_ALPHA: Final[int] = 110
 GLYPH_FILL_ALPHA: Final[int] = 80
+WATER_DEEP: Final[Rgba] = _rgba("4d65b4")
+WATER_EDGE: Final[Rgba] = _rgba("323353")
+BUBBLE_ALPHA: Final[int] = 170
+"""How see-through Tide Pool's bubble is: a bubble, not a stone."""
+PUDDLE_ALPHA: Final[int] = 120
+"""How see-through a puddle's water is: the ground shows through it."""
+GEYSER_ALPHA: Final[int] = 200
 
 HEADINGS: Final[int] = 8
 """Screen directions a pointed projectile is drawn for, counter-clockwise from right."""
@@ -102,6 +109,12 @@ LAMP: Final[Style] = Style(
 GLYPH: Final[Style] = Style("glyph", 39, 4, 8, headed=False, decal=True, height=19, family="rune")
 HAIL: Final[Style] = Style("hail", 15, 4, 3, headed=False, family="pale")
 RAINCLOUD: Final[Style] = Style("raincloud", 31, 4, 6, headed=False, family="pale")
+JET: Final[Style] = Style("jet", 17, 2, 3, family="pale")
+BUBBLE: Final[Style] = Style("bubble", 15, 4, 4, headed=False, family="pale")
+GEYSER: Final[Style] = Style("geyser", 47, 4, 2, headed=False, family="pale")
+PUDDLE: Final[Style] = Style(
+    "puddle", 53, 4, 10, headed=False, decal=True, height=29, family="pale"
+)
 
 STYLES: Final[dict[tuple[str, str], Style]] = {
     ("rook", "nspecial"): CRESCENT,
@@ -112,8 +125,21 @@ STYLES: Final[dict[tuple[str, str], Style]] = {
     ("mote", "dspecial"): GLYPH,
     ("nimbus", "nspecial"): HAIL,
     ("nimbus", "sspecial"): RAINCLOUD,
+    ("ripple", "nspecial"): JET,
+    ("ripple", "sspecial"): BUBBLE,
+    ("ripple", "dspecial"): GEYSER,
 }
 """Which style the projectiles of a (character, move) get."""
+FIELD_STYLES: Final[dict[tuple[str, str], Style]] = {
+    ("ripple", "sspecial"): PUDDLE,
+}
+"""The ground decal of a projectile that has burst into a field (D-084); a field without
+an entry here is drawn as the puddle too."""
+
+
+def field_style_of(character_id: str, move_id: str) -> Style:
+    """Return the decal style of a field a character's move leaves (the puddle by default)."""
+    return FIELD_STYLES.get((character_id, move_id), PUDDLE)
 
 
 def style_of(character_id: str, move_id: str) -> Style | None:
@@ -413,6 +439,92 @@ def build_raincloud(frame: int, player_index: int) -> Image.Image:
     return image
 
 
+def build_jet(heading: int, frame: int) -> Image.Image:
+    """Ripple's Bubble Jet (D-084): a fast streak of water, a white core along a blue body
+    with a round head, drops flicking off behind it."""
+    size = JET.size
+    image = Image.new("RGBA", (size, size), TRANSPARENT)
+    draw = ImageDraw.Draw(image)
+    centre = (size - 1) / 2
+    dx, dy = _direction(heading)
+    across = (dy, -dx)
+
+    def at(forward: float, side: float) -> tuple[float, float]:
+        return (centre + dx * forward + across[0] * side, centre + dy * forward + across[1] * side)
+
+    body = [at(-7.0, 0.0), at(-2.0, 2.0), at(4.0, 2.5), at(6.0, 0.0), at(4.0, -2.5), at(-2.0, -2.0)]
+    draw.polygon(body, fill=BLUE, outline=WATER_EDGE)
+    draw.line((at(-4.0, 0.0), at(5.0, 0.0)), fill=WHITE)
+    draw.point(at(3.0, 1.0), fill=SKY)
+    for index, back in enumerate((-8.0, -6.0)):
+        side = (1.5, -1.5)[(index + frame) % 2]
+        draw.point(at(back, side), fill=SKY)
+    return image
+
+
+def build_bubble(frame: int) -> Image.Image:
+    """Ripple's Tide Pool in flight (D-084): a wobbling bubble of water, see-through, with a
+    white glint on its top."""
+    size = BUBBLE.size
+    image = Image.new("RGBA", (size, size), TRANSPARENT)
+    centre = (size - 1) / 2
+    wobble = (0.0, 0.6, 0.0, -0.6)[frame]
+    width, height = 5.5 + wobble, 5.5 - wobble
+    box = (centre - width, centre - height, centre + width, centre + height)
+    draw = ImageDraw.Draw(image)
+    draw.ellipse(box, fill=(*SKY[:3], BUBBLE_ALPHA), outline=WATER_EDGE)
+    inner = (box[0] + 1, box[1] + 1, box[2] - 1, box[3] - 1)
+    draw.arc(inner, 20, 160, fill=BLUE)
+    draw.ellipse((centre - 3, centre - 4, centre - 1, centre - 2), fill=WHITE)
+    return image
+
+
+def build_geyser(frame: int) -> Image.Image:
+    """Ripple's Upwell (D-084): a column of water bursting up from the ground (the bottom of
+    the picture is the ground under the geyser's centre), white foam at its crown, drops
+    flung out; it churns from frame to frame."""
+    size = GEYSER.size
+    image = Image.new("RGBA", (size, size), TRANSPARENT)
+    draw = ImageDraw.Draw(image)
+    centre = (size - 1) / 2
+    ground = centre + 16
+    top = 4.0 + (0, 2, 1, 3)[frame]
+    for index in range(0, int(ground - top), 2):
+        y = ground - index
+        half = 7.0 + 2.0 * math.sin((index + frame * 3) * 0.5)
+        draw.line((centre - half, y, centre + half, y), fill=(*BLUE[:3], GEYSER_ALPHA))
+        draw.line((centre - half, y - 1, centre + half, y - 1), fill=(*SKY[:3], GEYSER_ALPHA))
+    draw.line((centre - 1, ground, centre - 1, top + 4), fill=WHITE)
+    crown = (centre - 9, top - 2, centre + 9, top + 6)
+    draw.ellipse(crown, fill=WHITE, outline=WATER_EDGE)
+    for index in range(5):
+        turn = math.pi * (0.1 + 0.2 * index) + frame * 0.2
+        x = centre + math.cos(turn) * 13
+        y = top + 4 - math.sin(turn) * 5
+        draw.ellipse((x - 1, y - 1, x + 1, y + 1), fill=SKY, outline=WATER_EDGE)
+    base = (centre - 11, ground - 3, centre + 11, ground + 3)
+    draw.ellipse(base, outline=WHITE)
+    return image
+
+
+def build_puddle(frame: int, player_index: int) -> Image.Image:
+    """A field on the ground (D-084): a flat pool of see-through water as wide as the field,
+    a pale rim, and a ripple that spreads from its middle and starts again; a fleck in the
+    owner's colour so you can tell whose it is."""
+    width, height = PUDDLE.size, PUDDLE.height
+    image = Image.new("RGBA", (width, height), TRANSPARENT)
+    draw = ImageDraw.Draw(image)
+    cx, cy = (width - 1) / 2, (height - 1) / 2
+    rx, ry = cx - 1, cy - 1
+    draw.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), fill=(*BLUE[:3], PUDDLE_ALPHA))
+    draw.ellipse((cx - rx, cy - ry, cx + rx, cy + ry), outline=(*SKY[:3], 220))
+    share = (0.25, 0.45, 0.65, 0.85)[frame]
+    draw.ellipse((cx - rx * share, cy - ry * share, cx + rx * share, cy + ry * share),
+                 outline=(*WHITE[:3], 200 - 40 * frame))  # fmt: skip
+    draw.point((round(cx + rx * 0.5), round(cy - ry * 0.4)), fill=player_color(player_index))
+    return image
+
+
 def build(style: Style, heading: int, frame: int, step: int, player_index: int) -> Image.Image:
     """Return the art of one projectile frame.
 
@@ -439,6 +551,14 @@ def build(style: Style, heading: int, frame: int, step: int, player_index: int) 
         return build_hail(frame)
     if style is RAINCLOUD:
         return build_raincloud(frame, player_index)
+    if style is JET:
+        return build_jet(heading, frame)
+    if style is BUBBLE:
+        return build_bubble(frame)
+    if style is GEYSER:
+        return build_geyser(frame)
+    if style is PUDDLE:
+        return build_puddle(frame, player_index)
     raise ValueError(f"no art for style {style.name!r}")
 
 
