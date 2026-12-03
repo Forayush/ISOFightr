@@ -1,0 +1,18 @@
+# Ripple: a splash straight down: no spike, it pops them away
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dair"
+kind = "aerial"
+total = 44
+faf = 45
+landing_lag = 16
+
+[[windows]]
+frames = "12-15"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.1, 0.0, 0.0]   # forward, left, up
+  radius = 0.6
+  damage = 12.0
+  angle = 55
+  bkb = 25
+  kbg = 80

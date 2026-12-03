@@ -79,7 +79,7 @@ class Walk(GroundState):
 
     def motion(self, match: Match, fighter: Fighter) -> None:
         """Move at walk speed scaled by how far the stick is tilted."""
-        speed = fighter.character.movement.walk_speed
+        speed = fighter.character.movement.walk_speed * fighter.speed_scale
         physics.set_ground_velocity(fighter, fighter.buffer.move * speed)
 
 
@@ -115,7 +115,7 @@ class Dash(GroundState):
 
     def motion(self, match: Match, fighter: Fighter) -> None:
         """Move at dash speed along the locked direction."""
-        speed = fighter.character.movement.dash_speed
+        speed = fighter.character.movement.dash_speed * fighter.speed_scale
         physics.set_ground_velocity(fighter, fighter.drive * speed)
 
 
@@ -142,7 +142,7 @@ class Run(GroundState):
 
     def motion(self, match: Match, fighter: Fighter) -> None:
         """Move at run speed along the steered direction."""
-        speed = fighter.character.movement.run_speed
+        speed = fighter.character.movement.run_speed * fighter.speed_scale
         physics.set_ground_velocity(fighter, fighter.drive * speed)
 
 

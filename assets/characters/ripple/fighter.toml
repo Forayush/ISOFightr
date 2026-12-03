@@ -1,0 +1,76 @@
+# Ripple: the zoner, a ground fortress. A tide-calling axolotl: heavy and slow on its feet, it
+# lays puddles that slow its opponents, pushes them back with water jets, and erupts its
+# puddles into geysers from afar. Units: world units (1 = one tile edge) and frames (60 per
+# second). Decision D-084.
+id = "ripple"
+display_name = "Ripple"
+archetype = "the zoner"
+blurb = "A tide-calling axolotl. Lays puddles that slow you, then makes them erupt."
+description = "A stubborn tide-caller who holds its ground. Its puddles slow you down, and its conch makes them erupt."
+hit_theme = "water"   # how its normal hits look (D-068, D-084)
+weight = 114
+
+[movement]
+walk_speed = 0.058
+dash_speed = 0.105
+dash_frames = 12
+run_speed = 0.088            # among the slowest on the ground
+traction = 0.0075
+jumpsquat = 5
+full_hop_vz = 0.27
+short_hop_vz = 0.16
+double_jump_vz = 0.26
+air_jumps = 1
+air_accel = 0.0065
+air_speed = 0.072
+air_friction = 0.003
+gravity = 0.012
+max_fall = 0.17
+fast_fall = 0.24
+land_lag = 4
+
+[body]
+radius = 0.32
+height = 1.9
+hurtbox = { radius = 0.36, z0 = 0.15, z1 = 1.80 }
+shield_radius_max = 1.15
+
+[moveset]
+jab = ["jab1", "jab2"]
+ftilt = "ftilt"
+utilt = "utilt"
+dtilt = "dtilt"
+dash_attack = "dash_attack"
+fsmash = "fsmash"
+usmash = "usmash"
+dsmash = "dsmash"
+nair = "nair"
+fair = "fair"
+bair = "bair"
+uair = "uair"
+dair = "dair"
+getup_attack = "getup_attack"
+ledge_attack = "ledge_attack"
+nspecial = "nspecial"   # Bubble Jet
+sspecial = "sspecial"   # Tide Pool
+uspecial = "uspecial"   # Riptide
+dspecial = "dspecial"   # Upwell
+taunt = "taunt"
+
+[grab]
+standing = { frames = "8-9", total = 38, offset = [0.8, 0.0, 1.0], radius = 0.45 }
+dash = { frames = "10-12", total = 46, offset = [0.9, 0.0, 1.0], radius = 0.45, slide = 0.06 }
+pummel = { damage = 1.4, cooldown = 16 }
+
+[throws]
+forward = { damage = 8.0, angle = 40, bkb = 60, kbg = 60, release = 14, total = 36 }
+back = { damage = 11.0, angle = 38, bkb = 60, kbg = 75, release = 18, total = 42 }   # its KO throw
+up = { damage = 8.0, angle = 88, bkb = 60, kbg = 65, release = 16, total = 38 }
+down = { damage = 6.0, angle = 70, bkb = 50, kbg = 40, release = 18, total = 36 }      # sets up
+
+[cpu]                        # how the CPU plays Ripple (D-071, D-084); every key optional, 1 = neutral
+# A fortress: keeps its distance, floods the ground, erupts the puddles.
+range = "mid"
+zoning = 1.5
+patience = 1.2
+favourites = ["sspecial", "nspecial", "dspecial"]

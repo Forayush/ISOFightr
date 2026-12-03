@@ -1,0 +1,26 @@
+# Ripple: a blast from the conch that reaches far out; the far end is the sweet spot
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "fsmash"
+kind = "smash"
+total = 56
+faf = 57
+charge = { frame = 8, max_frames = 60, damage_mult = 1.4 }
+
+[[windows]]
+frames = "18-21"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [2.0, 0.0, 1.0]   # forward, left, up
+  radius = 0.65
+  damage = 16.0
+  angle = 40
+  bkb = 34
+  kbg = 98
+  [[windows.hitboxes]]
+  id = 1
+  offset = [1.25, 0.0, 1.0]   # forward, left, up
+  radius = 0.5
+  damage = 14.0
+  angle = 40
+  bkb = 32
+  kbg = 100

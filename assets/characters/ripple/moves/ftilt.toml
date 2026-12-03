@@ -1,0 +1,29 @@
+# Ripple: a long tail sweep forward
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "ftilt"
+kind = "tilt"
+total = 30
+faf = 31
+
+[[windows]]
+frames = "8-10"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.35, 0.0, 0.7]   # forward, left, up
+  radius = 0.5
+  damage = 10.0
+  angle = 361
+  bkb = 25
+  kbg = 95
+  [[windows.hitboxes]]
+  id = 1
+  offset = [0.7, 0.0, 0.8]   # forward, left, up
+  radius = 0.45
+  damage = 8.0
+  angle = 361
+  bkb = 20
+  kbg = 90
+
+[[motion]]
+frames = "2-6"
+velocity = [0.04, 0.0, 0.0]

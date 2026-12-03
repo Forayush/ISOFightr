@@ -23,6 +23,7 @@ from isofightr.sim.move_def import (
     CounterDef,
     DirectionMode,
     Effect,
+    FieldDef,
     FrameRange,
     GroundBehavior,
     HitboxDef,
@@ -98,6 +99,7 @@ _HITBOX_KEYS = (
     "rehit",
     "clank",
     "shield_damage",
+    "field",
 )
 _HIT_TARGETS = ("ground", "air")
 MAX_ELEVATION = 90.0
@@ -339,6 +341,8 @@ def _window(table: object, source: str, index: int, total: int, clank_default: b
     )
     if not hitboxes:
         raise reader.error("needs at least one hitbox", "hitboxes")
+    if any(hitbox.field is not None for hitbox in hitboxes):
+        raise reader.error("only a projectile's hitbox or burst may have a field", "hitboxes")
     ids = [hitbox.id for hitbox in hitboxes]
     if len(set(ids)) != len(ids):
         raise reader.error(f"hitbox ids must be unique within a window, got {ids}", "hitboxes")
@@ -374,10 +378,16 @@ def _hitbox(table: object, source: str, where: str, clank_default: bool) -> Hitb
     if rehit < 0:
         raise reader.error("must be 0 or greater", "rehit")
 
+    field = _field(reader) if reader.has("field") else None
     hits = _HIT_TARGETS
     if reader.has("hits"):
         raw = reader.raw("hits")
-        if not isinstance(raw, list) or not raw or any(item not in _HIT_TARGETS for item in raw):
+        empty_ok = field is not None  # a field alone only slows (D-084)
+        if (
+            not isinstance(raw, list)
+            or (not raw and not empty_ok)
+            or any(item not in _HIT_TARGETS for item in raw)
+        ):
             raise reader.error(f'must be a list of "ground" and/or "air", got {raw!r}', "hits")
         hits = tuple(raw)
 
@@ -401,7 +411,22 @@ def _hitbox(table: object, source: str, where: str, clank_default: bool) -> Hitb
         rehit=rehit,
         clank=reader.boolean("clank", default=clank_default),
         shield_damage=_shield_damage(reader),
+        field=field,
     )
+
+
+def _field(root: TableReader) -> FieldDef:
+    reader = root.subtable("field", ("radius", "slow", "traction"))
+    radius = reader.number("radius")
+    if radius <= 0:
+        raise reader.error("must be greater than 0", "radius")
+    slow = reader.number("slow")
+    if not 0.0 < slow <= 1.0:
+        raise reader.error("must be above 0 and at most 1", "slow")
+    traction = reader.number("traction", 1.0)
+    if traction <= 0.0:
+        raise reader.error("must be greater than 0", "traction")
+    return FieldDef(radius=radius, slow=slow, traction=traction)
 
 
 def _shield_damage(reader: TableReader) -> float:

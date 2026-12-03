@@ -233,6 +233,9 @@ class Fighter:
     traction_scale: float = 1.0
     """The traction multiplier of the ground under the feet (ice). Set by the match at the
     start of every tick from where the fighter stands, so it is not state of its own."""
+    speed_scale: float = 1.0
+    """The ground speed multiplier of an opponent's field it stands in (a puddle, D-084). Set
+    by the match at the start of every tick, so it is not state of its own."""
     last_hit_by: int = NO_PARTNER
     """Player index of the last fighter that hit this one (for KO credit), or -1."""
     last_hit_timer: int = 0

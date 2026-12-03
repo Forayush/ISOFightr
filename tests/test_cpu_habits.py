@@ -176,7 +176,7 @@ def test_a_character_without_a_cpu_table_gets_a_style_from_its_data() -> None:
 def test_the_four_styles_differ_as_their_tables_say() -> None:
     styles = {
         c: style_for(load_character(c), knowledge_for(load_character(c)), 0)
-        for c in ("rook", "bramble", "zephyr", "mote", "nimbus", "volt")
+        for c in ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple")
     }
     assert styles["mote"].zoning > 1.25 > styles["rook"].zoning
     assert styles["zephyr"].aggression > styles["rook"].aggression > styles["bramble"].aggression

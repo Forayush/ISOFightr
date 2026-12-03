@@ -28,7 +28,7 @@ from isofightr.sim.math3d import Vec2, Vec3
 from isofightr.sim.replay import Recorder, play_back
 from isofightr.sim.states.base import change_state
 
-CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt")
+CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple")
 FOUR = CHARACTERS[:4]
 """Four seats: the matches that seat four players."""
 STAGES = (
@@ -164,6 +164,8 @@ NIMBUS_STAGES = ("sky_ruins", "lily_pads", "storm_galleon")
 """Nimbus's turns of the stages: the four keep the pairs they had before it (D-080)."""
 VOLT_STAGES = ("twin_isles", "neon_circuit", "ember_forge")
 """Volt's turns of the stages (D-083)."""
+RIPPLE_STAGES = ("final_plateau", "frostpeak", "dune_bazaar")
+"""Ripple's turns of the stages (D-084)."""
 
 
 @pytest.mark.parametrize(
@@ -172,6 +174,7 @@ VOLT_STAGES = ("twin_isles", "neon_circuit", "ember_forge")
         *zip(STAGES, (*FOUR, *FOUR, *FOUR)[: len(STAGES)], strict=True),
         *((stage, "nimbus") for stage in NIMBUS_STAGES),
         *((stage, "volt") for stage in VOLT_STAGES),
+        *((stage, "ripple") for stage in RIPPLE_STAGES),
     ],
 )
 def test_a_level_9_cpu_reaches_and_hits_a_standing_opponent(stage: str, character: str) -> None:

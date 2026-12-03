@@ -241,6 +241,7 @@ def test_goldens_exist() -> None:
         "movement_sky_ruins",
         "movement_training_grid",
         "nimbus_lily_pads",
+        "ripple_final_plateau",
         "roster_sky_ruins",
         "volt_neon_circuit",
     ]

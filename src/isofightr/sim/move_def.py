@@ -60,6 +60,19 @@ class FrameRange:
 
 
 @dataclass(frozen=True, slots=True)
+class FieldDef:
+    """Ground a projectile's hitbox covers that slows the owner's opponents standing in it
+    (a puddle, decision D-084). Derived each tick; nothing about it is state."""
+
+    radius: float
+    """How far from the projectile's centre, along the ground, the field reaches."""
+    slow: float
+    """Ground speed multiplier (walk, dash, run) for an opponent standing in it."""
+    traction: float = 1.0
+    """Traction multiplier for an opponent standing in it (below 1: slippery)."""
+
+
+@dataclass(frozen=True, slots=True)
 class HitboxDef:
     """One hitbox sphere of a move."""
 
@@ -90,6 +103,9 @@ class HitboxDef:
     clank: bool
     shield_damage: float = 0.0
     """Extra damage this hitbox does to a shield, on top of its normal damage."""
+    field: FieldDef | None = None
+    """Ground it slows while it is out (projectile hitboxes and bursts only, D-084). A
+    hitbox with a field and ``hits = []`` never strikes: it only slows."""
     sweet: bool = False
     """Its window's sweetspot: derived when the move loads, never written in data (decision
     D-068; only presentation reads it, through ``HitEvent.sweet``)."""

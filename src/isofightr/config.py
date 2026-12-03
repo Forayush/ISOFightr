@@ -98,6 +98,7 @@ HIT_THEMES: Final[tuple[str, ...]] = (
     "wind",
     "electric",
     "ice",
+    "water",
 )
 """What a character's ``hit_theme`` may be: the look of its hits whose effect is ``normal``
 (decision D-068; presentation only, the sim never reads it)."""

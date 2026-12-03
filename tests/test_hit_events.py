@@ -238,6 +238,7 @@ def test_every_character_has_a_hit_theme() -> None:
         "mote": "fire",
         "nimbus": "ice",
         "volt": "electric",
+        "ripple": "water",
     }
     assert set(themes.values()) <= set(HIT_THEMES)
 

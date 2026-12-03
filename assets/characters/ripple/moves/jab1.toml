@@ -1,0 +1,21 @@
+# Ripple: a paw shove
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "jab1"
+kind = "jab"
+total = 18
+faf = 19
+
+[[windows]]
+frames = "4-5"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.6, 0.0, 0.9]   # forward, left, up
+  radius = 0.38
+  damage = 3.0
+  angle = 70
+  bkb = 8
+  kbg = 25
+
+[cancel]
+frames = "6-18"
+into = "jab2"

@@ -1,0 +1,36 @@
+# Ripple: Tide Pool, a water bubble lobbed along the stick that leaves a puddle where it lands
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "sspecial"
+name = "Tide Pool"
+kind = "special"
+total = 40
+faf = 41
+landing_lag = 10
+script = "ripple.side_special"   # aims along the stick (8-way)
+
+[[projectiles]]
+frame = 13
+speed = 0.12
+rise = 0.12
+gravity = 0.008
+lifetime = 120
+ground = "destroy"
+max_per_owner = 2            # a third puddle dries up the oldest
+burst_frames = 360           # the puddle lasts six seconds
+reflectable = false
+  [projectiles.hitbox]
+  id = 0
+  offset = [0.7, 0.0, 1.1]   # forward, left, up
+  radius = 0.35
+  damage = 3.0
+  angle = 70
+  bkb = 30
+  kbg = 30
+  [projectiles.burst]
+  id = 0
+  offset = [0.0, 0.0, 0.05]  # flat on the ground
+  radius = 1.1
+  damage = 0.0
+  angle = 0
+  hits = []                  # a puddle never strikes: it only slows (D-084)
+  field = { radius = 1.1, slow = 0.55, traction = 0.6 }

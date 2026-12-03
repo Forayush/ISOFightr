@@ -1,0 +1,27 @@
+# Ripple: Upwell, it blows the conch and every puddle it has out erupts in a geyser; with none, one rises in front
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dspecial"
+name = "Upwell"
+kind = "special"
+total = 50
+faf = 51
+landing_lag = 14
+script = "ripple.down_special"   # moves the geyser to each of its puddles (D-084)
+
+[[projectiles]]
+frame = 16
+speed = 0.0
+gravity = 0.0
+lifetime = 14
+ground = "slide"
+pierce = 8                   # a column: it hits everyone in it
+reflectable = false
+  [projectiles.hitbox]
+  id = 0
+  offset = [1.0, 0.0, 1.0]   # forward, left, up
+  radius = 0.9
+  damage = 13.0
+  angle = 88
+  bkb = 45
+  kbg = 112
+  clank = false

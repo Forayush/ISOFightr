@@ -23,6 +23,7 @@ from isofightr.sim.combat.hit_resolution import resolve_hits, step_hitlag
 from isofightr.sim.combat.projectile_hits import resolve_projectile_hits
 from isofightr.sim.constants import (
     DEFAULT_STOCKS,
+    FIELD_HEIGHT,
     PUSH_HEIGHT_TOLERANCE,
     PUSH_SPEED,
     SPRING_HEADROOM,
@@ -197,6 +198,7 @@ class Match:
         self.frame += 1
         self.events = []
         mechanics = self._step_stage()
+        self._apply_fields(mechanics)
         counting_down = self.phase is MatchPhase.COUNTDOWN
         if counting_down:
             # Fighters stand ready: whatever is held or pressed now does not count.
@@ -331,6 +333,40 @@ class Match:
                 cell = self.stage.cell_at(fighter.pos.x, fighter.pos.y)
             fighter.traction_scale = 1.0 if cell is None else cell.traction
         return True
+
+    def _apply_fields(self, mechanics: bool) -> None:
+        """Slow every grounded fighter standing in an opponent's field (a puddle, decision
+        D-084): its ground speed and traction take the strongest field's multipliers. Fields
+        never stack, and never slow their owner or its allies. Both scales are derived each
+        tick from hashed state (the projectiles), so neither is in the state hash."""
+        fields = [
+            projectile
+            for projectile in self.projectiles
+            if projectile.alive and projectile.hitbox.field is not None
+        ]
+        for fighter in self.fighters:
+            if not mechanics:
+                fighter.traction_scale = 1.0  # stage mechanics set it otherwise
+            fighter.speed_scale = 1.0
+            if not fields or fighter.ground not in _PUSHABLE or not fighter.in_play:
+                continue
+            strongest = None
+            for projectile in fields:
+                owner = self.fighters[projectile.owner]
+                if projectile.owner == fighter.player_index or owner.allied_with(fighter):
+                    continue
+                area = projectile.hitbox.field
+                assert area is not None
+                floor = projectile.pos.z - projectile.hitbox.offset.z
+                if abs(fighter.pos.z - floor) > FIELD_HEIGHT:
+                    continue
+                if (fighter.pos.xy - projectile.pos.xy).length() > area.radius:
+                    continue
+                if strongest is None or area.slow < strongest.slow:
+                    strongest = area
+            if strongest is not None:
+                fighter.speed_scale = strongest.slow
+                fighter.traction_scale *= strongest.traction
 
     def _stage_push(self, fighter: Fighter) -> Vec3:
         """Return how far the stage carries a fighter this tick: the conveyor it stands on

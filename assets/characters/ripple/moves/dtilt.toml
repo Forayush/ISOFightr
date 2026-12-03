@@ -1,0 +1,18 @@
+# Ripple: a low tail swipe from the crouch
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dtilt"
+kind = "tilt"
+total = 24
+faf = 25
+low_profile = "1-24"
+
+[[windows]]
+frames = "7-8"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.25, 0.0, 0.25]   # forward, left, up
+  radius = 0.48
+  damage = 6.0
+  angle = 75
+  bkb = 40
+  kbg = 55

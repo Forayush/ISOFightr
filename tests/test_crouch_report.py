@@ -143,6 +143,7 @@ def test_d069s_share_and_the_lowest_capsule() -> None:
         "mote": 1.38,
         "nimbus": 1.17,
         "volt": 1.11,
+        "ripple": 1.17,
     }
     assert tops == pytest.approx(expected, abs=0.005)
     shape = CHARACTERS["rook"].body.hurtbox.lowered(0.0)

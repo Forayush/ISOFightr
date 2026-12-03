@@ -1,0 +1,27 @@
+# Ripple: a splash to both sides
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dsmash"
+kind = "smash"
+total = 52
+faf = 53
+charge = { frame = 7, max_frames = 60, damage_mult = 1.4 }
+
+[[windows]]
+frames = "14-17"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.2, 0.0, 0.3]   # forward, left, up
+  radius = 0.6
+  damage = 14.0
+  angle = 30
+  bkb = 28
+  kbg = 98
+  [[windows.hitboxes]]
+  id = 1
+  offset = [-1.2, 0.0, 0.3]   # forward, left, up
+  radius = 0.6
+  damage = 14.0
+  angle = 30
+  bkb = 28
+  kbg = 98
+  yaw = 180

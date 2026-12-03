@@ -1,0 +1,18 @@
+# Ripple: a spray from its gills overhead
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "uair"
+kind = "aerial"
+total = 32
+faf = 33
+landing_lag = 7
+
+[[windows]]
+frames = "7-11"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.1, 0.0, 2.1]   # forward, left, up
+  radius = 0.65
+  damage = 9.0
+  angle = 85
+  bkb = 18
+  kbg = 100

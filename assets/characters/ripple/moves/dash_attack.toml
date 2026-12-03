@@ -1,0 +1,21 @@
+# Ripple: a belly slide on a slick of water
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dash_attack"
+kind = "dash_attack"
+total = 40
+faf = 41
+
+[[windows]]
+frames = "8-16"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.75, 0.0, 0.5]   # forward, left, up
+  radius = 0.6
+  damage = 10.0
+  angle = 60
+  bkb = 50
+  kbg = 60
+
+[[motion]]
+frames = "1-16"
+velocity = [0.1, 0.0, 0.0]

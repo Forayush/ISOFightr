@@ -116,3 +116,8 @@ near it."""
 KO_CREDIT_FRAMES: Final[int] = 480
 """A KO is credited to the last fighter that hit the victim within this many frames;
 otherwise it is a self-destruct."""
+
+# --- Projectile fields (decision D-084) ----------------------------------------------------
+FIELD_HEIGHT: Final[float] = 0.6
+"""A grounded fighter is in a field when its feet are within this height of the field's
+ground (and within the field's radius along the ground)."""

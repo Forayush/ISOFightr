@@ -1,0 +1,23 @@
+# Ripple: Bubble Jet, a fast straight jet of water that pushes whoever it hits away
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "nspecial"
+name = "Bubble Jet"
+kind = "special"
+total = 36
+faf = 37
+landing_lag = 10
+
+[[projectiles]]
+frame = 12
+speed = 0.30
+gravity = 0.0
+lifetime = 22
+ground = "destroy"
+max_per_owner = 2
+  [projectiles.hitbox]
+  id = 0
+  offset = [0.8, 0.0, 1.1]   # forward, left, up
+  radius = 0.35
+  damage = 4.0
+  angle = 12
+  fkb = 50                   # a push: set knockback, never a KO

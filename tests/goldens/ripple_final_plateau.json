@@ -1,0 +1,18 @@
+{
+  "description": "Ripple, Mote, Volt and Bramble on Final Plateau, all starting at 60%, driven by 6000 ticks of seeded random input: the seventh fighter's puddles forming, slowing the others and drying up, its jets and geysers, so a change to Ripple or to projectile fields moves a golden too (decision D-084).",
+  "stage": "final_plateau",
+  "characters": [
+    "ripple",
+    "mote",
+    "volt",
+    "bramble"
+  ],
+  "seed": 7,
+  "stocks": null,
+  "start_damage": 60.0,
+  "input_seed": 403,
+  "ticks": 6000,
+  "rules": {},
+  "hash": "6188d3fc0e874dea2d91fc98d5df58a7",
+  "sim_version": 2
+}
