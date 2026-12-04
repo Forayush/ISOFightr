@@ -124,6 +124,35 @@ def test_a_forward_tilt_chain_is_recorded_for_the_cpu_to_use() -> None:
         assert "ftilt_x2" not in names
 
 
+@pytest.mark.parametrize("target", [(10.0, 5.0), (6.0, 2.0)])
+def test_a_helpless_cpu_never_drifts_after_its_target_across_a_gap(
+    target: tuple[float, float],
+) -> None:
+    """A Volt helpless after a Surge on Twin Isles steered straight after its target, across
+    the gap, and fell in (D-086)."""
+    stage = load_stage("twin_isles")
+    match = Match.create(
+        stage,
+        [load_character("volt"), load_character("bramble")],
+        seed=1,
+        rules=MatchRules(stocks=3),
+    )
+    volt, other = match.fighters
+    place(match, other, *target)
+    place(match, volt, 2.0, 4.6)
+    cpu = CpuController(0, 9, 1, stage)
+    for _ in range(40):  # long enough to pick a goal
+        cpu.think(match)
+        match.tick([NEUTRAL_INPUT, NEUTRAL_INPUT])
+    place(match, volt, 2.43, 4.36, z=5.9)
+    change_state(match, volt, StateId.HELPLESS)
+    for _ in range(90):
+        match.tick([cpu.think(match), NEUTRAL_INPUT])
+        if volt.grounded:
+            break
+    assert volt.grounded and volt.state is not StateId.KO, "it came down on its island"
+
+
 def test_only_mote_and_nimbus_have_a_projectile_long_enough_to_zone() -> None:
     zoners = [
         c

@@ -63,7 +63,12 @@ def test_volt_has_the_fastest_dash_and_falls_like_a_brawler() -> None:
     zephyr = load_character("zephyr")
     assert movement.run_speed < zephyr.movement.run_speed, "Zephyr still runs fastest"
     assert movement.air_jumps == 1 < zephyr.movement.air_jumps
-    assert movement.gravity > load_character("rook").movement.gravity
+    # The heavier faller and the poorer in the air of the two rushdowns (D-086).
+    assert movement.gravity > zephyr.movement.gravity
+    assert movement.max_fall > zephyr.movement.max_fall
+    assert movement.fast_fall > max(other.movement.fast_fall for other in OTHERS)
+    assert movement.air_speed < zephyr.movement.air_speed
+    assert VOLT.weight > zephyr.weight
 
 
 def test_rooks_forward_smash_knocks_volt_out_between_108_and_118() -> None:
@@ -100,11 +105,23 @@ def test_forward_tilt_cancels_into_a_second_swing() -> None:
 def test_each_hit_stores_a_charge_up_to_three() -> None:
     match, volt, _ = duel()
     assert volt.static_charge == 0
-    perform(match, volt, "jab1", 14)
+    perform(match, volt, "ftilt", 30)
     assert volt.static_charge == 1
     for _ in range(4):
-        perform(match, volt, "jab1", 14)
+        perform(match, volt, "ftilt", 30)
     assert volt.static_charge == 3, "capped at max"
+
+
+def test_jabs_and_surges_chip_hits_store_no_static() -> None:
+    """Three 2% jabs, three pummels or one Surge filled the meter (D-086): only hits of
+    ``min_damage`` or more store charge, and a multi-hit's sub-hits never do."""
+    match, volt, _ = duel()
+    assert perform(match, volt, "jab1", 14), "the jab hit"
+    assert volt.static_charge == 0
+    match, volt, _ = duel(gap=0.6)
+    hits = perform(match, volt, "uspecial", 30)
+    assert [hit for hit in hits if hit.multi], "Surge's spin hit"
+    assert volt.static_charge <= 1, "its chip hits stored nothing, its last hit one at most"
 
 
 def test_other_characters_store_no_static() -> None:
@@ -168,14 +185,38 @@ def test_live_wire_dashes_through_and_strikes_from_behind() -> None:
     assert volt.pos.x > X + 1.5, "it ended on the far side of Rook"
 
 
-def test_live_wire_goes_further_with_static() -> None:
+def test_live_wire_digs_in_and_goes_as_far_at_every_charge() -> None:
+    """Volt's low traction slid it about six units past the dash, and static lengthened it,
+    so it ran off most stages (D-086): now it stops near where Rook's lunge does."""
     distances = []
     for charge in (0, 3):
         match, volt, _ = duel(gap=8.0)
         volt.static_charge = charge
-        run(match, SIDE_SPECIAL + neutral(30))
+        run(match, SIDE_SPECIAL + neutral(40))
         distances.append(volt.pos.x - X)
-    assert distances[1] > distances[0] + 0.5
+    assert distances[0] == pytest.approx(distances[1])
+    assert 3.5 <= distances[0] <= 5.0
+
+
+@pytest.mark.parametrize("charge", [0, 3])
+def test_live_wire_crosses_up_a_close_opponent_at_every_charge(charge: int) -> None:
+    match, volt, _ = duel(gap=1.5)
+    volt.static_charge = charge
+    run(match, SIDE_SPECIAL)
+    hits = []
+    for _ in range(20):
+        run(match, [NEUTRAL])
+        hits += [e for e in match.events if isinstance(e, HitEvent) and e.attacker == 0]
+    assert hits, "it hit on the way through"
+
+
+def test_ground_out_hangs_in_the_air_while_it_builds() -> None:
+    match, volt, _ = duel(gap=8.0)
+    place(match, volt, X, Y, z=4.0)
+    start_move(match, volt, "dspecial")
+    for _ in range(12):
+        match.tick([NEUTRAL, NEUTRAL])
+    assert volt.pos.z == pytest.approx(4.0, abs=0.05), "it held its height through the burst"
 
 
 def test_surge_rises_and_leaves_volt_helpless() -> None:

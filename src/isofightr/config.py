@@ -299,6 +299,10 @@ before it tries that again (a route on Frostpeak looped a Zephyr between a jump 
 CPU_DRIFT_LOOKAHEAD: Final[int] = 8
 """During a move in the air, a CPU checks for ground where its speed carries it this many
 frames ahead before drifting on toward its goal."""
+CPU_HELPLESS_LOOKAHEAD: Final[int] = 3
+"""Helpless, the CPU looks this many times further ahead before it drifts (D-086)."""
+CPU_HELPLESS_PROBE: Final[float] = 1.2
+"""Helpless, the CPU drifts toward its goal only if there is ground this far that way (D-086)."""
 CPU_PATH_STEP: Final[float] = 0.25
 """Spacing of the checks for ground along the way to a place to stand."""
 CPU_PATH_CHECK: Final[int] = 4

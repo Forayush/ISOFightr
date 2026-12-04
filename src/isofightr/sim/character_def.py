@@ -207,6 +207,9 @@ class StaticDef:
     per_hit: int
     decay_frames: int
     """Frames without a fresh hit before one charge drains."""
+    min_damage: float = 0.0
+    """A hit stores charge only if it deals at least this much (decision D-086: three 2%
+    jabs filled Volt's meter)."""
 
 
 @dataclass(frozen=True, slots=True)

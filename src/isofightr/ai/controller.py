@@ -367,7 +367,7 @@ class CpuController:
             self._next_decision = min(self._next_decision, world.frame)
         self._was_free = me.free
         if me.state is StateId.HELPLESS:
-            return self._steer_air(me, self._steer_goal or self._move_goal)
+            return self._steer_air(me, self._guarded(me, self._steer_goal or self._move_goal))
         if not me.free:
             return self._hold_course(me)
         return self._neutral(world, me)
@@ -711,17 +711,35 @@ class CpuController:
         if me.grounded:
             return NEUTRAL_INPUT
         goal = self._waypoint or self._move_goal
-        if self._waypoint is None and goal is not None:
+        if self._waypoint is None:
+            goal = self._guarded(me, goal)
+        return self._steer_air(me, goal)
+
+    def _guarded(self, me: FighterView, goal: Vec3 | None) -> Vec3 | None:
+        """Where to drift in the air during a move or while helpless: the goal, unless that
+        way has no ground under it, then where the CPU is (over ground) or the respawn."""
+        helpless = me.state is StateId.HELPLESS
+        if goal is not None:
             # Drifting during a move in neutral: never toward a landing with no ground under it
-            # (Bramble drifted into one of Ember Forge's pits after a short-hop aerial).
-            ahead = me.pos + Vec3(me.vel.x, me.vel.y, 0.0) * float(config.CPU_DRIFT_LOOKAHEAD)
+            # (Bramble drifted into one of Ember Forge's pits after a short-hop aerial). Helpless,
+            # it looks further and probes a step toward its goal (a Volt drifted after its
+            # target across Twin Isles' gap after a Surge; D-086).
+            look = config.CPU_DRIFT_LOOKAHEAD * (config.CPU_HELPLESS_LOOKAHEAD if helpless else 1)
+            ahead = me.pos + Vec3(me.vel.x, me.vel.y, 0.0) * float(look)
+            toward = goal.xy - me.pos.xy
+            if helpless and toward.length() > 0.0:
+                # From a standstill its speed shows nothing: probe a step toward the goal too.
+                step = toward.normalized() * min(toward.length(), config.CPU_HELPLESS_PROBE)
+                probe = me.pos + Vec3(step.x, step.y, 0.0)
+                if not over_ground(self.live, probe):
+                    ahead = probe
             if not over_ground(self.live, ahead) or not self._ground_between(me.pos, goal):
                 here = over_ground(self.live, me.pos)
                 goal = Vec3(me.pos.x, me.pos.y, me.pos.z) if here else None
                 if goal is None:
                     home = self.stage.respawn
                     goal = Vec3(home.x, home.y, me.pos.z)
-        return self._steer_air(me, goal)
+        return goal
 
     def _ground_between(self, start: Vec3, end: Vec3) -> bool:
         """Whether there is ground under every step of the straight way from ``start`` to
@@ -1502,6 +1520,23 @@ class CpuController:
         inside the blast zone (a Zephyr high up once flew its up special out through the
         top), and, for a move that never leaves the ground, on the ground all the way."""
         drift = Vec3(me.vel.x, me.vel.y, 0.0) if action.start is Start.AIR else None
+        # A scripted or helpless move may throw the drift away (Volt's Surge stops in its
+        # windup, its Live Wire dashes along the stick): it must be safe without it too (D-086).
+        dropped = drift is not None and self._drops_drift(action)
+        if dropped and not self._safe_path(me, action, aim, None):
+            return False
+        return self._safe_path(me, action, aim, drift)
+
+    def _drops_drift(self, action: Action) -> bool:
+        """Whether an action may not keep the speed the CPU carries into it."""
+        if action.helpless:
+            return True
+        moves = self.characters[self.player].moves
+        move = moves.get(action.move_id) if action.move_id else None
+        return move is not None and move.script is not None
+
+    def _safe_path(self, me: FighterView, action: Action, aim: Vec2, drift: Vec3 | None) -> bool:
+        """``_safe`` for one guess at the drift the CPU carries into the action."""
         zone = self.stage.blast_zone
         margin = config.CPU_BLAST_MARGIN
         on_ground = action.start is Start.GROUND

@@ -4,10 +4,10 @@
 id = "volt"
 display_name = "Volt"
 archetype = "the rushdown"
-blurb = "A spark-ferret mechanic. Every hit stores static; every special spends it."
-description = "A spark-ferret mechanic who never stops moving. Each hit stores static, and its specials spend it with a crack."
+blurb = "A spark-ferret mechanic. Solid hits store static; its specials spend it."
+description = "A spark-ferret mechanic who never stops moving. Solid hits store static; three of its specials spend it."
 hit_theme = "electric"   # how its normal hits look (D-068)
-weight = 78
+weight = 82                  # D-086: sturdier than Zephyr's 78, a brawler that falls fast
 
 [movement]
 walk_speed = 0.072
@@ -21,11 +21,11 @@ short_hop_vz = 0.180
 double_jump_vz = 0.270
 air_jumps = 1
 air_accel = 0.0078
-air_speed = 0.088
+air_speed = 0.080            # D-086: poor in the air (was 0.088)
 air_friction = 0.003
-gravity = 0.014              # grounded and heavy-falling
-max_fall = 0.200
-fast_fall = 0.300
+gravity = 0.016              # grounded and heavy-falling: above Zephyr's 0.015 (D-086)
+max_fall = 0.230
+fast_fall = 0.340            # the roster's fastest
 land_lag = 2
 
 [body]
@@ -68,10 +68,11 @@ back = { damage = 8.0, angle = 40, bkb = 60, kbg = 65, release = 12, total = 32 
 up = { damage = 6.0, angle = 88, bkb = 60, kbg = 60, release = 10, total = 30 }
 down = { damage = 5.0, angle = 75, bkb = 45, kbg = 35, release = 12, total = 28 }
 
-[static]                     # the static meter (D-083): its hits fill it, its specials spend it
+[static]                     # the static meter (D-083): its hits fill it, three specials spend it
 max = 3
 per_hit = 1
 decay_frames = 300           # five seconds without a hit drains one charge
+min_damage = 4.0             # D-086: jabs, pummels and Surge's chip hits store none
 
 [cpu]                        # how the CPU plays Volt (D-071, D-083); every key optional, 1 = neutral
 # A brawler: close, pressing, grabs and strings.

@@ -14,5 +14,5 @@ frames = "4-7"
   radius = 0.55
   damage = 7.0
   angle = 85
-  bkb = 20
-  kbg = 90
+  bkb = 42                   # D-086: strings from 0% (was 20, kbg 90)
+  kbg = 65

@@ -47,6 +47,7 @@ from isofightr.sim.rng import Rng
 from isofightr.sim.rules import MatchPhase, MatchResult, PlayerStats
 from isofightr.sim.stage import NO_PLATFORM, Stage
 from isofightr.sim.states import STATES, change_state
+from isofightr.sim.states.grab import PUMMEL_ID
 from isofightr.sim.states.ledge import try_grab_ledge
 
 HASH_DECIMALS: Final[int] = 6
@@ -459,13 +460,17 @@ class Match:
 
     def _gain_static(self) -> None:
         """Each hit a fighter with a static meter landed this tick stores charge (step 7,
-        after every hit is applied, so trades count too; decision D-083)."""
+        after every hit is applied, so trades count too; decision D-083). The sub-hits of a
+        multi-hit, pummels and hits under ``min_damage`` store none (D-086: three jabs, three
+        pummels or one Surge filled it)."""
         for event in self.events:
             if not isinstance(event, HitEvent) or event.damage <= 0.0:
                 continue
+            if event.multi or event.move_id == PUMMEL_ID:
+                continue
             attacker = self.fighters[event.attacker]
             static = attacker.character.static
-            if static is None:
+            if static is None or event.damage < static.min_damage:
                 continue
             attacker.static_charge = min(static.max, attacker.static_charge + static.per_hit)
             attacker.static_timer = 0

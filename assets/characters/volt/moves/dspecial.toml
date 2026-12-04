@@ -6,6 +6,7 @@ kind = "special"
 total = 46
 faf = 47
 landing_lag = 14
+script = "volt.down_special"   # hangs in the air while it builds (D-086)
 static_boost = { damage_mult = 0.3, kbg_add = 20 }
 
 [[windows]]

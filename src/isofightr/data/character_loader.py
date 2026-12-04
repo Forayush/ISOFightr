@@ -170,14 +170,17 @@ def parse_character(
 
 def _static(root: TableReader) -> StaticDef:
     """The optional ``[static]`` meter (decision D-083)."""
-    reader = root.subtable("static", ("max", "per_hit", "decay_frames"))
+    reader = root.subtable("static", ("max", "per_hit", "decay_frames", "min_damage"))
     static = StaticDef(
         max=reader.integer("max"),
         per_hit=reader.integer("per_hit"),
         decay_frames=reader.integer("decay_frames"),
+        min_damage=reader.number("min_damage", 0.0),
     )
     if static.max < 1 or static.per_hit < 1 or static.decay_frames < 1:
         raise reader.error("must be 1 or greater", "max")
+    if static.min_damage < 0.0:
+        raise reader.error("must be 0 or greater", "min_damage")
     return static
 
 

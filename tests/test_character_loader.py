@@ -228,3 +228,14 @@ def test_the_cpu_table_is_strict() -> None:
     with pytest.raises(DataError, match="field_trigger: must be a move that fires a projectile"):
         parse(base + 'field_trigger = "fsmash"\n')
     assert parse(base + 'field_trigger = "nspecial"\n').cpu.field_trigger == "nspecial"
+
+
+def test_a_static_meter_may_ask_for_a_least_damage_per_hit() -> None:
+    """D-086: ``[static] min_damage`` (optional, default 0)."""
+    base = ROOK.split("[cpu]")[0] + "[static]\nmax = 3\nper_hit = 1\ndecay_frames = 300\n"
+    static = parse(base).static
+    assert static is not None and static.min_damage == 0.0
+    static = parse(base + "min_damage = 4.0\n").static
+    assert static is not None and static.min_damage == 4.0
+    with pytest.raises(DataError, match="min_damage: must be 0 or greater"):
+        parse(base + "min_damage = -1.0\n")

@@ -2,9 +2,11 @@
 
 - Arc Snap (neutral) and Ground Out (down): plain data with a ``static_boost``.
 - Live Wire (side): a dash along the stick, intangible as it starts, that strikes on the way
-  out, so it crosses up; the static it spends carries it further.
+  out, so it crosses up; on the ground it digs in at the end (decision D-086: Volt's low
+  traction used to slide it six units further, off most stages).
 - Surge (up): after a short windup, a spinning rise along the stick that carries a target up
   (autolink), then helpless.
+- Ground Out (down): a burst around it; in the air it hangs while it builds (D-086).
 Pure sim code: never import ``arcade`` or ``pyglet``, read a clock, or use ``random``.
 """
 
@@ -23,14 +25,23 @@ if TYPE_CHECKING:
 LIVE_WIRE_FRAMES: Final[tuple[int, int]] = (3, 12)
 LIVE_WIRE_SPEED: Final[float] = 0.32
 """About 3.2 units over the dash: through a target standing close."""
-LIVE_WIRE_STATIC_REACH: Final[float] = 0.12
-"""Each spent charge makes the dash this much longer (a share of its speed)."""
+LIVE_WIRE_BRAKE: Final[float] = 0.4
+"""Share of the dash's speed kept on the ground once it ends: Volt digs in (D-086). Static
+no longer lengthens the dash: a longer one whiffed close up and carried Volt off the stage."""
 
 SURGE_WINDUP: Final[int] = 3
-SURGE_FRAMES: Final[int] = 12
-SURGE_SPEED: Final[float] = 0.19
-SURGE_LEAN: Final[float] = 0.35
-"""How far the stick tips the rise from straight up."""
+SURGE_FRAMES: Final[int] = 16
+"""Frames of the rise (12 until D-086: the CPU fell short with it more than anyone)."""
+SURGE_SPEED: Final[float] = 0.24
+"""Speed of the rise (0.19 until D-086)."""
+SURGE_LEAN: Final[float] = 0.5
+"""How far the stick tips the rise from straight up (0.35 until D-086)."""
+
+GROUND_OUT_STALL: Final[int] = 12
+"""In the air, Ground Out hangs for its first frames, through its burst (D-086: it used to
+fall nine units over the move, which took Volt below the stage)."""
+GROUND_OUT_DRIFT: Final[float] = 0.8
+"""Share of its sideways speed it keeps each frame while it hangs."""
 
 
 class LiveWire(MoveScript):
@@ -41,9 +52,12 @@ class LiveWire(MoveScript):
         aim_with_stick(fighter)
 
     def motion(self, match: Match, fighter: Fighter) -> bool:
-        """Dash along the facing, further with static, holding height in the air."""
-        speed = LIVE_WIRE_SPEED * (1.0 + LIVE_WIRE_STATIC_REACH * fighter.move_static)
-        return dash_motion(fighter, LIVE_WIRE_FRAMES, speed)
+        """Dash along the facing, holding height in the air; on the ground, dig in after."""
+        if dash_motion(fighter, LIVE_WIRE_FRAMES, LIVE_WIRE_SPEED):
+            return True
+        if fighter.state_frame == LIVE_WIRE_FRAMES[1] + 1:
+            fighter.vel = fighter.vel * LIVE_WIRE_BRAKE
+        return False
 
 
 class Surge(MoveScript):
@@ -71,5 +85,19 @@ class Surge(MoveScript):
         return fall(fighter)
 
 
+class GroundOut(MoveScript):
+    """Down special: in the air it hangs while the burst builds, then falls as usual."""
+
+    def motion(self, match: Match, fighter: Fighter) -> bool:
+        """Hold height (and slow down) for its first frames in the air."""
+        if fighter.grounded or fighter.state_frame > GROUND_OUT_STALL:
+            return False
+        drift = GROUND_OUT_DRIFT
+        fighter.vel = Vec3(fighter.vel.x * drift, fighter.vel.y * drift, 0.0)
+        fighter.fast_falling = False
+        return True
+
+
 register_script("volt.side_special", LiveWire())
 register_script("volt.up_special", Surge())
+register_script("volt.down_special", GroundOut())
