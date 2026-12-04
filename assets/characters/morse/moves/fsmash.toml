@@ -2,8 +2,8 @@
 # Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
 id = "fsmash"
 kind = "smash"
-total = 58
-faf = 59
+total = 54
+faf = 55
 charge = { frame = 8, max_frames = 60, damage_mult = 1.4 }
 
 [[windows]]

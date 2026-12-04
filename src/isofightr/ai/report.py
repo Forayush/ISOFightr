@@ -75,6 +75,7 @@ CHARACTERS: Final[tuple[str, ...]] = (
     "nimbus",
     "volt",
     "ripple",
+    "morse",
 )
 SEATS: Final[int] = 4
 """Players in a free-for-all, mixed-level or team match."""
@@ -290,10 +291,10 @@ SUITES: Final[tuple[str, ...]] = (
     "teams",
 )
 QUICK_STRIDE: Final[dict[str, int]] = {
-    "ladder": 35,
-    "matrix": 21,
-    "versus": 21,
-    "bots": 24,
+    "ladder": 40,
+    "matrix": 28,
+    "versus": 28,
+    "bots": 27,
     "low": 9,
     "ffa": 11,
     "mix": 22,

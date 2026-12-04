@@ -10,11 +10,11 @@
   "seed": 5,
   "stocks": null,
   "start_damage": 40.0,
-  "input_seed": 514,
+  "input_seed": 962,
   "ticks": 6000,
   "rules": {
     "stage_hazards": true
   },
-  "hash": "de284561d35ffdfec89b6aac6c0d78a2",
+  "hash": "15f7f1f04f21bca34fc3627fe17e1477",
   "sim_version": 2
 }

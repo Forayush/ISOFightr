@@ -19,10 +19,10 @@ traction = 0.009
 jumpsquat = 5                # Bramble's: a press buffered in it still starts the aerial
 full_hop_vz = 0.27
 short_hop_vz = 0.16
-double_jump_vz = 0.25
+double_jump_vz = 0.27
 air_jumps = 1
 air_accel = 0.0055
-air_speed = 0.064
+air_speed = 0.072
 air_friction = 0.002
 gravity = 0.0135
 max_fall = 0.19
@@ -64,10 +64,10 @@ dash = { frames = "10-12", total = 44, offset = [1.0, 0.0, 1.2], radius = 0.6, s
 pummel = { damage = 2.8, cooldown = 22 }
 
 [throws]
-forward = { damage = 10.0, angle = 35, bkb = 70, kbg = 55, release = 15, total = 38 }   # toward the ledge
+forward = { damage = 12.0, angle = 35, bkb = 70, kbg = 55, release = 15, total = 38 }   # toward the ledge
 back = { damage = 12.0, angle = 40, bkb = 60, kbg = 78, release = 20, total = 44 }      # its KO throw
-up = { damage = 11.0, angle = 88, bkb = 65, kbg = 92, release = 18, total = 40 }
-down = { damage = 6.0, angle = 75, bkb = 55, kbg = 35, release = 20, total = 38 }      # sets up an aerial
+up = { damage = 12.0, angle = 88, bkb = 65, kbg = 92, release = 18, total = 40 }
+down = { damage = 8.0, angle = 75, bkb = 55, kbg = 35, release = 20, total = 38 }      # sets up an aerial
 
 [cpu]                        # how the CPU plays Morse (D-071, D-085); every key optional, 1 = neutral
 # A grappler: walks in, grabs through shields, throws.

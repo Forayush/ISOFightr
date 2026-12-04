@@ -33,7 +33,8 @@ from typing import Final
 
 from isofightr.ai.view import view_fighter
 from isofightr.sim.character_def import CharacterDef
-from isofightr.sim.combat.hitbox import active_hitboxes, local_to_world
+from isofightr.sim.combat.grab import grab_box
+from isofightr.sim.combat.hitbox import active_hitboxes
 from isofightr.sim.combat.knockback import knockback
 from isofightr.sim.fighter import Fighter, StateId
 from isofightr.sim.input_frame import (
@@ -47,7 +48,7 @@ from isofightr.sim.input_frame import (
 )
 from isofightr.sim.match import Match, MatchRules
 from isofightr.sim.math3d import Vec2, Vec3
-from isofightr.sim.move_def import HitboxDef, MoveDef
+from isofightr.sim.move_def import HitboxDef, MoveDef, ThrowDef
 from isofightr.sim.stage import Stage, build_stage
 
 RECORD_FRAMES: Final[int] = 150
@@ -499,11 +500,9 @@ def _spheres(match: Match, fighter: Fighter, start: Vec3, facing: Vec2) -> tuple
         Sphere(_to_local(box.centre - start, facing), box.definition.radius)
         for box in active_hitboxes(fighter)
     ]
-    grabs = fighter.character.grabs
-    for state, grab in ((StateId.GRAB, grabs.standing), (StateId.DASH_GRAB, grabs.dash)):
-        if fighter.state is state and fighter.state_frame in grab.frames:
-            centre = local_to_world(fighter.pos, fighter.facing.world, grab.offset)
-            spheres.append(Sphere(_to_local(centre - start, facing), grab.radius, grab=True))
+    grab = grab_box(fighter)  # a grab, or a move's command grab (decision D-085)
+    if grab is not None:
+        spheres.append(Sphere(_to_local(grab.start - start, facing), grab.radius, grab=True))
     for projectile in match.projectiles:
         if projectile.alive and projectile.owner == fighter.player_index:
             spheres.append(
@@ -594,6 +593,15 @@ def _throw_strength(character: CharacterDef) -> tuple[float, float]:
     return damage, kb
 
 
+def _command_throw(character: CharacterDef, move_id: str, start: Start) -> ThrowDef | None:
+    """The throw of a move's command grab (decision D-085), if the move has one and starts
+    on the ground (in the air a command grab takes nobody)."""
+    move = character.moves.get(move_id)
+    if start is not Start.GROUND or move is None or move.command_grab is None:
+        return None
+    return move.command_grab.throw
+
+
 def _rise(character: CharacterDef, vz: float) -> float:
     """Height gained by a jump with initial speed ``vz`` (gravity applies before moving)."""
     stats = character.movement
@@ -677,8 +685,13 @@ def _action(
             for s in steps
         )
         turns = _record(character, backwards, start).final_facing is not FACING
-    grab = name.endswith("grab")
-    if grab:
+    command = _command_throw(character, recording.move_id, start)
+    grab = name.endswith("grab") or command is not None
+    if command is not None:  # it lands as its own throw, through shields (D-085)
+        damage = command.damage
+        kb = knockback(REFERENCE_PERCENT + damage, damage, 100.0, command.bkb, command.kbg)
+        strongest = None
+    elif grab:
         damage, kb = _throw_strength(character)
         strongest = None
     else:

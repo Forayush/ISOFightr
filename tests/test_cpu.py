@@ -16,8 +16,8 @@ from isofightr.ai.controller import CpuController
 from isofightr.ai.knowledge import Start, knowledge_for
 from isofightr.ai.levels import cpu_level
 from isofightr.ai.terrain import region_of, regions, route
-from isofightr.data.character_loader import load_character
-from isofightr.data.stage_loader import load_stage
+from isofightr.data.character_loader import list_character_ids, load_character
+from isofightr.data.stage_loader import list_stage_ids, load_stage
 from isofightr.headless import run_cpu_match, run_headless
 from isofightr.sim.character_def import MoveSet
 from isofightr.sim.events import HitEvent, KoEvent
@@ -134,6 +134,32 @@ def test_routes_cross_lily_pads_through_the_middle() -> None:
     assert len(chain) >= 2, "too far for one jump"
     assert chain[-1].target == there
     assert len(regions(stage)) >= 5
+
+
+FLOES_CLOSE_THE_GAP = "frostpeak"
+
+
+@pytest.mark.parametrize("character_id", list_character_ids())
+def test_every_cpu_finds_a_way_between_every_two_spawns_on_every_stage(character_id: str) -> None:
+    """Two Morses (D-085), whose jumps first carried 4.7 units, waited on their own pads of
+    Lily Pads for whole matches: a character's jumps, as far as its CPU trusts them when
+    stretched, must join every pair of spawns on every stage. Frostpeak is left out: its
+    floes drift 3 units along the 4-unit gap between spawns 0 and 1, so its resting layout
+    asks for more than play does (its matches settle in the CPU report)."""
+    knowledge = knowledge_for(load_character(character_id))
+    stretched = knowledge.jump_distance * config.CPU_JUMP_REACH_STRETCH
+    rise = (knowledge.full_hop_rise + knowledge.air_jump_rise) * config.CPU_JUMP_RISE_SHARE
+    for stage_id in list_stage_ids():
+        if stage_id == FLOES_CLOSE_THE_GAP:
+            continue
+        stage = load_stage(stage_id)
+        spots = [region_of(stage, stage.spawn_point(i)) for i in range(len(stage.spawns))]
+        for here in spots:
+            for there in spots:
+                assert here is not None and there is not None, stage_id
+                if here != there:
+                    chain = route(stage, here, there, stretched, rise)
+                    assert chain, f"{character_id} cannot get from {here} to {there} on {stage_id}"
 
 
 # --- behaviour in matches ------------------------------------------------------------------

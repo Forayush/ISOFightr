@@ -26,4 +26,4 @@ frames = "10-18"
 frames = "10-18"
 offset = [0.8, 0.0, 1.0]
 radius = 0.55
-throw = { damage = 9.0, angle = 40, bkb = 70, kbg = 55, release = 18, total = 36 }
+throw = { damage = 11.0, angle = 40, bkb = 70, kbg = 55, release = 18, total = 36 }

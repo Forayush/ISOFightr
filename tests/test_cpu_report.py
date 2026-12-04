@@ -202,11 +202,11 @@ def test_the_suites_are_fixed_and_playable() -> None:
     everything = suites()
     assert everything == suites()
     counts = {suite: sum(1 for spec in everything if spec.suite == suite) for suite in SUITES}
-    assert counts == {  # seven characters since D-084
-        "ladder": 210,
-        "matrix": 294,
-        "versus": 294,
-        "bots": 336,
+    assert counts == {  # eight characters since D-085
+        "ladder": 240,
+        "matrix": 384,
+        "versus": 384,
+        "bots": 384,
         "low": 72,
         "ffa": 22,
         "mix": 44,

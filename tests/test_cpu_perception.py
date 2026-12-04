@@ -53,6 +53,12 @@ def test_the_actions_the_m10_cpu_reads_are_recorded_as_before(character_id: str)
     assert [action.name for action in new.actions] == [action.name for action in old.actions]
     for mine, theirs in zip(new.actions, old.actions, strict=True):
         assert mine.path == theirs.path and mine.commit == theirs.commit
+        move = character.moves.get(mine.move_id)
+        if mine.grab and not mine.name.endswith("grab"):
+            # A command grab (D-085): the game's CPU records its grab and values its throw;
+            # the frozen M10 CPU never learns either. Only the move itself is as before.
+            assert move is not None and move.command_grab is not None
+            continue
         assert mine.hit_frames == theirs.hit_frames or (
             [frame.frame for frame in mine.hit_frames]
             == [frame.frame for frame in theirs.hit_frames]
