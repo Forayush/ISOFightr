@@ -1,4 +1,4 @@
-# Morse: Iron Hug, a point-blank grab through shields into a suplex behind it
+# Morse: Iron Hug, an armored point-blank grab into a suplex behind it (a bear hug in the air)
 # Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
 id = "dspecial"
 name = "Iron Hug"
@@ -7,8 +7,24 @@ total = 50
 faf = 51
 landing_lag = 14
 
-[command_grab]               # a grab through shields, straight into its throw (D-085)
+[[windows]]
+frames = "8-12"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.7, 0.0, 1.1]   # forward, left, up
+  radius = 0.6
+  damage = 9.0
+  angle = 70
+  bkb = 40
+  kbg = 70
+  hits = ["air"]             # D-086: in the air a bear hug that strikes; the ground is grabbed
+
+[command_grab]               # straight into its throw, no hold (D-085)
 frames = "8-10"
-offset = [0.7, 0.0, 1.1]
-radius = 0.55
-throw = { damage = 15.0, angle = 45, bkb = 60, kbg = 96, release = 20, total = 44, yaw = 180 }
+offset = [0.8, 0.0, 1.1]     # D-086: as far as its standing grab (was 0.7, radius 0.55)
+radius = 0.65
+throw = { damage = 15.0, angle = 45, bkb = 60, kbg = 104, release = 20, total = 44, yaw = 180 }
+
+[[armor]]                    # D-086: it walks through jabs and tilts into the hug
+frames = "1-10"
+threshold = 60.0

@@ -105,12 +105,15 @@ def test_its_smashes_reach_little() -> None:
         windows = character.moves["fsmash"].windows
         return max(box.offset.x + box.radius for window in windows for box in window.hitboxes)
 
-    assert reach(MORSE) < reach(ROOK) and reach(MORSE) < reach(BRAMBLE)
+    # With a margin: until D-086 Morse's reached exactly as far as Rook's, and this passed
+    # only on the last digit of a float.
+    assert reach(MORSE) < reach(ROOK) - 0.02 and reach(MORSE) < reach(BRAMBLE) - 0.02
 
 
-def test_iron_hug_knocks_rook_out_between_125_and_140() -> None:
+def test_iron_hug_knocks_rook_out_between_115_and_125() -> None:
+    """D-086: its suplex KOs between the back throw (107%) and the up throw (137%)."""
     percent = kill_percent(load_stage("sky_ruins"), MORSE, ROOK, "dspecial")
-    assert percent is not None and 125 <= percent <= 140
+    assert percent is not None and 115 <= percent <= 125
 
 
 def throw_kills(throw_input: InputFrame, percent: float) -> bool:
@@ -243,6 +246,43 @@ def test_haul_out_in_the_air_grabs_nobody_but_strikes_the_airborne() -> None:
         start_move(match, morse, "sspecial")
         events = tick(match, 20)
         assert command_grab(morse) is None and grab_box(morse) is None
+        assert not [e for e in events if isinstance(e, GrabEvent)]
+        assert [e.move_id for e in hits(events)] == wanted
+
+
+def test_iron_hug_walks_through_a_jab_into_the_hug() -> None:
+    """D-086: heavy armor on frames 1-10. A jab in the windup only chips Morse, and the hug
+    still takes Rook (a plain grab would have been stuffed)."""
+    match, morse, rook = duel()
+    start_move(match, morse, "dspecial")
+    start_move(match, rook, "jab1")
+    events = tick(match, 4)
+    assert hits(events, attacker=1), "Rook's jab landed"
+    assert morse.state is StateId.ATTACK and morse.move_id == "dspecial", "Morse kept going"
+    events = tick(match, 20)
+    assert [e for e in events if isinstance(e, GrabEvent)], "and hugged Rook"
+
+
+def test_a_smash_still_breaks_iron_hugs_armor() -> None:
+    match, morse, rook = duel(gap=1.2)
+    morse.damage = 80.0
+    start_move(match, rook, "fsmash")
+    first = ROOK.moves["fsmash"].windows[0].frames.first
+    tick(match, first - 4)  # the smash lands on the hug's third frame, inside the armor
+    start_move(match, morse, "dspecial")
+    events = tick(match, 30)
+    assert hits(events, attacker=1)
+    assert not [e for e in events if isinstance(e, GrabEvent)], "launched out of it"
+
+
+def test_iron_hug_in_the_air_strikes_the_airborne_and_grabs_nobody() -> None:
+    for rook_height, wanted in ((None, []), (2.0, ["dspecial"])):
+        match, morse, rook = duel(gap=1.0)
+        place(match, morse, X, Y, z=2.0, facing=Dir8.SE)
+        if rook_height is not None:
+            place(match, rook, X + 1.0, Y, z=rook_height)
+        start_move(match, morse, "dspecial")
+        events = tick(match, 14)
         assert not [e for e in events if isinstance(e, GrabEvent)]
         assert [e.move_id for e in hits(events)] == wanted
 

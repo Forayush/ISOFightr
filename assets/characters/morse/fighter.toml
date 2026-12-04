@@ -1,12 +1,12 @@
 # Morse: the heavyweight, a grappler. A walrus wrestler: the heaviest body in the roster,
-# short reach but quick hits for its size, two command grabs that go through shields, and
+# short reach but quick hits for its size, two command grabs (Iron Hug armored, D-086), and
 # throws as its KO options. Units: world units (1 = one tile edge) and frames (60 per
 # second). Decision D-085.
 id = "morse"
 display_name = "Morse"
 archetype = "the heavyweight"
-blurb = "A walrus wrestler. Gets in close, grabs you through your shield, throws you out."
-description = "A proud walrus wrestler, the heaviest of all. Its grabs go through shields, and its throws end fights."
+blurb = "A walrus wrestler. Shrugs off your jabs, gets hold of you, throws you out."
+description = "A proud walrus wrestler, the heaviest of all. It hugs straight through your jabs, and its throws end fights."
 hit_theme = "ice"   # how its normal hits look (D-068, D-085)
 weight = 130
 
@@ -64,13 +64,13 @@ dash = { frames = "10-12", total = 44, offset = [1.0, 0.0, 1.2], radius = 0.6, s
 pummel = { damage = 2.8, cooldown = 22 }
 
 [throws]
-forward = { damage = 12.0, angle = 35, bkb = 70, kbg = 55, release = 15, total = 38 }   # toward the ledge
+forward = { damage = 12.0, angle = 35, bkb = 70, kbg = 62, release = 15, total = 38 }   # toward the ledge (kbg 55 until D-086)
 back = { damage = 12.0, angle = 40, bkb = 60, kbg = 78, release = 20, total = 44 }      # its KO throw
 up = { damage = 12.0, angle = 88, bkb = 65, kbg = 92, release = 18, total = 40 }
 down = { damage = 8.0, angle = 75, bkb = 55, kbg = 35, release = 20, total = 38 }      # sets up an aerial
 
 [cpu]                        # how the CPU plays Morse (D-071, D-085); every key optional, 1 = neutral
-# A grappler: walks in, grabs through shields, throws.
+# A grappler: walks in, grabs, throws.
 range = "close"
 aggression = 1.2
 patience = 0.9

@@ -245,6 +245,9 @@ CPU_GUARD_GUESS: Final[float] = 0.15
 CPU_STUFF_GUESS: Final[float] = 0.7
 """How likely a slow move started inside a free opponent's reach is taken to be hit first
 (a move as quick as the opponent's quickest: not at all; ``CPU_STUFF_FRAMES`` slower: this)."""
+CPU_ARMOR_DISCOUNT: Final[float] = 0.6
+"""How much less likely an armored move is taken to be hit first (Morse's Iron Hug, D-086):
+its armor takes quick pokes, not smashes."""
 CPU_STUFF_FRAMES: Final[float] = 14.0
 CPU_STUFF_REACH: Final[float] = 0.5
 CPU_PASSIVE_DISCOUNT: Final[float] = 0.8

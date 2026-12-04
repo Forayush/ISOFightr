@@ -1431,8 +1431,8 @@ class CpuController:
                 if hit_frame.frame > now + horizon:
                     break
                 for sphere in hit_frame.spheres:
-                    if sphere.grab and not me.grounded:
-                        continue
+                    if not sphere.reaches(me.grounded):
+                        continue  # a grab in the air, a hit only for the air on the ground
                     centre = other.pos + _rotate(sphere.centre - here, forward)
                     reach = sphere.radius + radius + config.CPU_THREAT_SLACK
                     if _segment_distance(centre, low, high) <= reach:

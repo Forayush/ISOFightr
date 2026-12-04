@@ -10,7 +10,7 @@ charge = { frame = 8, max_frames = 60, damage_mult = 1.4 }
 frames = "17-20"
   [[windows.hitboxes]]
   id = 0
-  offset = [1.05, 0.0, 1.2]   # forward, left, up
+  offset = [1.0, 0.0, 1.2]    # forward, left, up (1.05 until D-086: as long as Rook's)
   radius = 0.6
   damage = 19.0
   angle = 38

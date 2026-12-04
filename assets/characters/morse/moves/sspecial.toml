@@ -22,7 +22,7 @@ frames = "10-18"
   kbg = 70
   hits = ["air"]             # the dive: grounded opponents are grabbed instead
 
-[command_grab]               # a grab through shields, straight into its throw (D-085)
+[command_grab]               # straight into its throw, no hold (D-085)
 frames = "10-18"
 offset = [0.8, 0.0, 1.0]
 radius = 0.55

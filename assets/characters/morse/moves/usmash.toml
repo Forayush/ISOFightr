@@ -15,4 +15,4 @@ frames = "14-18"
   damage = 18.0
   angle = 88
   bkb = 34
-  kbg = 100
+  kbg = 94                   # D-086: KO power moved to its throws (was 100)

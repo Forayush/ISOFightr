@@ -7,7 +7,7 @@ Plan notes "15 - CPU AI" and "21 - CPU AI Blueprint for New Characters".
 """
 
 from isofightr.ai.controller import CpuController
-from isofightr.ai.knowledge import knowledge_for
+from isofightr.ai.knowledge import ROLE_ARMOR, knowledge_for
 from isofightr.ai.view import observe
 from isofightr.data.character_loader import list_character_ids, load_character
 from isofightr.data.stage_loader import load_stage
@@ -58,3 +58,20 @@ def test_a_cpu_sees_iron_hug_coming_as_a_grab_to_dodge_not_a_hit_to_shield() -> 
     world = observe(match)
     threat = cpu._threat(world, world.fighters[1], 0)
     assert threat is not None and threat.grab
+
+
+def test_the_cpu_knows_iron_hugs_strike_only_reaches_the_air() -> None:
+    """D-086: a hitbox's ``hits`` is recorded, so the ground hug's air-only strike is no hit
+    for a grounded fighter (it read as one, and a CPU shielded the grab)."""
+    hug = knowledge_for(MORSE).ground_by_move["dspecial"]
+    spheres = [s for f in hug.hit_frames for s in f.spheres]
+    strikes = [s for s in spheres if not s.grab]
+    assert strikes and all(s.air and not s.ground for s in strikes)
+    assert all(s.reaches(True) and not s.reaches(False) for s in spheres if s.grab)
+
+
+def test_only_a_move_armored_from_its_first_frame_counts_as_armored() -> None:
+    """D-086: a poke cannot stop Iron Hug starting; Bramble's smashes are open in the windup."""
+    assert ROLE_ARMOR in knowledge_for(MORSE).ground_by_move["dspecial"].roles
+    bramble = knowledge_for(load_character("bramble"))
+    assert ROLE_ARMOR not in bramble.ground_by_move["fsmash"].roles

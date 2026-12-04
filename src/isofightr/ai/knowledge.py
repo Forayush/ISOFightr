@@ -115,6 +115,16 @@ class Sphere:
     radius: float
     grab: bool = False
     projectile: bool = False
+    ground: bool = True
+    """Whether it can strike a grounded fighter (a hitbox's ``hits``; D-086)."""
+    air: bool = True
+    """Whether it can strike an airborne one (Iron Hug and Haul Out hit only the air)."""
+
+    def reaches(self, grounded: bool) -> bool:
+        """Whether it can touch a fighter on the ground (``True``) or in the air."""
+        if self.grab:
+            return grounded
+        return self.ground if grounded else self.air
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,6 +174,8 @@ class Envelope:
 ROLE_COUNTER: Final[str] = "counter"
 ROLE_REFLECT: Final[str] = "reflect"
 ROLE_ARMOR: Final[str] = "armor"
+"""Armored from its first frame, so a quick poke cannot stop it starting (D-086). Armor that
+starts later (Bramble's smashes) leaves the windup open and is not this role."""
 ROLE_CHARGE: Final[str] = "charge"
 ROLE_PROJECTILE: Final[str] = "projectile"
 ROLE_TRAP: Final[str] = "trap"
@@ -181,7 +193,7 @@ def roles_of(move: MoveDef | None) -> frozenset[str]:
         found.add(ROLE_COUNTER)
     if move.reflect is not None:
         found.add(ROLE_REFLECT)
-    if move.armor:
+    if any(1 in armor.frames for armor in move.armor):
         found.add(ROLE_ARMOR)
     if move.charge is not None:
         found.add(ROLE_CHARGE)
@@ -497,7 +509,12 @@ def _to_local(offset: Vec3, facing: Vec2) -> Vec3:
 
 def _spheres(match: Match, fighter: Fighter, start: Vec3, facing: Vec2) -> tuple[Sphere, ...]:
     spheres = [
-        Sphere(_to_local(box.centre - start, facing), box.definition.radius)
+        Sphere(
+            _to_local(box.centre - start, facing),
+            box.definition.radius,
+            ground=box.definition.hits_ground,
+            air=box.definition.hits_air,
+        )
         for box in active_hitboxes(fighter)
     ]
     grab = grab_box(fighter)  # a grab, or a move's command grab (decision D-085)
@@ -510,6 +527,8 @@ def _spheres(match: Match, fighter: Fighter, start: Vec3, facing: Vec2) -> tuple
                     _to_local(projectile.pos - start, facing),
                     projectile.hitbox.radius,
                     projectile=True,
+                    ground=projectile.hitbox.hits_ground,
+                    air=projectile.hitbox.hits_air,
                 )
             )
     return tuple(spheres)

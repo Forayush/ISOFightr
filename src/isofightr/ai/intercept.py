@@ -33,7 +33,7 @@ from typing import Final
 
 from isofightr import config
 from isofightr.ai import forecast
-from isofightr.ai.knowledge import Action, CharacterKnowledge, Outcome, Start
+from isofightr.ai.knowledge import ROLE_ARMOR, Action, CharacterKnowledge, Outcome, Start
 from isofightr.ai.predict import Track
 from isofightr.ai.view import FighterView
 from isofightr.sim.character_def import CharacterDef
@@ -133,7 +133,8 @@ def aim_for(me: FighterView, action: Action, point: Vec3) -> Vec2:
 
 
 _FLAT: dict[int, tuple[Action, tuple[tuple[int, tuple[tuple[float, ...], ...]], ...]]] = {}
-"""Each action's spheres as plain numbers, per hit frame: (x, y, z, radius, grab, projectile).
+"""Each action's spheres as plain numbers, per hit frame: (x, y, z, radius, grab, projectile,
+on the ground, in the air): the last two say whom it can strike (a hitbox's ``hits``).
 The search runs many times a second, and vector objects were most of its cost."""
 
 
@@ -152,6 +153,8 @@ def _flat(action: Action) -> tuple[tuple[int, tuple[tuple[float, ...], ...]], ..
                     sphere.radius,
                     1.0 if sphere.grab else 0.0,
                     1.0 if sphere.projectile else 0.0,
+                    1.0 if sphere.reaches(True) else 0.0,
+                    1.0 if sphere.reaches(False) else 0.0,
                 )
                 for sphere in hit_frame.spheres
             ),
@@ -195,9 +198,9 @@ def connect(
         low, high = feet.z + bottom, feet.z + top
         drift = float(min(frame, DRIFT_LIMIT))
         deepest = -1.0
-        for x, y, z, radius, grab, projectile in spheres:
-            if grab and not grounded:
-                continue
+        for x, y, z, radius, _grab, projectile, on_ground, in_air in spheres:
+            if not (on_ground if grounded else in_air):
+                continue  # a grab or a ground-only hit on an airborne target, or the reverse
             # Local (forward, left, up) to world: left of (fx, fy) is (-fy, fx).
             cx = mx + x * fx - y * fy
             cy = my + x * fy + y * fx
@@ -250,8 +253,9 @@ def danger(reading: Reading, action: Action, aim: Vec2, upto: int) -> int:
         my = me.pos.y + step.x * aim.y + step.y * aim.x
         mz = me.pos.z + step.z
         low, high = mz + bottom, mz + top
-        for x, y, z, radius, grab, _projectile in spheres:
-            if grab:
+        footed = me.grounded and step.z <= config.CPU_FOOTED_HEIGHT
+        for x, y, z, radius, grab, _projectile, on_ground, in_air in spheres:
+            if grab or not (on_ground if footed else in_air):
                 continue
             lx, ly = x - here.x, y - here.y
             cx = tx + lx * fx - ly * fy
@@ -370,6 +374,8 @@ def weigh(reading: Reading, action: Action, aim: Vec2, frame: int, chance: float
         late = (frame - reply) / config.CPU_STUFF_FRAMES
         beaten = config.CPU_STUFF_GUESS * max(0.0, min(late, 1.0))
         beaten *= 1.0 - config.CPU_PASSIVE_DISCOUNT * reading.passive
+        if ROLE_ARMOR in action.roles:
+            beaten *= 1.0 - config.CPU_ARMOR_DISCOUNT  # it walks through a quick poke
     if reading.threat_frames and frame >= reading.threat_frames:
         beaten = 1.0  # something already on its way lands first
     elif danger(reading, action, aim, frame):

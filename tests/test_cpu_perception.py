@@ -106,7 +106,10 @@ def test_roles_come_from_the_move_data() -> None:
 
     assert know.ROLE_COUNTER in roles("rook", "dspecial")
     assert know.ROLE_REFLECT in roles("zephyr", "dspecial")
-    assert {know.ROLE_ARMOR, know.ROLE_CHARGE} <= roles("bramble", "fsmash")
+    assert know.ROLE_CHARGE in roles("bramble", "fsmash")
+    # Armored only from its first frame counts (D-086): Bramble's windup is open.
+    assert know.ROLE_ARMOR not in roles("bramble", "fsmash")
+    assert know.ROLE_ARMOR in roles("morse", "dspecial")
     assert know.ROLE_TRAP in roles("mote", "dspecial")
     assert know.ROLE_PROJECTILE in roles("mote", "nspecial")
     assert know.ROLE_SHOCKWAVE in roles("bramble", "nspecial")
