@@ -230,7 +230,7 @@ class LedgeHang(_OnLedge):
         fighter.platform = NO_PLATFORM
         fighter.hitstun = 0
         fighter.fast_falling = False
-        fighter.air_jumps_left = fighter.character.movement.air_jumps
+        fighter.air_jumps_left = fighter.movement.air_jumps
         fighter.air_dodge_used = False
         fighter.air_moves_used = []
         interrupts.snap_facing(fighter, ledge.normal * -1.0)
@@ -273,7 +273,7 @@ class LedgeHang(_OnLedge):
 
     @staticmethod
     def _jump(match: Match, fighter: Fighter, inward: Vec2) -> None:
-        stats = fighter.character.movement
+        stats = fighter.movement
         drift = inward * c.LEDGE_JUMP_IN_SPEED
         fighter.vel = Vec3(drift.x, drift.y, stats.full_hop_vz * c.LEDGE_JUMP_VZ_MULT)
         fighter.intangible_frames = c.LEDGE_JUMP_INTANGIBLE
@@ -316,7 +316,7 @@ class LedgeAttack(_OnLedge):
         """Stand on the stage and attack."""
         if fighter.state_frame > c.LEDGE_ATTACK_CLIMB_FRAMES:
             _stand_on_top(match, fighter, c.LEDGE_GETUP_INSET)
-            interrupts.start_move(match, fighter, fighter.character.moveset.ledge_attack)
+            interrupts.start_move(match, fighter, fighter.moveset.ledge_attack)
 
     def motion(self, match: Match, fighter: Fighter) -> None:
         """Move from the hang to the standing spot."""

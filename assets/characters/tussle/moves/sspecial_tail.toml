@@ -1,0 +1,22 @@
+# Tussle: Tail Spring, a flying dropkick off the tail along the stick (Tail)
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "sspecial_tail"
+name = "Tail Spring"
+kind = "special"
+total = 56
+faf = 57
+landing_lag = 20
+once_per_airtime = true
+ledge_grab_from = 22
+script = "tussle.tail_spring"   # aims along the stick (8-way) and flies on frames 11-20
+
+[[windows]]
+frames = "11-20"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.7, 0.0, 0.8]   # forward, left, up
+  radius = 0.6
+  damage = 14.0
+  angle = 38
+  bkb = 40
+  kbg = 95

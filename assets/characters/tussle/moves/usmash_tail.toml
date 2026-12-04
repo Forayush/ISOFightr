@@ -1,0 +1,26 @@
+# Tussle: both feet straight up, standing on its tail
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "usmash_tail"
+kind = "smash"
+total = 50
+faf = 51
+charge = { frame = 7, max_frames = 60, damage_mult = 1.4 }
+
+[[windows]]
+frames = "12-16"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.15, 0.0, 2.6]   # forward, left, up
+  radius = 0.7
+  damage = 16.0
+  angle = 88
+  bkb = 34
+  kbg = 104
+  [[windows.hitboxes]]
+  id = 1
+  offset = [0.3, 0.0, 1.7]   # forward, left, up
+  radius = 0.55
+  damage = 13.0
+  angle = 88
+  bkb = 30
+  kbg = 100

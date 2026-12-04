@@ -71,7 +71,7 @@ def dash_motion(fighter: Fighter, frames: tuple[int, int], speed: float) -> bool
     if fighter.grounded:
         return False
     if frame == last + 1:
-        slow = fighter.facing.world * fighter.character.movement.air_speed
+        slow = fighter.facing.world * fighter.movement.air_speed
         fighter.vel = Vec3(slow.x, slow.y, 0.0)
     physics.apply_gravity(fighter)
     return True

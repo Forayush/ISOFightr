@@ -34,6 +34,7 @@ from isofightr.sim.move_def import (
     MoveDef,
     MoveKind,
     ProjectileDef,
+    StanceSwitchDef,
     StaticBoostDef,
     ThrowDef,
 )
@@ -64,6 +65,7 @@ _MOVE_KEYS = (
     "name",
     "static_boost",
     "command_grab",
+    "stance_switch",
 )
 _PROJECTILE_KEYS = (
     "frame",
@@ -213,6 +215,7 @@ def parse_move(
         command_grab=_command_grab(root, move_id, kind, total)
         if root.has("command_grab")
         else None,
+        stance_switch=_stance_switch(root, total) if root.has("stance_switch") else None,
         armor=tuple(
             _armor(table, source, index, total) for index, table in enumerate(root.tables("armor"))
         ),
@@ -301,6 +304,16 @@ def _static_boost(root: TableReader) -> StaticBoostDef:
     if damage_mult < 0.0 or kbg_add < 0.0:
         raise reader.error("must be 0 or greater", "damage_mult")
     return StaticBoostDef(damage_mult=damage_mult, kbg_add=kbg_add)
+
+
+def _stance_switch(root: TableReader, total: int) -> StanceSwitchDef:
+    """``stance_switch = { frame, to }`` (decision D-087); the character loader checks that
+    ``to`` names one of its stances."""
+    reader = root.subtable("stance_switch", ("frame", "to"))
+    frame = reader.integer("frame")
+    if not 1 <= frame <= total:
+        raise reader.error(f"must be between 1 and total ({total})", "frame")
+    return StanceSwitchDef(frame=frame, to=reader.string("to"))
 
 
 def parse_throw(reader: TableReader, throw_id: str, *, yaw: bool = False) -> ThrowDef:

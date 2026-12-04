@@ -120,16 +120,21 @@ class CrouchRow:
 
 
 def guarded_actions(character: CharacterDef) -> dict[str, str]:
-    """Return the action of each guard slot (``jab1`` is the first jab)."""
-    moveset = character.moveset
-    slots = {
-        "jab1": moveset.jab[0],
-        "ftilt": moveset.ftilt,
-        "dtilt": moveset.dtilt,
-        "dash_attack": moveset.dash_attack,
-        "fsmash": moveset.fsmash,
-        "dsmash": moveset.dsmash,
-    }
+    """Return the action of each guard slot (``jab1`` is the first jab). A character with
+    stances (decision D-087) has each later stance's slots too, as ``<slot>_<stance>``."""
+    slots: dict[str, str] = {}
+    stances = [(stance.name, stance.moveset) for stance in character.stances]
+    movesets = stances or [("", character.moveset)]
+    for index, (name, moveset) in enumerate(movesets):
+        suffix = f"_{name}" if index else ""
+        slots |= {
+            f"jab1{suffix}": moveset.jab[0],
+            f"ftilt{suffix}": moveset.ftilt,
+            f"dtilt{suffix}": moveset.dtilt,
+            f"dash_attack{suffix}": moveset.dash_attack,
+            f"fsmash{suffix}": moveset.fsmash,
+            f"dsmash{suffix}": moveset.dsmash,
+        }
     return slots | {grab: grab for grab in GRABS}
 
 
@@ -175,6 +180,7 @@ def scan_action(
     if grab:
         change_state(match, attacker, StateId.GRAB if action == "grab" else StateId.DASH_GRAB)
     else:
+        attacker.stance = character.stance_for(action)  # a stance move in its stance (D-087)
         start_move(match, attacker, action)
 
     reach = dict.fromkeys(targets, Reach.NONE)

@@ -85,7 +85,7 @@ def _special(match: Match, fighter: Fighter) -> bool:
     buffer = fighter.buffer
     if not buffer.has(Press.SPECIAL):
         return False
-    moveset = fighter.character.moveset
+    moveset = fighter.moveset
     if buffer.vertical == VERTICAL_UP:
         move_id = moveset.uspecial
     elif buffer.vertical == VERTICAL_DOWN:
@@ -116,7 +116,7 @@ def air_special(match: Match, fighter: Fighter) -> bool:
 def ground_taunt(match: Match, fighter: Fighter) -> bool:
     """Taunt."""
     if fighter.buffer.consume(Press.TAUNT):
-        start_move(match, fighter, fighter.character.moveset.taunt)
+        start_move(match, fighter, fighter.moveset.taunt)
         return True
     return False
 
@@ -128,7 +128,7 @@ def ground_strong(match: Match, fighter: Fighter) -> bool:
     toward the stick (or the right-stick direction) if one is held.
     """
     buffer = fighter.buffer
-    moveset = fighter.character.moveset
+    moveset = fighter.moveset
     if buffer.consume(Press.CSTICK):
         snap_facing(fighter, buffer.cstick_press)
         start_move(match, fighter, moveset.fsmash)
@@ -151,7 +151,7 @@ def ground_attack(match: Match, fighter: Fighter) -> bool:
     forward tilt (turning to face it), and no direction the jab."""
     if not fighter.buffer.consume(Press.ATTACK):
         return False
-    moveset = fighter.character.moveset
+    moveset = fighter.moveset
     vertical = _take_vertical(fighter)
     direction = stick_direction(fighter)
     if vertical == VERTICAL_UP:
@@ -169,7 +169,7 @@ def ground_attack(match: Match, fighter: Fighter) -> bool:
 def dash_attack(match: Match, fighter: Fighter) -> bool:
     """Dash attack: attack while dashing or running."""
     if fighter.buffer.consume(Press.ATTACK):
-        start_move(match, fighter, fighter.character.moveset.dash_attack)
+        start_move(match, fighter, fighter.moveset.dash_attack)
         return True
     return False
 
@@ -383,7 +383,7 @@ def air_jump(match: Match, fighter: Fighter) -> bool:
     """Air jump: uses one of the remaining air jumps and can redirect drift instantly."""
     if fighter.air_jumps_left <= 0 or not fighter.buffer.consume(Press.JUMP):
         return False
-    stats = fighter.character.movement
+    stats = fighter.movement
     fighter.air_jumps_left -= 1
     fighter.fast_falling = False
     horizontal = fighter.vel.xy
@@ -403,7 +403,7 @@ def air_attack(match: Match, fighter: Fighter) -> bool:
     the neutral air.
     """
     buffer = fighter.buffer
-    moveset = fighter.character.moveset
+    moveset = fighter.moveset
     direction = stick_direction(fighter)
     if buffer.consume(Press.CSTICK):
         direction = buffer.cstick_press

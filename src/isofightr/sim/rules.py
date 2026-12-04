@@ -284,6 +284,6 @@ def _start_sudden_death(match: Match, players: list[int]) -> None:
         fighter.launch = None
         fighter.invincible_frames = 0
         fighter.intangible_frames = 0
-        fighter.air_jumps_left = fighter.character.movement.air_jumps
+        fighter.air_jumps_left = fighter.movement.air_jumps
         fighter.buffer.clear()
     match.events.append(SuddenDeathEvent(tuple(players)))

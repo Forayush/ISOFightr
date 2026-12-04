@@ -76,7 +76,7 @@ class Whirl(MoveScript):
         """Light gravity and a low fall speed while airborne."""
         if fighter.grounded:
             return False
-        gravity = fighter.character.movement.gravity * WHIRL_GRAVITY_MULT
+        gravity = fighter.movement.gravity * WHIRL_GRAVITY_MULT
         vel = fighter.vel
         fighter.vel = Vec3(vel.x, vel.y, max(vel.z - gravity, -WHIRL_MAX_FALL))
         fighter.fast_falling = False

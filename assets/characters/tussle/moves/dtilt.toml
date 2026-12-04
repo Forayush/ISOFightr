@@ -1,0 +1,18 @@
+# Tussle: a crouching body jab
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dtilt"
+kind = "tilt"
+total = 22
+faf = 23
+low_profile = "1-22"
+
+[[windows]]
+frames = "5-6"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.85, 0.0, 0.55]   # forward, left, up
+  radius = 0.42
+  damage = 5.0
+  angle = 80
+  bkb = 30
+  kbg = 60

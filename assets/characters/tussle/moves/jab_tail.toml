@@ -1,0 +1,17 @@
+# Tussle: a push kick that sends them away
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "jab_tail"
+kind = "jab"
+total = 32
+faf = 33
+
+[[windows]]
+frames = "5-7"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.15, 0.0, 0.9]   # forward, left, up
+  radius = 0.5
+  damage = 6.0
+  angle = 40
+  bkb = 50
+  kbg = 45

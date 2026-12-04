@@ -1,0 +1,30 @@
+# Tussle: a spinning kick: strong as it starts
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "nair"
+kind = "aerial"
+total = 38
+faf = 39
+landing_lag = 8
+autocancel = ["1-3", "30-"]
+
+[[windows]]
+frames = "5-8"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 1.1]   # forward, left, up
+  radius = 0.75
+  damage = 9.0
+  angle = 361
+  bkb = 20
+  kbg = 88
+
+[[windows]]
+frames = "9-20"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 1.1]   # forward, left, up
+  radius = 0.65
+  damage = 5.0
+  angle = 361
+  bkb = 10
+  kbg = 75

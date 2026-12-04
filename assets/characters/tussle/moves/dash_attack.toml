@@ -1,0 +1,21 @@
+# Tussle: a leaping punch
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dash_attack"
+kind = "dash_attack"
+total = 36
+faf = 37
+
+[[windows]]
+frames = "7-11"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.8, 0.0, 1.2]   # forward, left, up
+  radius = 0.55
+  damage = 10.0
+  angle = 45
+  bkb = 45
+  kbg = 65
+
+[[motion]]
+frames = "1-11"
+velocity = [0.1, 0.0, 0.0]

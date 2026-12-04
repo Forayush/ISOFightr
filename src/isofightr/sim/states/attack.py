@@ -61,6 +61,7 @@ class Attack(State):
         if move.once_per_airtime and not fighter.grounded:
             fighter.air_moves_used = [*fighter.air_moves_used, move.id]
         self._intangibility(fighter)
+        self._switch_stance(fighter, move)
         if move.script is not None:
             SCRIPTS[move.script].on_start(match, fighter)
         self._fire(match, fighter, move)
@@ -73,6 +74,7 @@ class Attack(State):
         """Charge, chain, become actionable at the FAF, and end after the last frame."""
         move = fighter.character.moves[fighter.move_id]
         self._intangibility(fighter)
+        self._switch_stance(fighter, move)
         if move.script is not None:
             SCRIPTS[move.script].on_frame(match, fighter)
         if self._hold_charge(fighter, move):
@@ -98,6 +100,14 @@ class Attack(State):
         window = fighter.character.moves[fighter.move_id].intangible
         if window is not None:
             open_intangible_window(fighter, (window.first, window.last))
+
+    @staticmethod
+    def _switch_stance(fighter: Fighter, move: MoveDef) -> None:
+        """Change stance on the move's ``stance_switch`` frame (decision D-087). A hit
+        before then freezes the move in hitlag or ends it, so the change never comes."""
+        switch = move.stance_switch
+        if switch is not None and fighter.state_frame == switch.frame:
+            fighter.stance = fighter.character.stance_index(switch.to)
 
     @staticmethod
     def _hold_charge(fighter: Fighter, move: MoveDef) -> bool:
@@ -163,7 +173,7 @@ class Attack(State):
         if move.script is not None and SCRIPTS[move.script].on_land(match, fighter):
             return
         frame = fighter.state_frame
-        normal = fighter.character.movement.land_lag
+        normal = fighter.movement.land_lag
         if any(frame in window for window in move.autocancel):
             fighter.land_lag = normal
         else:

@@ -1,0 +1,83 @@
+# Tussle: the second all-rounder, a kangaroo kickboxer with two stances (decision D-087).
+# Spar (the default) is [moveset] and [movement] below; Tail overrides them in [[stances]].
+# Units: world units (1 = one tile edge) and frames (60 per second).
+id = "tussle"
+display_name = "Tussle"
+archetype = "the all-rounder"
+blurb = "A kangaroo kickboxer. Quick fists, or it sits back on its tail and kicks."
+description = "A scrappy kangaroo kickboxer. Down special swaps quick fists for a tail stand: long kicks that hit hard."
+hit_theme = "wind"   # how its normal hits look (D-068); the Tail stance's are earth
+weight = 100
+
+[movement]                   # the Spar stance: light on its feet
+walk_speed = 0.080
+dash_speed = 0.140
+dash_frames = 11
+run_speed = 0.130
+traction = 0.0080
+jumpsquat = 3
+full_hop_vz = 0.310
+short_hop_vz = 0.180
+double_jump_vz = 0.290
+air_jumps = 1
+air_accel = 0.0072
+air_speed = 0.082
+air_friction = 0.002
+gravity = 0.0125
+max_fall = 0.185
+fast_fall = 0.270
+land_lag = 3
+
+[body]
+radius = 0.32
+height = 2.5
+hurtbox = { radius = 0.36, z0 = 0.2, z1 = 2.2 }
+shield_radius_max = 1.2
+
+[moveset]                    # the Spar stance
+jab = ["jab1", "jab2", "jab3"]
+ftilt = "ftilt"
+utilt = "utilt"
+dtilt = "dtilt"
+dash_attack = "dash_attack"
+fsmash = "fsmash"
+usmash = "usmash"
+dsmash = "dsmash"
+nair = "nair"
+fair = "fair"
+bair = "bair"
+uair = "uair"
+dair = "dair"
+getup_attack = "getup_attack"
+ledge_attack = "ledge_attack"
+nspecial = "nspecial"        # Pebble Punt (both stances)
+sspecial = "sspecial"        # Bounding Hook
+uspecial = "uspecial"        # Skyward Bound (both stances)
+dspecial = "dspecial"        # Sit Back: into the Tail stance
+taunt = "taunt"
+
+[[stances]]                  # D-087: the first stance is the [moveset] and [movement] above
+name = "spar"
+hit_theme = "wind"
+
+[[stances]]                  # sits back on its tail and kicks with both feet
+name = "tail"
+hit_theme = "earth"
+moveset = { jab = ["jab_tail"], ftilt = "ftilt_tail", utilt = "utilt_tail", dtilt = "dtilt_tail", dash_attack = "dash_attack_tail", fsmash = "fsmash_tail", usmash = "usmash_tail", dsmash = "dsmash_tail", sspecial = "sspecial_tail", dspecial = "dspecial_tail" }
+movement = { walk_speed = 0.050, dash_speed = 0.105, dash_frames = 10, run_speed = 0.092, traction = 0.011, jumpsquat = 5 }
+
+[grab]                       # a clinch
+standing = { frames = "6-7", total = 32, offset = [0.75, 0.0, 1.25], radius = 0.45 }
+dash = { frames = "9-11", total = 42, offset = [0.85, 0.0, 1.2], radius = 0.45, slide = 0.07 }
+pummel = { damage = 2.0, cooldown = 18 }
+
+[throws]
+forward = { damage = 9.0, angle = 38, bkb = 62, kbg = 62, release = 14, total = 34 }   # a push kick toward the ledge
+back = { damage = 10.0, angle = 40, bkb = 60, kbg = 78, release = 16, total = 40 }     # a spin throw, its KO throw
+up = { damage = 8.0, angle = 88, bkb = 60, kbg = 72, release = 14, total = 36 }        # an uppercut
+down = { damage = 6.0, angle = 72, bkb = 55, kbg = 38, release = 18, total = 40 }      # a stomp
+
+[cpu]                        # how the CPU plays Tussle (D-071, D-087); every key optional, 1 = neutral
+range = "mid"
+grab_rate = 1.1
+favourites = ["utilt", "fsmash_tail"]

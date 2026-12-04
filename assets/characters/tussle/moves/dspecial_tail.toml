@@ -1,0 +1,9 @@
+# Tussle: Spring Up, hops up off its tail: the Spar stance (D-087)
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dspecial_tail"
+name = "Spring Up"
+kind = "special"
+total = 16
+faf = 14
+landing_lag = 6
+stance_switch = { frame = 5, to = "spar" }

@@ -101,7 +101,7 @@ class Blink(MoveScript):
             fly(fighter, fighter.special_dir * BLINK_SPEED)
             return True
         if frame == BLINK_WINDUP + BLINK_FRAMES + 1:
-            fighter.vel = fighter.special_dir * fighter.character.movement.air_speed
+            fighter.vel = fighter.special_dir * fighter.movement.air_speed
         return fall(fighter)
 
 

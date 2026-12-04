@@ -21,6 +21,7 @@ from isofightr.data.paths import CHARACTER_FILE_NAME, CHARACTERS_DIR, MOVES_DIR_
 from isofightr.data.validation import DataError, TableReader
 from isofightr.sim.character_def import (
     CPU_RANGES,
+    MAX_STANCES,
     BodyStats,
     CharacterDef,
     CpuStyleDef,
@@ -30,6 +31,7 @@ from isofightr.sim.character_def import (
     MovementStats,
     MoveSet,
     PummelDef,
+    StanceDef,
     StaticDef,
 )
 from isofightr.sim.constants import CROUCH_HURTBOX_SHARE
@@ -52,6 +54,7 @@ _SPEED_KEYS = (
     "fast_fall",
 )
 _FRAME_KEYS = ("dash_frames", "jumpsquat", "air_jumps", "land_lag")
+_MOVEMENT_KEYS = (*_SPEED_KEYS, *_FRAME_KEYS)
 _JAB_SLOT = "jab"
 _SLOT_KINDS = {
     "ftilt": MoveKind.TILT,
@@ -74,6 +77,8 @@ _SLOT_KINDS = {
     "dspecial": MoveKind.SPECIAL,
     "taunt": MoveKind.TAUNT,
 }
+_MOVESET_KEYS = (_JAB_SLOT, *_SLOT_KINDS)
+_STANCE_KEYS = ("name", "hit_theme", "moveset", "movement")
 _GRAB_KEYS = ("frames", "total", "offset", "radius", "slide")
 _THROWS = (("forward", "fthrow"), ("back", "bthrow"), ("up", "uthrow"), ("down", "dthrow"))
 _THROW_IDS = frozenset(throw_id for _, throw_id in _THROWS)
@@ -134,6 +139,7 @@ def parse_character(
             "throws",
             "cpu",
             "static",
+            "stances",
         ),
     )
     character_id = root.string("id")
@@ -143,6 +149,8 @@ def parse_character(
     if weight <= 0:
         raise root.error("must be greater than 0", "weight")
 
+    movement = _movement(root.subtable("movement", _MOVEMENT_KEYS))
+    moveset = _moveset(root.subtable("moveset", _MOVESET_KEYS), moves)
     return CharacterDef(
         id=character_id,
         display_name=root.string("display_name"),
@@ -151,13 +159,13 @@ def parse_character(
         description=root.optional_string("description") or "",
         hit_theme=_hit_theme(root),
         weight=weight,
-        movement=_movement(root.subtable("movement", (*_SPEED_KEYS, *_FRAME_KEYS))),
+        movement=movement,
         body=_body(
             root.subtable(
                 "body", ("radius", "height", "hurtbox", "shield_radius_max", "crouch_hurtbox")
             )
         ),
-        moveset=_moveset(root.subtable("moveset", (_JAB_SLOT, *_SLOT_KINDS)), moves),
+        moveset=moveset,
         grabs=_grabs(
             root.subtable("grab", ("standing", "dash", "pummel")),
             root.subtable("throws", [name for name, _ in _THROWS]),
@@ -165,7 +173,70 @@ def parse_character(
         moves=MappingProxyType(dict(moves)),
         cpu=_cpu_style(root, moves),
         static=_static(root) if root.has("static") else None,
+        stances=_stances(root, moves, moveset, movement),
     )
+
+
+def _stances(
+    root: TableReader, moves: Mapping[str, MoveDef], moveset: MoveSet, movement: MovementStats
+) -> tuple[StanceDef, ...]:
+    """The optional ``[[stances]]`` (decision D-087). The first is the default and is the
+    character's own ``[moveset]`` and ``[movement]``; each later one overrides some of their
+    keys, and is resolved here into a whole moveset and movement."""
+    tables = root.tables("stances")
+    switching = [move.id for move in moves.values() if move.stance_switch is not None]
+    if not tables:
+        if switching:
+            raise root.error(f"move {switching[0]!r} switches stance, but there are no stances")
+        return ()
+    if not 2 <= len(tables) <= MAX_STANCES:
+        raise root.error(f"must hold 2 to {MAX_STANCES} stances, got {len(tables)}", "stances")
+    stances: list[StanceDef] = []
+    for index, table in enumerate(tables):
+        where = f"stances[{index}]"
+        allowed = ("name", "hit_theme") if index == 0 else _STANCE_KEYS
+        reader = TableReader(table, source=root.source, where=where, allowed=allowed)
+        name = reader.string("name")
+        if any(stance.name == name for stance in stances):
+            raise reader.error(f"another stance is already called {name!r}", "name")
+        own_moveset, own_movement = moveset, movement
+        if index > 0:
+            if not reader.has("moveset") and not reader.has("movement"):
+                raise reader.error("must change the moveset or the movement")
+            if reader.has("moveset"):
+                changes = reader.subtable("moveset", _MOVESET_KEYS).table
+                merged = TableReader(
+                    {**root.raw("moveset"), **changes},
+                    source=root.source,
+                    where=f"{where}.moveset",
+                    allowed=_MOVESET_KEYS,
+                )
+                own_moveset = _moveset(merged, moves)
+            if reader.has("movement"):
+                changes = reader.subtable("movement", _MOVEMENT_KEYS).table
+                merged = TableReader(
+                    {**root.raw("movement"), **changes},
+                    source=root.source,
+                    where=f"{where}.movement",
+                    allowed=_MOVEMENT_KEYS,
+                )
+                own_movement = _movement(merged)
+        stances.append(
+            StanceDef(
+                name=name,
+                moveset=own_moveset,
+                movement=own_movement,
+                hit_theme=_hit_theme(reader),
+            )
+        )
+    names = {stance.name for stance in stances}
+    for move_id in switching:
+        switch = moves[move_id].stance_switch
+        assert switch is not None
+        if switch.to not in names:
+            known = ", ".join(sorted(names))
+            raise root.error(f"move {move_id!r} switches to unknown stance {switch.to!r} ({known})")
+    return tuple(stances)
 
 
 def _static(root: TableReader) -> StaticDef:

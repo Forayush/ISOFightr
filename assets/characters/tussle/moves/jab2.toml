@@ -1,0 +1,21 @@
+# Tussle: a cross
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "jab2"
+kind = "jab"
+total = 18
+faf = 19
+
+[[windows]]
+frames = "3-4"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.85, 0.0, 1.35]   # forward, left, up
+  radius = 0.4
+  damage = 2.5
+  angle = 70
+  bkb = 10
+  kbg = 30
+
+[cancel]
+frames = "7-18"
+into = "jab3"

@@ -79,7 +79,7 @@ class Walk(GroundState):
 
     def motion(self, match: Match, fighter: Fighter) -> None:
         """Move at walk speed scaled by how far the stick is tilted."""
-        speed = fighter.character.movement.walk_speed * fighter.speed_scale
+        speed = fighter.movement.walk_speed * fighter.speed_scale
         physics.set_ground_velocity(fighter, fighter.buffer.move * speed)
 
 
@@ -107,7 +107,7 @@ class Dash(GroundState):
             if direction.dot(fighter.drive) < 0.0:
                 change_state(match, fighter, StateId.DASH)
                 return
-        if fighter.state_frame > fighter.character.movement.dash_frames:
+        if fighter.state_frame > fighter.movement.dash_frames:
             if direction.dot(fighter.drive) > 0.0:
                 change_state(match, fighter, StateId.RUN)
             else:
@@ -115,7 +115,7 @@ class Dash(GroundState):
 
     def motion(self, match: Match, fighter: Fighter) -> None:
         """Move at dash speed along the locked direction."""
-        speed = fighter.character.movement.dash_speed * fighter.speed_scale
+        speed = fighter.movement.dash_speed * fighter.speed_scale
         physics.set_ground_velocity(fighter, fighter.drive * speed)
 
 
@@ -142,7 +142,7 @@ class Run(GroundState):
 
     def motion(self, match: Match, fighter: Fighter) -> None:
         """Move at run speed along the steered direction."""
-        speed = fighter.character.movement.run_speed * fighter.speed_scale
+        speed = fighter.movement.run_speed * fighter.speed_scale
         physics.set_ground_velocity(fighter, fighter.drive * speed)
 
 
@@ -220,7 +220,7 @@ class JumpSquat(GroundState):
         rule on, that press also makes the hop a short hop even while jump is held, so jump and
         attack pressed together give a short-hop aerial (decision D-053).
         """
-        stats = fighter.character.movement
+        stats = fighter.movement
         if fighter.state_frame <= stats.jumpsquat:
             return
         buffer = fighter.buffer
@@ -252,7 +252,7 @@ class Land(GroundState):
 
     def enter(self, match: Match, fighter: Fighter) -> None:
         """Refill air jumps."""
-        fighter.air_jumps_left = fighter.character.movement.air_jumps
+        fighter.air_jumps_left = fighter.movement.air_jumps
         fighter.fast_falling = False
 
     def step(self, match: Match, fighter: Fighter) -> None:

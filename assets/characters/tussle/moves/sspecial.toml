@@ -1,0 +1,22 @@
+# Tussle: Bounding Hook, a hop along the stick into a hook (Spar)
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "sspecial"
+name = "Bounding Hook"
+kind = "special"
+total = 40
+faf = 41
+landing_lag = 12
+once_per_airtime = true
+ledge_grab_from = 12
+script = "tussle.side_special"   # aims along the stick (8-way) and hops on frames 6-17
+
+[[windows]]
+frames = "14-17"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.75, 0.0, 1.3]   # forward, left, up
+  radius = 0.55
+  damage = 9.0
+  angle = 40
+  bkb = 45
+  kbg = 70

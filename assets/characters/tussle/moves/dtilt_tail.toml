@@ -1,0 +1,26 @@
+# Tussle: a long low sweep
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dtilt_tail"
+kind = "tilt"
+total = 34
+faf = 35
+low_profile = "1-34"
+
+[[windows]]
+frames = "7-9"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.4, 0.0, 0.3]   # forward, left, up
+  radius = 0.48
+  damage = 8.0
+  angle = 25
+  bkb = 45
+  kbg = 55
+  [[windows.hitboxes]]
+  id = 1
+  offset = [0.8, 0.0, 0.3]   # forward, left, up
+  radius = 0.42
+  damage = 7.0
+  angle = 25
+  bkb = 42
+  kbg = 55

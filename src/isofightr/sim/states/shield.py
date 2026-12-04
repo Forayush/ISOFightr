@@ -52,11 +52,11 @@ class Shield(GroundState):
             return
         if buffer.vertical == VERTICAL_UP and buffer.consume(Press.SPECIAL):
             buffer.consume(Press.UP)
-            interrupts.start_move(match, fighter, fighter.character.moveset.uspecial)
+            interrupts.start_move(match, fighter, fighter.moveset.uspecial)
             return
         if buffer.vertical == VERTICAL_UP and buffer.consume(Press.STRONG):
             buffer.consume(Press.UP)
-            interrupts.start_move(match, fighter, fighter.character.moveset.usmash)
+            interrupts.start_move(match, fighter, fighter.moveset.usmash)
             return
         if buffer.consume(Press.DOWN):
             change_state(match, fighter, StateId.SPOT_DODGE)

@@ -60,6 +60,7 @@ from isofightr.sim.characters import (  # noqa: E402, F401
     nimbus,
     ripple,
     rook,
+    tussle,
     volt,
     zephyr,
 )

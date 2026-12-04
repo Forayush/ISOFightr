@@ -140,6 +140,7 @@ def launch_profile(
     behind = spot - facing.world * gap
     striker.pos = Vec3(behind.x, behind.y, top)
     striker.facing = facing
+    striker.stance = attacker.stance_for(move_id)  # a stance move in its stance (D-087)
     start_move(match, striker, move_id)
 
     hit: HitEvent | None = None

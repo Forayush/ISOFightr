@@ -296,6 +296,8 @@ class Match:
             raise ValueError(f"expected {len(self.fighters)} characters, got {len(characters)}")
         for fighter, character in zip(self.fighters, characters, strict=True):
             fighter.character = character
+            if fighter.stance >= max(len(character.stances), 1):
+                fighter.stance = 0
             if fighter.state is StateId.ATTACK and fighter.move_id not in character.moves:
                 change_state(self, fighter, StateId.IDLE if fighter.grounded else StateId.FALL)
 
@@ -524,6 +526,7 @@ class Match:
         credited = rules.record_knockout(self, fighter)
         fighter.static_charge = 0
         fighter.static_timer = 0
+        fighter.stance = 0  # back to the default stance for the next stock (D-087)
         self.events.append(
             KoEvent(fighter.player_index, position, normal, fighter.stocks, credited)
         )
@@ -609,7 +612,7 @@ def spring_speed(stage: Stage, fighter: Fighter, bounce: float) -> float:
     headroom = stage.blast_zone.z_max - SPRING_HEADROOM - fighter.pos.z
     if headroom <= 0.0:
         return 0.0
-    gravity = fighter.character.movement.gravity
+    gravity = fighter.movement.gravity
     # The sim moves in whole frames: a throw at speed v peaks v^2 / 2g - v / 2 higher, so the
     # fastest that stays under the line solves that for the headroom.
     return min(
@@ -727,4 +730,6 @@ def _canonical_fighter(fighter: Fighter) -> tuple[object, ...]:
             if fighter.character.static is not None
             else ()
         ),
+        # The stance (D-087) likewise only for characters that have stances.
+        *((fighter.stance,) if fighter.character.stances else ()),
     )

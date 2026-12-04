@@ -90,7 +90,7 @@ class Revival(State):
         fighter.ledge_grabs = 0
         fighter.ledge_cooldown = 0
         fighter.regrab_guard = 0
-        fighter.air_jumps_left = fighter.character.movement.air_jumps
+        fighter.air_jumps_left = fighter.movement.air_jumps
         fighter.buffer.clear()
         centre = match.stage.respawn_point()
         interrupts.snap_facing(fighter, (centre - fighter.pos).xy)

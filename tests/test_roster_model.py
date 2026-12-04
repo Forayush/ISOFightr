@@ -162,9 +162,10 @@ def test_every_character_has_an_archetype_and_a_blurb_that_fit_the_strip() -> No
         assert entry.blurb.endswith(".") and 20 <= len(entry.blurb) <= 80
         assert font.text_width(entry.blurb) <= 2 * 286, "two lines of the detail strip"
     archetypes = [entry.archetype for entry in entries.values()]
-    # Volt shares Zephyr's archetype (the rushdown, D-083), Ripple Mote's (the zoner, D-084)
-    # and Morse Bramble's (the heavyweight, D-085); the rest are one each.
-    assert len(set(archetypes)) == len(archetypes) - 3
+    # Volt shares Zephyr's archetype (the rushdown, D-083), Ripple Mote's (the zoner, D-084),
+    # Morse Bramble's (the heavyweight, D-085) and Tussle Rook's (the all-rounder, D-087);
+    # the rest are one each.
+    assert len(set(archetypes)) == len(archetypes) - 4
     assert roster_model.RANDOM_ENTRY.stats == {} and roster_model.RANDOM_ENTRY.blurb
 
 

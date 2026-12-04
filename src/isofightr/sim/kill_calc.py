@@ -69,6 +69,7 @@ def move_kills(
         Dir8((facing + HALF_TURN) % len(Dir8)) if hits_behind(attacker, move_id) else facing
     )
     striker.static_charge = static
+    striker.stance = attacker.stance_for(move_id)  # a stance move in its stance (D-087)
     start_move(match, striker, move_id)
 
     for _ in range(MAX_TICKS):

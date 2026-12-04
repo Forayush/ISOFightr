@@ -1,0 +1,25 @@
+# Tussle: a two-footed thrust kick
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "ftilt_tail"
+kind = "tilt"
+total = 40
+faf = 41
+
+[[windows]]
+frames = "9-11"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.35, 0.0, 0.8]   # forward, left, up
+  radius = 0.55
+  damage = 12.0
+  angle = 361
+  bkb = 30
+  kbg = 95
+  [[windows.hitboxes]]
+  id = 1
+  offset = [0.75, 0.0, 0.8]   # forward, left, up
+  radius = 0.45
+  damage = 10.0
+  angle = 361
+  bkb = 26
+  kbg = 90

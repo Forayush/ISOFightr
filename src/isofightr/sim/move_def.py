@@ -267,6 +267,16 @@ class CommandGrabDef:
 
 
 @dataclass(frozen=True, slots=True)
+class StanceSwitchDef:
+    """A move that changes its fighter's stance (``stance_switch``; decision D-087)."""
+
+    frame: int
+    """The move frame on which the stance changes; a hit before it stops the change."""
+    to: str
+    """The name of the stance it changes to (checked by the character loader)."""
+
+
+@dataclass(frozen=True, slots=True)
 class MoveDef:
     """Everything about one move."""
 
@@ -306,6 +316,8 @@ class MoveDef:
     """Spends the static meter when it starts (``[static_boost]``; D-083)."""
     command_grab: CommandGrabDef | None = None
     """A grab box that throws at once (``[command_grab]``; D-085)."""
+    stance_switch: StanceSwitchDef | None = None
+    """Changes the fighter's stance on one of its frames (D-087)."""
     name: str = ""
     """What menus call the move ("Crescent Wave"); every special has one (decision D-077).
     Text only: the sim never reads it."""

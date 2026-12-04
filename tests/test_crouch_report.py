@@ -9,6 +9,7 @@ from isofightr.sim.combat.hitbox import hurtbox, hurtbox_capsule
 from isofightr.sim.crouch_report import (
     CROUCHING,
     FACING,
+    GRABS,
     GUARD_SLOTS,
     STANDING,
     CrouchRow,
@@ -87,7 +88,10 @@ def test_every_move_and_grab_has_a_row_and_the_guard_list_is_marked(
         character = CHARACTERS[character_id]
         assert [row.action for row in rows] == scanned_actions(character)
         guarded = set(guarded_actions(character).values())
-        assert len(guarded_actions(character)) == len(GUARD_SLOTS)
+        # Each stance has its own move slots, the grabs are shared (D-087).
+        stances = max(len(character.stances), 1)
+        move_slots = len(GUARD_SLOTS) - len(GRABS)
+        assert len(guarded_actions(character)) == move_slots * stances + len(GRABS)
         assert {row.action for row in rows if row.guarded} == guarded
         lines = table(rows)
         assert len(lines) == len(rows) + 1
@@ -145,6 +149,7 @@ def test_d069s_share_and_the_lowest_capsule() -> None:
         "volt": 1.11,
         "ripple": 1.17,
         "morse": 1.33,
+        "tussle": 1.44,
     }
     assert tops == pytest.approx(expected, abs=0.005)
     shape = CHARACTERS["rook"].body.hurtbox.lowered(0.0)

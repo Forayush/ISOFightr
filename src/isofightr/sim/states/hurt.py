@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 
 
 def _refill(fighter: Fighter) -> None:
-    fighter.air_jumps_left = fighter.character.movement.air_jumps
+    fighter.air_jumps_left = fighter.movement.air_jumps
     fighter.fast_falling = False
 
 
@@ -228,7 +228,7 @@ class Knockdown(GroundState):
             return
         buffer = fighter.buffer
         if buffer.consume(Press.ATTACK):
-            interrupts.start_move(match, fighter, fighter.character.moveset.getup_attack)
+            interrupts.start_move(match, fighter, fighter.moveset.getup_attack)
         elif buffer.stick_active and buffer.has(Press.FLICK):
             change_state(match, fighter, StateId.GETUP_ROLL)
         elif (

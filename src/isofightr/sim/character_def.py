@@ -212,6 +212,23 @@ class StaticDef:
     jabs filled Volt's meter)."""
 
 
+MAX_STANCES: Final[int] = 4
+"""The most stances a character may have (``[[stances]]``; decision D-087)."""
+
+
+@dataclass(frozen=True, slots=True)
+class StanceDef:
+    """One stance of a character with ``[[stances]]`` (decision D-087): which move each input
+    slot starts and how the fighter moves while in it. The first stance is the character's
+    own ``[moveset]`` and ``[movement]``; a move's ``stance_switch`` changes stance."""
+
+    name: str
+    moveset: MoveSet
+    movement: MovementStats
+    hit_theme: str = ""
+    """How its hits look ("" is the character's ``hit_theme``). Presentation only."""
+
+
 @dataclass(frozen=True, slots=True)
 class CharacterDef:
     """Everything about a character that never changes during a match."""
@@ -236,9 +253,34 @@ class CharacterDef:
     """How its hits look when their effect is ``normal`` (``config.HIT_THEMES``; "" is the
     plain look). Presentation only, like ``archetype`` (decision D-068)."""
     cpu: CpuStyleDef = CpuStyleDef()
+    """How the CPU plays it (``[cpu]``; decision D-071). Read only by ``ai/``."""
     static: StaticDef | None = None
     """Its static meter, if it has one (D-083)."""
-    """How the CPU plays it (``[cpu]``; decision D-071). Read only by ``ai/``."""
+    stances: tuple[StanceDef, ...] = ()
+    """Its stances, the default first (``[[stances]]``; D-087); empty for most characters."""
+
+    def stance_for(self, move_id: str) -> int:
+        """Return the first stance whose moveset starts ``move_id`` (0 when none does, or
+        when the character has no stances): the stance tools measure a move in."""
+        for index, stance in enumerate(self.stances):
+            if move_id in stance.moveset.all_ids():
+                return index
+        return 0
+
+    def all_move_ids(self) -> tuple[str, ...]:
+        """Return every move id any stance's moveset refers to, the default stance's first
+        and each id once (just ``moveset.all_ids()`` without stances)."""
+        movesets = [stance.moveset for stance in self.stances] or [self.moveset]
+        return tuple(
+            dict.fromkeys(move_id for moveset in movesets for move_id in moveset.all_ids())
+        )
+
+    def stance_index(self, name: str) -> int:
+        """Return the index of the stance called ``name`` (the loader checked it exists)."""
+        for index, stance in enumerate(self.stances):
+            if stance.name == name:
+                return index
+        raise KeyError(name)
 
     def __deepcopy__(self, memo: dict[int, object]) -> Self:
         """Character data is immutable, so a copied match (snapshots, rollback) shares it."""

@@ -77,7 +77,7 @@ def test_unknown_character_exits_with_a_clear_message(capsys: pytest.CaptureFixt
     assert main(["--p2", "nobody", "--headless", "--frames", "10"]) == EXIT_DATA_ERROR
     assert (
         "no such character 'nobody' "
-        "(available: bramble, morse, mote, nimbus, ripple, rook, volt, zephyr)"
+        "(available: bramble, morse, mote, nimbus, ripple, rook, tussle, volt, zephyr)"
         in capsys.readouterr().err
     )
 

@@ -18,7 +18,7 @@ from isofightr.ui.move_list import (
     page_columns,
 )
 
-CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple", "morse")
+CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple", "morse", "tussle")
 COLUMN_WIDTH = 48
 """The battle scene's column capacity."""
 SOLO = keyboard_labels(Settings().keys[KEYBOARD_SOLO])

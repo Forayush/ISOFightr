@@ -1,0 +1,33 @@
+# Tussle: Skyward Bound, a leap along the stick with a rising knee, then helpless (both stances)
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "uspecial"
+name = "Skyward Bound"
+kind = "special"
+total = 44
+faf = 45
+script = "tussle.up_special"   # rises on frames 5-22, leaning with the stick
+helpless = true
+ledge_grab_from = 10
+landing_lag = 18
+
+[[windows]]
+frames = "5-8"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.4, 0.0, 1.5]   # forward, left, up
+  radius = 0.6
+  damage = 8.0
+  angle = 80
+  bkb = 50
+  kbg = 80
+
+[[windows]]
+frames = "9-20"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.2, 0.0, 1.6]   # forward, left, up
+  radius = 0.55
+  damage = 4.0
+  angle = 80
+  bkb = 40
+  kbg = 60

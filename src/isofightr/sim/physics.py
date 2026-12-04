@@ -33,7 +33,7 @@ def apply_traction(fighter: Fighter, multiplier: float = 1.0) -> None:
     """Slow a grounded fighter's ground velocity by its traction, stopping at zero."""
     horizontal = fighter.vel.xy
     speed = horizontal.length()
-    loss = fighter.character.movement.traction * multiplier * fighter.traction_scale
+    loss = fighter.movement.traction * multiplier * fighter.traction_scale
     horizontal = Vec2() if speed <= loss else horizontal * ((speed - loss) / speed)
     fighter.vel = Vec3(horizontal.x, horizontal.y, 0.0)
 
@@ -49,7 +49,7 @@ def apply_gravity(fighter: Fighter, multiplier: float = 1.0) -> None:
     Fast fall replaces the cap: the fighter drops at ``fast_fall`` speed straight away.
     ``multiplier`` scales both gravity and the cap (a launched fighter falls more slowly).
     """
-    stats = fighter.character.movement
+    stats = fighter.movement
     if fighter.fast_falling:
         fall = -stats.fast_fall
     else:
@@ -62,7 +62,7 @@ def apply_air_drift(fighter: Fighter, multiplier: float = 1.0) -> None:
 
     ``multiplier`` scales the acceleration (drift is weaker during hitstun).
     """
-    stats = fighter.character.movement
+    stats = fighter.movement
     horizontal = fighter.vel.xy
     if fighter.buffer.stick_active:
         horizontal = clamp_length(
@@ -86,7 +86,7 @@ def decay_knockback(fighter: Fighter) -> None:
     speed = fighter.kb_vel.length()
     if speed == 0.0:
         return
-    traction = fighter.character.movement.traction * fighter.traction_scale
+    traction = fighter.movement.traction * fighter.traction_scale
     loss = KB_DECAY + (traction * KB_TRACTION_MULT if fighter.grounded else 0.0)
     if speed <= loss:
         fighter.kb_vel = ZERO3

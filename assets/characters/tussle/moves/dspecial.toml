@@ -1,0 +1,20 @@
+# Tussle: Sit Back, settles onto its tail: the Tail stance (D-087)
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "dspecial"
+name = "Sit Back"
+kind = "special"
+total = 22
+faf = 21
+landing_lag = 6
+stance_switch = { frame = 8, to = "tail" }
+
+[[windows]]
+frames = "8-9"               # the tail thumps down: a small push all around
+  [[windows.hitboxes]]
+  id = 0
+  offset = [0.0, 0.0, 0.4]   # forward, left, up
+  radius = 1.0
+  damage = 3.0
+  angle = 30
+  fkb = 45
+  direction_mode = "radial"

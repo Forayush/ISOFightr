@@ -1,0 +1,29 @@
+# Tussle: a step-in straight
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "ftilt"
+kind = "tilt"
+total = 28
+faf = 29
+
+[[windows]]
+frames = "6-8"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.0, 0.0, 1.3]   # forward, left, up
+  radius = 0.48
+  damage = 9.0
+  angle = 361
+  bkb = 22
+  kbg = 85
+  [[windows.hitboxes]]
+  id = 1
+  offset = [0.55, 0.0, 1.3]   # forward, left, up
+  radius = 0.4
+  damage = 8.0
+  angle = 361
+  bkb = 20
+  kbg = 85
+
+[[motion]]
+frames = "2-4"
+velocity = [0.045, 0.0, 0.0]

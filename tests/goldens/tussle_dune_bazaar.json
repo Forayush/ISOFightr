@@ -1,0 +1,20 @@
+{
+  "description": "Tussle, Rook, Mote and Morse on Dune Bazaar with its mechanics on, all starting at 40%, driven by 6000 ticks of seeded random input: the ninth fighter switches into its Tail stance twice and back once, starts Tail moves and lands a Tail dropkick, so a change to Tussle or to stances moves a golden too (decision D-087).",
+  "stage": "dune_bazaar",
+  "characters": [
+    "tussle",
+    "rook",
+    "mote",
+    "morse"
+  ],
+  "seed": 4,
+  "stocks": null,
+  "start_damage": 40.0,
+  "input_seed": 717,
+  "ticks": 6000,
+  "rules": {
+    "stage_hazards": true
+  },
+  "hash": "3a582d69dc5d4ebb25e00d259b328661",
+  "sim_version": 3
+}

@@ -79,7 +79,7 @@ def move_row(character: CharacterDef, move: MoveDef, stage: Stage) -> str:
 
 def report(character: CharacterDef, stage: Stage) -> str:
     """Return the whole table, moves in moveset order."""
-    order = list(dict.fromkeys(character.moveset.all_ids()))
+    order = list(character.all_move_ids())  # every stance's moves too (D-087)
     order += sorted(set(character.moves) - set(order))  # moves on no button (counter replies)
     rows = [move_row(character, character.moves[move_id], stage) for move_id in order]
     return "\n".join([*HEADER, *rows])

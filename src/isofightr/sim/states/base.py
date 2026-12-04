@@ -53,7 +53,7 @@ class State:
 
     def on_land(self, match: Match, fighter: Fighter) -> None:
         """Physics landed the fighter this tick. By default: normal landing lag."""
-        fighter.land_lag = fighter.character.movement.land_lag
+        fighter.land_lag = fighter.movement.land_lag
         change_state(match, fighter, StateId.LAND)
 
     def on_leave_ground(self, match: Match, fighter: Fighter) -> None:

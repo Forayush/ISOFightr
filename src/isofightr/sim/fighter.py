@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
 
-from isofightr.sim.character_def import CharacterDef
+from isofightr.sim.character_def import CharacterDef, MovementStats, MoveSet
 from isofightr.sim.combat.constants import SHIELD_MAX_HP
 from isofightr.sim.input_frame import Dir8, InputBuffer
 from isofightr.sim.math3d import ZERO2, ZERO3, Vec2, Vec3
@@ -204,6 +204,9 @@ class Fighter:
     """Frames since the last charge was gained or drained."""
     move_static: int = 0
     """Charge spent by the current move, fixed when it starts (like ``move_stale``)."""
+    stance: int = 0
+    """Index of the fighter's stance in ``character.stances`` (decision D-087); always 0 for
+    a character without stances."""
     """Frames a thrown fighter still cannot be grabbed once its hitstun is over (D-081)."""
     """The throw being performed while in the ``THROW`` state."""
     ledge: int = NO_LEDGE
@@ -271,6 +274,18 @@ class Fighter:
     def in_play(self) -> bool:
         """Whether the fighter exists in the world (false while KO'd and waiting to respawn)."""
         return self.state is not StateId.KO
+
+    @property
+    def moveset(self) -> MoveSet:
+        """The moves the input slots start now: the stance's (D-087), or the character's."""
+        stances = self.character.stances
+        return stances[self.stance].moveset if stances else self.character.moveset
+
+    @property
+    def movement(self) -> MovementStats:
+        """How the fighter moves now: the stance's (D-087), or the character's."""
+        stances = self.character.stances
+        return stances[self.stance].movement if stances else self.character.movement
 
     @property
     def move(self) -> MoveDef | None:

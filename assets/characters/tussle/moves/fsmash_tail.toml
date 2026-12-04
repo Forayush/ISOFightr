@@ -1,0 +1,26 @@
+# Tussle: the double kick off its tail: its strongest hit
+# Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
+id = "fsmash_tail"
+kind = "smash"
+total = 56
+faf = 57
+charge = { frame = 8, max_frames = 60, damage_mult = 1.4 }
+
+[[windows]]
+frames = "17-19"
+  [[windows.hitboxes]]
+  id = 0
+  offset = [1.4, 0.0, 0.9]   # forward, left, up
+  radius = 0.6
+  damage = 19.0
+  angle = 36
+  bkb = 34
+  kbg = 100
+  [[windows.hitboxes]]
+  id = 1
+  offset = [0.8, 0.0, 0.9]   # forward, left, up
+  radius = 0.5
+  damage = 16.0
+  angle = 36
+  bkb = 30
+  kbg = 96
