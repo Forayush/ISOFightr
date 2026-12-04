@@ -545,6 +545,12 @@ CPU_LAY_REACH: Final[float] = 1.5
 """A field is laid where it forms within its radius plus this of the target."""
 CPU_LAY_EDGE: Final[float] = 0.6
 """Best of all, a field forms with its edge this far in front of the target."""
+CPU_LAY_MISSES: Final[int] = 2
+"""After this many lays in a row that formed no field (a bubble shot down or shielded), the
+CPU stops laying for ``CPU_LAY_REST`` frames: two Ripples threw Tide Pools at each other
+for whole matches, every bubble meeting the other's in the air (decision D-086)."""
+CPU_LAY_REST: Final[int] = 240
+"""How long a CPU whose lays keep failing waits before laying again."""
 CPU_ERUPT_SHARE: Final[float] = 0.6
 """A target counts as caught when its predicted place, plus this share of the doubt in it,
 is within the trigger's reach of a field on the frame the trigger's projectile appears."""

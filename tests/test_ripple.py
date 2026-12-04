@@ -122,6 +122,15 @@ def test_bubble_jet_pushes_without_ever_knocking_out() -> None:
     assert ripple.state is not StateId.HELPLESS
 
 
+def test_bubble_jet_is_over_by_its_thirtieth_frame() -> None:
+    """Zoning back (D-086): Ripple acts again on frame 30 of Bubble Jet (33 before)."""
+    match, ripple, _ = duel(gap=3.0)
+    run(match, SPECIAL + neutral(28))
+    assert ripple.state is StateId.ATTACK, "still in its end lag on frame 29"
+    run(match, neutral(1))
+    assert ripple.state is not StateId.ATTACK, "free on frame 30"
+
+
 def test_tide_pool_lands_along_the_stick_and_becomes_a_puddle() -> None:
     match, ripple, _ = duel(gap=7.5)
     pool = lay_pool(match, Dir8.SW)

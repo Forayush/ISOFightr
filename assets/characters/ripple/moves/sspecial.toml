@@ -9,7 +9,7 @@ landing_lag = 10
 script = "ripple.side_special"   # aims along the stick (8-way)
 
 [[projectiles]]
-frame = 13
+frame = 11                   # D-086: out sooner (was 13)
 speed = 0.12
 rise = 0.12
 gravity = 0.008

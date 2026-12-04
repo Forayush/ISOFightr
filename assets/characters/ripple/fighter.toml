@@ -8,7 +8,7 @@ archetype = "the zoner"
 blurb = "A tide-calling axolotl. Lays puddles that slow you, then makes them erupt."
 description = "A stubborn tide-caller who holds its ground. Its puddles slow you down, and its conch makes them erupt."
 hit_theme = "water"   # how its normal hits look (D-068, D-084)
-weight = 114
+weight = 118                 # D-086: was 114
 
 [movement]
 walk_speed = 0.058

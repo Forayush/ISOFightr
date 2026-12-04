@@ -142,3 +142,19 @@ def test_without_a_trigger_the_cpu_never_looks_for_one() -> None:
     match.tick([NEUTRAL_INPUT, NEUTRAL_INPUT])
     cpu.think(match, observe(match))
     assert load_character("ripple").cpu.field_trigger == "dspecial"
+
+
+@pytest.mark.parametrize("stage_id", ["neon_circuit", "ember_forge"])
+def test_two_ripples_do_not_shoot_each_others_bubbles_down_forever(stage_id: str) -> None:
+    """D-086: two Ripple CPUs threw Tide Pools at each other on the same frames, every bubble
+    meeting the other's in the air, and never hit anyone; after two lays that form no puddle
+    a CPU does something else for a while (``CPU_LAY_MISSES``, ``CPU_LAY_REST``)."""
+    stage = load_stage(stage_id)
+    match = Match.create(stage, [RIPPLE, RIPPLE], seed=12, rules=MatchRules(stage_hazards=True))
+    cpus = [CpuController(index, 9, 12, stage) for index in range(2)]
+    for _ in range(1800):
+        world = observe(match)
+        match.tick([cpu.think(match, world) for cpu in cpus])
+        if any(fighter.damage > 0 for fighter in match.fighters):
+            break
+    assert any(fighter.damage > 0 for fighter in match.fighters), "someone landed a hit"

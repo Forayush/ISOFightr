@@ -192,6 +192,10 @@ class CpuController:
         self._own_air_jumps = 0
         """Until this frame it does not try to climb to an opponent on other ground."""
         self._their_attack: dict[int, int] = {}
+        self._lay_misses = 0
+        """Lays in a row that formed no field yet (``_count_lays``)."""
+        self._lay_frame = -config.CPU_LAY_REST
+        """The frame of its last lay."""
         """The frame each opponent was last seen attacking (or grabbing)."""
         """The frame it last chose to attack: waiting makes it less patient."""
         self._sway = 0.0
@@ -281,6 +285,7 @@ class CpuController:
         )
         if any(isinstance(e, HitEvent) and e.attacker == self.player for e in match.events):
             self._last_landed = world.frame
+        self._count_lays(world)
         frame = self._decide(world)
         self.last = frame
         return frame
@@ -1136,6 +1141,19 @@ class CpuController:
                         return move_id
         return None
 
+    def _count_lays(self, world: WorldView) -> None:
+        """Count its own lays that formed no field: one more each time the laying move
+        starts, back to none when one of its fields is on the ground."""
+        layer = self._field_layer()
+        if layer is None:
+            return
+        me = world.fighters[self.player]
+        if me.state is StateId.ATTACK and me.move_id == layer and me.state_frame == 1:
+            self._lay_misses += 1
+            self._lay_frame = world.frame
+        if any(p.owner == self.player and p.field for p in world.projectiles):
+            self._lay_misses = 0
+
     def _lay(self, reading: intercept.Reading) -> intercept.Candidate | None:
         """Laying a field where the target will have to cross it (decision D-086): from
         outside the target's reach, on solid ground, near the target, while the CPU has
@@ -1145,6 +1163,9 @@ class CpuController:
         me, target = reading.me, reading.target
         if layer is None or not me.grounded or not target.in_play:
             return None
+        resting = self._seen().frame < self._lay_frame + config.CPU_LAY_REST
+        if self._lay_misses >= config.CPU_LAY_MISSES and resting:
+            return None  # its bubbles keep being shot down: do something else a while
         move = self.characters[self.player].moves[layer]
         shot = move.projectiles[0]
         field = shot.burst if shot.burst is not None and shot.burst.field else shot.hitbox
