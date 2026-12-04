@@ -75,14 +75,20 @@ def puddles(match: Match, fighter: Fighter) -> list[Projectile]:
     ]
 
 
+UPWELL_DRY_MULT: Final[float] = 0.8
+"""With no puddle out, the geyser in front deals this share of its damage (D-086): it was a
+stronger up smash, so Ripple's KOs never needed a puddle."""
+
+
 class Upwell(MoveScript):
-    """Down special: a geyser at every puddle, or one in front."""
+    """Down special: a geyser at every puddle, or a weaker one in front."""
 
     def on_projectile(self, match: Match, fighter: Fighter, projectile: Projectile) -> None:
         """Move the geyser onto the first puddle and raise a copy on each other one; every
-        puddle is used up."""
+        puddle is used up. With none, the geyser stays in front, weaker."""
         pools = puddles(match, fighter)
         if not pools:
+            projectile.damage *= UPWELL_DRY_MULT
             return
         lift = Vec3(0.0, 0.0, projectile.definition.hitbox.offset.z)
         for index, pool in enumerate(pools):

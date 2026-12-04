@@ -15,6 +15,8 @@ from helpers import hold, neutral, place, run
 from isofightr.data.character_loader import list_character_ids, load_character
 from isofightr.data.stage_loader import load_stage
 from isofightr.sim.character_def import CharacterDef
+from isofightr.sim.characters.ripple import UPWELL_DRY_MULT
+from isofightr.sim.combat.constants import FRESH_BONUS
 from isofightr.sim.events import HitEvent
 from isofightr.sim.fighter import Fighter, StateId
 from isofightr.sim.input_frame import VERTICAL_DOWN, Button, Dir8, InputFrame
@@ -219,7 +221,7 @@ def test_upwell_erupts_every_puddle_and_uses_them_up() -> None:
         match.tick([NEUTRAL, NEUTRAL])
         top = max(top, rook.pos.z)
     assert not pools(match), "every puddle erupted"
-    assert rook.damage > 60.0, "the geyser rose under it"
+    assert rook.damage == pytest.approx(60.0 + 13.0 * FRESH_BONUS), "the geyser, at full damage"
     assert top > 1.0, "launched upward"
 
 
@@ -231,11 +233,17 @@ def test_upwell_with_no_puddle_rises_in_front() -> None:
         match.tick([NEUTRAL, NEUTRAL])
         hit += [e for e in match.events if isinstance(e, HitEvent) and e.attacker == 0]
     assert [e.move_id for e in hit] == ["dspecial"]
+    assert hit[0].damage == pytest.approx(13.0 * FRESH_BONUS * UPWELL_DRY_MULT), "weaker"
 
 
-def test_upwell_knocks_rook_out_near_150() -> None:
-    percent = kill_percent(load_stage("sky_ruins"), RIPPLE, ROOK, "dspecial")
-    assert percent is not None and 140 <= percent <= 160
+def test_the_dry_geyser_knocks_rook_out_later_than_the_up_smash() -> None:
+    """D-086: the geyser in front was a stronger up smash (151%), so Ripple's KOs never
+    needed a puddle. Now only a geyser at a puddle has Upwell's full power."""
+    stage = load_stage("sky_ruins")
+    percent = kill_percent(stage, RIPPLE, ROOK, "dspecial")
+    up_smash = kill_percent(stage, RIPPLE, ROOK, "usmash")
+    assert percent is not None and up_smash is not None
+    assert up_smash < percent <= 200
 
 
 def test_riptide_rises_and_leaves_ripple_helpless() -> None:

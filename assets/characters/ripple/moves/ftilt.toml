@@ -2,8 +2,8 @@
 # Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
 id = "ftilt"
 kind = "tilt"
-total = 26
-faf = 27
+total = 28                   # D-086: a fortress with end lag (was 26/27)
+faf = 29
 
 [[windows]]
 frames = "8-10"
