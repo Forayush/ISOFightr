@@ -40,6 +40,7 @@ def test_every_character_with_sprites_has_hero_art() -> None:
         "nimbus",
         "ripple",
         "rook",
+        "tussle",
         "volt",
         "zephyr",
     ]

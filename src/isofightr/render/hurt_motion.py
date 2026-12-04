@@ -153,7 +153,7 @@ falls back to D-066's flinches and damage-fly)."""
 def hit_height(fighter: Fighter, point: Vec3) -> HitHeight:
     """Return the height band of a hit at ``point`` on a fighter: the point's height on its
     hurtbox capsule (bottom to top, clamped) against ``HIGH_HIT_SHARE`` and ``LOW_HIT_SHARE``."""
-    hurtbox = fighter.character.body.hurtbox
+    hurtbox = fighter.body.hurtbox  # the stance's (D-087)
     bottom = fighter.pos.z + hurtbox.z0 - hurtbox.radius
     top = fighter.pos.z + hurtbox.z1 + hurtbox.radius
     share = min(max((point.z - bottom) / (top - bottom), 0.0), 1.0)

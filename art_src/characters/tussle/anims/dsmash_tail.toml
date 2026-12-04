@@ -1,0 +1,154 @@
+# Tussle, Tail stance: spun round on its tail with both legs out, sweeping the front
+# (active 11-14), then the back (15-18). Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "sweep_front"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.6, 0.04]
+r_in = 0.85
+r_out = 1.1
+a0 = -180.0
+a1 = 180.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+material = "dust"
+
+[[smears]]
+name = "sweep_back"
+joint = "origin"
+shape = "arc"
+centre = [0.0, -0.6, 0.04]
+r_in = 0.85
+r_out = 1.1
+a0 = -180.0
+a1 = 180.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+material = "dust"
+
+[[poses]]
+start = 1
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+
+[[poses]]
+start = 4
+use = "sit"
+offset = [0.0, -0.12, -0.3]
+hips = [24.0, 0.0, 30.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 7
+use = "sit"
+offset = [0.0, -0.12, -0.32]
+hips = [24.0, 0.0, 40.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 11
+use = "sit"
+offset = [0.0, -0.12, -0.3]
+show = ["sweep_front"]
+hips = [24.0, 0.0, -20.0]
+cape = [-30.0, 0.0, 0.0]
+hip_r = [66.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [66.0, 0.0, 4.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 13
+use = "sit"
+offset = [0.0, -0.12, -0.3]
+hips = [24.0, 0.0, -100.0]
+cape = [-30.0, 0.0, 0.0]
+hip_r = [66.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [66.0, 0.0, 4.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 15
+use = "sit"
+offset = [0.0, -0.12, -0.3]
+show = ["sweep_back"]
+hips = [24.0, 0.0, -180.0]
+cape = [-30.0, 0.0, 0.0]
+hip_r = [66.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [66.0, 0.0, 4.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 17
+use = "sit"
+offset = [0.0, -0.12, -0.3]
+hips = [24.0, 0.0, -260.0]
+cape = [-30.0, 0.0, 0.0]
+hip_r = [66.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [66.0, 0.0, 4.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 19
+use = "sit"
+offset = [0.0, -0.12, -0.3]
+hips = [24.0, 0.0, -330.0]
+cape = [-30.0, 0.0, 0.0]
+hip_r = [66.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [66.0, 0.0, 4.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 30
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+
+[[poses]]
+start = 44
+use = "sit"
+offset = [0.0, -0.12, -0.26]

@@ -78,7 +78,10 @@ _SLOT_KINDS = {
     "taunt": MoveKind.TAUNT,
 }
 _MOVESET_KEYS = (_JAB_SLOT, *_SLOT_KINDS)
-_STANCE_KEYS = ("name", "hit_theme", "moveset", "movement")
+_STANCE_KEYS = ("name", "hit_theme", "moveset", "movement", "body")
+_BODY_KEYS = ("radius", "height", "hurtbox", "shield_radius_max", "crouch_hurtbox")
+_STANCE_BODY_KEYS = ("hurtbox", "crouch_hurtbox")
+"""What a stance may change about the body: only the capsules it is hit with."""
 _GRAB_KEYS = ("frames", "total", "offset", "radius", "slide")
 _THROWS = (("forward", "fthrow"), ("back", "bthrow"), ("up", "uthrow"), ("down", "dthrow"))
 _THROW_IDS = frozenset(throw_id for _, throw_id in _THROWS)
@@ -151,6 +154,7 @@ def parse_character(
 
     movement = _movement(root.subtable("movement", _MOVEMENT_KEYS))
     moveset = _moveset(root.subtable("moveset", _MOVESET_KEYS), moves)
+    body = _body(root.subtable("body", _BODY_KEYS))
     return CharacterDef(
         id=character_id,
         display_name=root.string("display_name"),
@@ -160,11 +164,7 @@ def parse_character(
         hit_theme=_hit_theme(root),
         weight=weight,
         movement=movement,
-        body=_body(
-            root.subtable(
-                "body", ("radius", "height", "hurtbox", "shield_radius_max", "crouch_hurtbox")
-            )
-        ),
+        body=body,
         moveset=moveset,
         grabs=_grabs(
             root.subtable("grab", ("standing", "dash", "pummel")),
@@ -173,16 +173,21 @@ def parse_character(
         moves=MappingProxyType(dict(moves)),
         cpu=_cpu_style(root, moves),
         static=_static(root) if root.has("static") else None,
-        stances=_stances(root, moves, moveset, movement),
+        stances=_stances(root, moves, moveset, movement, body),
     )
 
 
 def _stances(
-    root: TableReader, moves: Mapping[str, MoveDef], moveset: MoveSet, movement: MovementStats
+    root: TableReader,
+    moves: Mapping[str, MoveDef],
+    moveset: MoveSet,
+    movement: MovementStats,
+    body: BodyStats,
 ) -> tuple[StanceDef, ...]:
     """The optional ``[[stances]]`` (decision D-087). The first is the default and is the
-    character's own ``[moveset]`` and ``[movement]``; each later one overrides some of their
-    keys, and is resolved here into a whole moveset and movement."""
+    character's own ``[moveset]``, ``[movement]`` and ``[body]``; each later one overrides some
+    of their keys (of the body, only its hurtboxes), and is resolved here into a whole
+    moveset, movement and body."""
     tables = root.tables("stances")
     switching = [move.id for move in moves.values() if move.stance_switch is not None]
     if not tables:
@@ -199,10 +204,10 @@ def _stances(
         name = reader.string("name")
         if any(stance.name == name for stance in stances):
             raise reader.error(f"another stance is already called {name!r}", "name")
-        own_moveset, own_movement = moveset, movement
+        own_moveset, own_movement, own_body = moveset, movement, body
         if index > 0:
-            if not reader.has("moveset") and not reader.has("movement"):
-                raise reader.error("must change the moveset or the movement")
+            if not any(reader.has(key) for key in ("moveset", "movement", "body")):
+                raise reader.error("must change the moveset, the movement or the body")
             if reader.has("moveset"):
                 changes = reader.subtable("moveset", _MOVESET_KEYS).table
                 merged = TableReader(
@@ -221,11 +226,21 @@ def _stances(
                     allowed=_MOVEMENT_KEYS,
                 )
                 own_movement = _movement(merged)
+            if reader.has("body"):
+                changes = reader.subtable("body", _STANCE_BODY_KEYS).table
+                merged = TableReader(
+                    {**root.raw("body"), **changes},
+                    source=root.source,
+                    where=f"{where}.body",
+                    allowed=_BODY_KEYS,
+                )
+                own_body = _body(merged)
         stances.append(
             StanceDef(
                 name=name,
                 moveset=own_moveset,
                 movement=own_movement,
+                body=own_body,
                 hit_theme=_hit_theme(reader),
             )
         )

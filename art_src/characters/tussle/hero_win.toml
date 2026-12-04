@@ -1,0 +1,48 @@
+# Tussle's win picture (decision D-087): sat back on its tail with both feet kicked up
+# and both fists thrown overhead, shouting. Rendered from hero.toml's camera.
+
+[[poses]]
+use = "sit"
+offset = [0.0, -0.12, -0.2]
+hips = [40.0, 0.0, 0.0]
+chest = [-30.0, 0.0, 0.0]
+head = [14.0, 0.0, 0.0]
+cape = [-44.0, 0.0, 0.0]
+shoulder_r = [10.0, -160.0, 0.0]
+elbow_r = [0.0, -20.0, 0.0]
+shoulder_l = [10.0, 160.0, 0.0]
+elbow_l = [0.0, 20.0, 0.0]
+hip_r = [90.0, 0.0, -10.0]
+knee_r = [-20.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [80.0, 0.0, 10.0]
+knee_l = [-40.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+
+[[parts]]
+name = "brow_r"
+joint = "head"
+shape = "rod"
+a = [0.05, 0.12, 0.29]
+b = [0.13, 0.1, 0.27]
+r1 = 0.016
+r2 = 0.016
+material = "ink"
+
+[[parts]]
+name = "brow_l"
+joint = "head"
+shape = "rod"
+a = [-0.05, 0.12, 0.29]
+b = [-0.13, 0.1, 0.31]
+r1 = 0.016
+r2 = 0.016
+material = "ink"
+
+[[parts]]
+name = "shout"
+joint = "head"
+shape = "box"
+low = [-0.05, 0.22, 0.0]
+high = [0.05, 0.25, 0.06]
+material = "ink"

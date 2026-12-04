@@ -1,0 +1,36 @@
+# Tussle: Spring Up. It pushes off its tail and springs back up into its boxing guard
+# (the stance changes to Spar on frame 5). Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[poses]]
+start = 1
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+
+[[poses]]
+start = 3
+use = "sit"
+offset = [0.0, -0.12, -0.32]
+hips = [30.0, 0.0, 0.0]
+cape = [-18.0, 0.0, 0.0]
+chest = [-22.0, 0.0, 0.0]
+
+[[poses]]
+start = 5
+use = "ready"
+offset = [0.0, 0.0, 0.08]
+hip_r = [-4.0, 0.0, -4.0]
+knee_r = [-4.0, 0.0, 0.0]
+hip_l = [-4.0, 0.0, 4.0]
+knee_l = [-4.0, 0.0, 0.0]
+ankle_r = [-20.0, 0.0, 0.0]
+ankle_l = [-20.0, 0.0, 0.0]
+
+[[poses]]
+start = 9
+use = "ready"
+offset = [0.0, 0.0, -0.04]
+
+[[poses]]
+start = 13
+use = "ready"
+offset = [0.0, 0.0, 0.0]

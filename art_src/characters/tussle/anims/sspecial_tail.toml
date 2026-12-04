@@ -1,0 +1,112 @@
+# Tussle, Tail stance: Tail Spring. Coiled on the tail, it springs off it into a flying
+# dropkick along the stick (active 11-20), then lands hard. Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "spring"
+joint = "origin"
+shape = "arc"
+centre = [0.0, -0.6, 0.04]
+r_in = 0.39
+r_out = 0.55
+a0 = -180.0
+a1 = 180.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+material = "dust"
+
+[[poses]]
+start = 1
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+
+[[poses]]
+start = 4
+use = "sit"
+offset = [0.0, -0.18, -0.32]
+hips = [40.0, 0.0, 0.0]
+chest = [-26.0, 0.0, 0.0]
+cape = [-20.0, 0.0, 0.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "sit"
+offset = [0.0, -0.16, -0.34]
+show = ["spring"]
+hips = [44.0, 0.0, 0.0]
+chest = [-28.0, 0.0, 0.0]
+cape = [-14.0, 0.0, 0.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 11
+use = "ready"
+offset = [0.0, 0.1, 0.2]
+hips = [76.0, 0.0, 0.0]
+chest = [-26.0, 0.0, 0.0]
+head = [-24.0, 0.0, 0.0]
+cape = [-70.0, 0.0, 0.0]
+hip_r = [12.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [16.0, 0.0, 4.0]
+knee_l = [-12.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 16
+use = "ready"
+offset = [0.0, 0.1, 0.2]
+hips = [80.0, 0.0, 0.0]
+chest = [-26.0, 0.0, 0.0]
+head = [-24.0, 0.0, 0.0]
+cape = [-70.0, 0.0, 0.0]
+hip_r = [12.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [16.0, 0.0, 4.0]
+knee_l = [-12.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 21
+use = "ready"
+offset = [0.0, 0.0, 0.1]
+hips = [40.0, 0.0, 0.0]
+chest = [-10.0, 0.0, 0.0]
+cape = [-40.0, 0.0, 0.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 30
+use = "crouch"
+offset = [0.0, 0.0, -0.1]
+cape = [-28.0, 0.0, 0.0]
+
+[[poses]]
+start = 46
+use = "sit"
+offset = [0.0, -0.12, -0.26]

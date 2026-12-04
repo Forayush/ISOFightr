@@ -1,0 +1,40 @@
+# Tussle, Tail stance crouch: curled low on its tail, chest folded over its knees, fists up by its face (D-087). Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+loop = true
+fps = 4
+
+[[poses]]
+use = "sit"
+offset = [0.0, -0.06, -0.46]
+hips = [8.0, 0.0, 0.0]
+chest = [-66.0, 0.0, 0.0]
+head = [46.0, 0.0, 0.0]
+cape = [-12.0, 0.0, 0.0]
+shoulder_r = [84.0, 0.0, -14.0]
+elbow_r = [100.0, 0.0, 0.0]
+shoulder_l = [90.0, 0.0, 14.0]
+elbow_l = [96.0, 0.0, 0.0]
+hip_r = [84.0, 0.0, -8.0]
+knee_r = [-108.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+hip_l = [84.0, 0.0, 8.0]
+knee_l = [-108.0, 0.0, 0.0]
+ankle_l = [30.0, 0.0, 0.0]
+
+[[poses]]
+use = "sit"
+offset = [0.0, -0.06, -0.47]
+hips = [8.0, 0.0, 0.0]
+chest = [-68.0, 0.0, 0.0]
+head = [47.0, 0.0, 0.0]
+cape = [-12.0, 0.0, 0.0]
+shoulder_r = [84.0, 0.0, -14.0]
+elbow_r = [102.0, 0.0, 0.0]
+shoulder_l = [90.0, 0.0, 14.0]
+elbow_l = [98.0, 0.0, 0.0]
+hip_r = [85.0, 0.0, -8.0]
+knee_r = [-110.0, 0.0, 0.0]
+ankle_r = [31.0, 0.0, 0.0]
+hip_l = [85.0, 0.0, 8.0]
+knee_l = [-110.0, 0.0, 0.0]
+ankle_l = [31.0, 0.0, 0.0]

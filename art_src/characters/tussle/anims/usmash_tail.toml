@@ -1,0 +1,104 @@
+# Tussle, Tail stance: balanced back on its tail, both feet kicked straight up
+# (charge on 7, active 12-16). Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "up"
+joint = "origin"
+shape = "arc"
+centre = [0.0, -0.2, 0.6]
+r_in = 1.2
+r_out = 1.65
+a0 = 68.0
+a1 = 112.0
+thickness = 0.04
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+
+[[poses]]
+start = 4
+use = "sit"
+offset = [0.0, -0.16, -0.3]
+hips = [36.0, 0.0, 0.0]
+chest = [-24.0, 0.0, 0.0]
+cape = [-40.0, 0.0, 0.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 7
+use = "sit"
+offset = [0.0, -0.18, -0.32]
+hips = [40.0, 0.0, 0.0]
+chest = [-28.0, 0.0, 0.0]
+cape = [-44.0, 0.0, 0.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 12
+use = "sit"
+offset = [0.0, -0.22, -0.24]
+show = ["up"]
+hips = [64.0, 0.0, 0.0]
+chest = [-46.0, 0.0, 0.0]
+head = [-14.0, 0.0, 0.0]
+cape = [-62.0, 0.0, 0.0]
+hip_r = [116.0, 0.0, -6.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [-10.0, 0.0, 0.0]
+hip_l = [116.0, 0.0, 6.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [-10.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 15
+use = "sit"
+offset = [0.0, -0.22, -0.24]
+hips = [64.0, 0.0, 0.0]
+chest = [-46.0, 0.0, 0.0]
+head = [-14.0, 0.0, 0.0]
+cape = [-62.0, 0.0, 0.0]
+hip_r = [124.0, 0.0, -6.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [-10.0, 0.0, 0.0]
+hip_l = [124.0, 0.0, 6.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [-10.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 24
+use = "sit"
+offset = [0.0, -0.16, -0.26]
+hips = [36.0, 0.0, 0.0]
+cape = [-40.0, 0.0, 0.0]
+hip_r = [80.0, 0.0, -6.0]
+knee_r = [-80.0, 0.0, 0.0]
+ankle_r = [20.0, 0.0, 0.0]
+hip_l = [80.0, 0.0, 6.0]
+knee_l = [-80.0, 0.0, 0.0]
+ankle_l = [20.0, 0.0, 0.0]
+
+[[poses]]
+start = 40
+use = "sit"
+offset = [0.0, -0.12, -0.26]

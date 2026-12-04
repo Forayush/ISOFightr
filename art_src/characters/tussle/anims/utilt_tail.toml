@@ -1,0 +1,77 @@
+# Tussle, Tail stance: rocked back on the tail, the right foot swung up over its head
+# (active 8-12). Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "flip"
+joint = "origin"
+shape = "arc"
+centre = [0.0, -0.1, 0.7]
+r_in = 0.9
+r_out = 1.3
+a0 = 40.0
+a1 = 150.0
+thickness = 0.04
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+
+[[poses]]
+start = 4
+use = "sit"
+offset = [0.0, -0.16, -0.26]
+hips = [34.0, 0.0, 0.0]
+cape = [-36.0, 0.0, 0.0]
+hip_r = [90.0, 0.0, -6.0]
+knee_r = [-110.0, 0.0, 0.0]
+ankle_r = [30.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "sit"
+offset = [0.0, -0.2, -0.22]
+show = ["flip"]
+hips = [52.0, 0.0, 0.0]
+chest = [-34.0, 0.0, 0.0]
+head = [-10.0, 0.0, 0.0]
+cape = [-52.0, 0.0, 0.0]
+hip_r = [110.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 11
+use = "sit"
+offset = [0.0, -0.2, -0.22]
+hips = [60.0, 0.0, 0.0]
+chest = [-34.0, 0.0, 0.0]
+head = [-10.0, 0.0, 0.0]
+cape = [-52.0, 0.0, 0.0]
+hip_r = [126.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [-10.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 16
+use = "sit"
+offset = [0.0, -0.16, -0.26]
+hips = [34.0, 0.0, 0.0]
+cape = [-36.0, 0.0, 0.0]
+hip_r = [80.0, 0.0, -6.0]
+knee_r = [-80.0, 0.0, 0.0]
+ankle_r = [20.0, 0.0, 0.0]
+
+[[poses]]
+start = 28
+use = "sit"
+offset = [0.0, -0.12, -0.26]

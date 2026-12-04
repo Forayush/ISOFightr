@@ -1,0 +1,135 @@
+# Tussle, Tail stance: the double kick. Rocked far back on the tail with both feet
+# drawn to the chest (charge on 8), then both legs driven out together (active 17-19).
+# Its strongest hit. Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "kick"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.75]
+r_in = 1.0
+r_out = 1.45
+a0 = -25.0
+a1 = 25.0
+thickness = 0.04
+turn = [0.0, 90.0, 0.0]
+
+[[smears]]
+name = "kick_far"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.75]
+r_in = 1.2
+r_out = 1.65
+a0 = -18.0
+a1 = 18.0
+thickness = 0.04
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+
+[[poses]]
+start = 5
+use = "sit"
+offset = [0.0, -0.18, -0.26]
+hips = [44.0, 0.0, 0.0]
+chest = [-30.0, 0.0, 0.0]
+head = [-4.0, 0.0, 0.0]
+cape = [-48.0, 0.0, 0.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "sit"
+offset = [0.0, -0.2, -0.28]
+hips = [50.0, 0.0, 0.0]
+chest = [-30.0, 0.0, 0.0]
+head = [-4.0, 0.0, 0.0]
+cape = [-48.0, 0.0, 0.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+shoulder_r = [10.0, 0.0, -20.0]
+shoulder_l = [10.0, 0.0, 20.0]
+
+[[poses]]
+start = 14
+use = "sit"
+offset = [0.0, -0.22, -0.28]
+hips = [54.0, 0.0, 0.0]
+chest = [-30.0, 0.0, 0.0]
+head = [-4.0, 0.0, 0.0]
+cape = [-48.0, 0.0, 0.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+shoulder_r = [0.0, 0.0, -24.0]
+shoulder_l = [0.0, 0.0, 24.0]
+
+[[poses]]
+start = 17
+use = "sit"
+offset = [0.0, -0.04, -0.22]
+show = ["kick"]
+hips = [26.0, 0.0, 0.0]
+chest = [-8.0, 0.0, 0.0]
+cape = [-34.0, 0.0, 0.0]
+hip_r = [66.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [66.0, 0.0, 4.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 20
+use = "sit"
+offset = [0.0, -0.04, -0.22]
+show = ["kick_far"]
+hips = [26.0, 0.0, 0.0]
+chest = [-8.0, 0.0, 0.0]
+cape = [-34.0, 0.0, 0.0]
+hip_r = [70.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [70.0, 0.0, 4.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 28
+use = "sit"
+offset = [0.0, -0.08, -0.26]
+hip_r = [72.0, 0.0, -6.0]
+knee_r = [-60.0, 0.0, 0.0]
+ankle_r = [20.0, 0.0, 0.0]
+hip_l = [72.0, 0.0, 6.0]
+knee_l = [-60.0, 0.0, 0.0]
+ankle_l = [20.0, 0.0, 0.0]
+
+[[poses]]
+start = 44
+use = "sit"
+offset = [0.0, -0.12, -0.26]

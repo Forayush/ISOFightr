@@ -225,6 +225,8 @@ class StanceDef:
     name: str
     moveset: MoveSet
     movement: MovementStats
+    body: BodyStats
+    """The character's body with this stance's hurtboxes (the capsules it is hit with)."""
     hit_theme: str = ""
     """How its hits look ("" is the character's ``hit_theme``). Presentation only."""
 

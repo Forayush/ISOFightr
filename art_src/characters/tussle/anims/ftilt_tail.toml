@@ -1,0 +1,84 @@
+# Tussle, Tail stance: a two-footed thrust kick, both feet drawn up and driven out
+# together off the tail (active 9-11). Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "thrust"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.75]
+r_in = 0.95
+r_out = 1.35
+a0 = -22.0
+a1 = 22.0
+thickness = 0.04
+turn = [0.0, 90.0, 0.0]
+
+[[poses]]
+start = 1
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+
+[[poses]]
+start = 5
+use = "sit"
+offset = [0.0, -0.18, -0.24]
+hips = [34.0, 0.0, 0.0]
+chest = [-20.0, 0.0, 0.0]
+cape = [-34.0, 0.0, 0.0]
+hip_r = [96.0, 0.0, -6.0]
+knee_r = [-130.0, 0.0, 0.0]
+ankle_r = [40.0, 0.0, 0.0]
+hip_l = [96.0, 0.0, 6.0]
+knee_l = [-130.0, 0.0, 0.0]
+ankle_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 9
+use = "sit"
+offset = [0.0, -0.06, -0.24]
+show = ["thrust"]
+hips = [28.0, 0.0, 0.0]
+chest = [-12.0, 0.0, 0.0]
+cape = [-32.0, 0.0, 0.0]
+hip_r = [62.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [62.0, 0.0, 4.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 12
+use = "sit"
+offset = [0.0, -0.08, -0.24]
+hips = [28.0, 0.0, 0.0]
+hip_r = [66.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+hip_l = [66.0, 0.0, 4.0]
+knee_l = [0.0, 0.0, 0.0]
+ankle_l = [0.0, 0.0, 0.0]
+shoulder_r = [-30.0, 0.0, -24.0]
+elbow_r = [40.0, 0.0, 0.0]
+shoulder_l = [-30.0, 0.0, 24.0]
+elbow_l = [40.0, 0.0, 0.0]
+
+[[poses]]
+start = 20
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+hip_r = [70.0, 0.0, -6.0]
+knee_r = [-70.0, 0.0, 0.0]
+ankle_r = [20.0, 0.0, 0.0]
+hip_l = [70.0, 0.0, 6.0]
+knee_l = [-70.0, 0.0, 0.0]
+ankle_l = [20.0, 0.0, 0.0]
+
+[[poses]]
+start = 30
+use = "sit"
+offset = [0.0, -0.12, -0.26]

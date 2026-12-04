@@ -32,6 +32,7 @@ land_lag = 3
 radius = 0.32
 height = 2.5
 hurtbox = { radius = 0.36, z0 = 0.2, z1 = 2.2 }
+crouch_hurtbox = { radius = 0.36, z0 = 0.2, z1 = 1.45 }   # crouching and in a down tilt: measured from the drawn crouch (D-069)
 shield_radius_max = 1.2
 
 [moveset]                    # the Spar stance
@@ -56,7 +57,7 @@ uspecial = "uspecial"        # Skyward Bound (both stances)
 dspecial = "dspecial"        # Sit Back: into the Tail stance
 taunt = "taunt"
 
-[[stances]]                  # D-087: the first stance is the [moveset] and [movement] above
+[[stances]]                  # D-087: the first stance is the [moveset], [movement] and [body] above
 name = "spar"
 hit_theme = "wind"
 
@@ -65,6 +66,7 @@ name = "tail"
 hit_theme = "earth"
 moveset = { jab = ["jab_tail"], ftilt = "ftilt_tail", utilt = "utilt_tail", dtilt = "dtilt_tail", dash_attack = "dash_attack_tail", fsmash = "fsmash_tail", usmash = "usmash_tail", dsmash = "dsmash_tail", sspecial = "sspecial_tail", dspecial = "dspecial_tail" }
 movement = { walk_speed = 0.050, dash_speed = 0.105, dash_frames = 10, run_speed = 0.092, traction = 0.011, jumpsquat = 5 }
+body = { hurtbox = { radius = 0.36, z0 = 0.2, z1 = 1.93 }, crouch_hurtbox = { radius = 0.36, z0 = 0.2, z1 = 1.47 } }   # sat low: measured from idle_tail and crouch_tail
 
 [grab]                       # a clinch
 standing = { frames = "6-7", total = 32, offset = [0.75, 0.0, 1.25], radius = 0.45 }

@@ -1,0 +1,39 @@
+# Tussle: Skyward Bound: a crouch, then a leap. Adapted from Zephyr's uspecial and retimed to Tussle's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "gust"
+joint = "origin"
+shape = "arc"
+centre = [0.0, 0.0, 0.5]
+r_in = 0.375
+r_out = 1.0
+a0 = 0.0
+a1 = 359.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 1
+use = "crouch"
+offset = [0.0, 0.0, -0.142]
+shoulder_r = [-20.0, -30.0, 0.0]
+shoulder_l = [-20.0, 30.0, 0.0]
+
+[[poses]]
+start = 5
+use = "tuck"
+shoulder_r = [170.0, -30.0, 0.0]
+shoulder_l = [170.0, 30.0, 0.0]
+show = ["gust"]
+
+[[poses]]
+start = 9
+use = "air"
+shoulder_r = [150.0, -50.0, 0.0]
+shoulder_l = [150.0, 50.0, 0.0]
+
+[[poses]]
+start = 23
+use = "air"

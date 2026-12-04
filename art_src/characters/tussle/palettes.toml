@@ -1,0 +1,80 @@
+# Tussle's materials and costumes (decision D-045, D-087). Colours must come from the
+# master palette (art_src/palettes/resurrect64.toml). Each ramp: highlight, light, mid,
+# shadow, outline. Costume 0 is the default; costumes 1-4 are the red, blue, yellow and
+# green team colours (the headband and sash change); costume 5 is an alternative.
+
+master = "resurrect64"
+bands = [0.86, 0.50, 0.16]   # light >= bands[0]: highlight; >= bands[1]: light; >= bands[2]: mid; else shadow
+
+[[materials]]
+name = "fur"
+# the kangaroo's coat
+
+[[materials]]
+name = "fur_dark"
+# feet, the tail's tip
+
+[[materials]]
+name = "cream"
+# belly, chin and the insides of the ears
+
+[[materials]]
+name = "wrap"
+# the hand wraps
+
+[[materials]]
+name = "band"
+# the main costume colour: headband and sash
+
+[[materials]]
+name = "eye"
+lit = false
+
+[[materials]]
+name = "ink"
+lit = false
+
+[[materials]]
+name = "dust"
+lit = false
+# dust kicked up and the tail's thump
+
+[[materials]]
+name = "smear"
+lit = false
+outline = false
+
+[[costumes]]
+name = "Outback"
+fur = ["fbb954", "e6904e", "cd683d", "9e4539", "45293f"]
+fur_dark = ["cd683d", "9e4539", "7a3045", "45293f", "2e222f"]
+cream = ["ffffff", "fdcbb0", "fca790", "e6904e", "9e4539"]
+wrap = ["ffffff", "ffffff", "c7dcd0", "9babb2", "625565"]
+band = ["cf657f", "a24b6f", "753c54", "45293f", "2e222f"]
+eye = ["ffffff", "ffffff", "ffffff", "ffffff", "2e222f"]
+ink = ["2e222f", "2e222f", "2e222f", "2e222f", "2e222f"]
+dust = ["fdcbb0", "e6904e", "cd683d", "9e4539", "fdcbb0"]
+smear = ["ffffff", "ffffff", "c7dcd0", "9babb2", "ffffff"]
+
+[[costumes]]
+name = "Ember"
+band = ["f57d4a", "ea4f36", "b33831", "6e2727", "2e222f"]
+
+[[costumes]]
+name = "Tide"
+band = ["8fd3ff", "4d9be6", "4d65b4", "484a77", "323353"]
+
+[[costumes]]
+name = "Sun"
+band = ["fbff86", "f9c22b", "e6904e", "9e4539", "4c3e24"]
+
+[[costumes]]
+name = "Moss"
+band = ["91db69", "1ebc73", "239063", "165a4c", "313638"]
+
+[[costumes]]
+name = "Ghost"
+fur = ["c7dcd0", "9babb2", "7f708a", "625565", "3e3546"]
+fur_dark = ["7f708a", "625565", "3e3546", "2e222f", "2e222f"]
+cream = ["ffffff", "ffffff", "c7dcd0", "9babb2", "625565"]
+band = ["7f708a", "625565", "3e3546", "2e222f", "2e222f"]

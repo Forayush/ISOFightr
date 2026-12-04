@@ -194,3 +194,54 @@ def test_the_crouch_capsule_matches_the_drawn_crouch(character_id: str) -> None:
     assert capsule == pytest.approx(drawn, abs=AGREEMENT)
     share = (body.crouch_hurtbox.z1 - body.hurtbox.z0) / (body.hurtbox.z1 - body.hurtbox.z0)
     assert 0.6 <= share <= 0.75, "a crouch, not a stance or a lying pose"
+
+
+STANCES = tuple(
+    (character_id, stance.name)
+    for character_id in DRAWN
+    for stance in load_character(character_id).stances[1:]
+)
+"""Every stance but the default of every drawn character with stances (decision D-087)."""
+
+
+@pytest.mark.parametrize(("character_id", "stance"), STANCES)
+def test_a_stance_is_hit_where_it_is_drawn(character_id: str, stance: str) -> None:
+    """D-087: a stance that changes the drawing is hit with capsules measured from it. Its
+    standing top is the default's in the ratio idle_<stance> is to idle, and its crouch is its
+    own standing top in the ratio crouch_<stance> is to idle_<stance>."""
+    character = load_character(character_id)
+    body = character.stances[character.stance_index(stance)].body
+    idle = drawn_height(character_id, "idle")
+    standing = drawn_height(character_id, f"idle_{stance}")
+    crouching = drawn_height(character_id, f"crouch_{stance}")
+    assert body.hurtbox.z1 / character.body.hurtbox.z1 == pytest.approx(
+        standing / idle, abs=AGREEMENT
+    )
+    assert body.crouch_hurtbox.z1 / body.hurtbox.z1 == pytest.approx(
+        crouching / standing, abs=AGREEMENT
+    )
+    share = (body.crouch_hurtbox.z1 - body.hurtbox.z0) / (body.hurtbox.z1 - body.hurtbox.z0)
+    assert 0.6 <= share <= 0.75, "a crouch, not a stance or a lying pose"
+
+
+@pytest.mark.parametrize(("character_id", "stance"), STANCES)
+def test_a_stance_crouches_with_its_own_transitions(character_id: str, stance: str) -> None:
+    """The stance's crouch has the default's shape (D-069), and its down tilt starts and ends
+    on the stance's crouch, so nothing pops."""
+    sprites = load_sprite_set(character_id)
+    assert sprites is not None
+    anims = sprites.anims
+    hold, enter, leave = (f"{name}_{stance}" for name in (HOLD_ANIM, ENTER_ANIM, EXIT_ANIM))
+    assert anims[hold].loop and anims[hold].poses == 2
+    assert not anims[enter].loop and 3 <= max(anims[enter].starts) <= 4
+    assert not anims[leave].loop and max(anims[leave].starts) == EXIT_TICKS
+    character = load_character(character_id)
+    dtilt = character.stances[character.stance_index(stance)].moveset.dtilt
+    last = anims[dtilt].poses - 1
+    for direction in DIRECTIONS:
+        hold_rect = sprites.frame(hold, 0, direction)
+        for pose in (0, last):
+            rect = sprites.frame(dtilt, pose, direction)
+            same = (rect.width, rect.height, rect.pivot_x, rect.pivot_y)
+            expected = (hold_rect.width, hold_rect.height, hold_rect.pivot_x, hold_rect.pivot_y)
+            assert same == expected, (direction, pose)

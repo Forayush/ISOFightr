@@ -1,0 +1,34 @@
+# Tussle: the cross. Adapted from Zephyr's jab2 and retimed to Tussle's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "smear0"
+joint = "origin"
+shape = "rod"
+a = [0.275, 0.375, 1.375]
+b = [0.188, 1.25, 1.375]
+r1 = 0.025
+r2 = 0.125
+
+[[poses]]
+start = 1
+use = "ready"
+chest = [6.0, 0.0, -20.0]
+shoulder_r = [40.0, 0.0, -20.0]
+elbow_r = [90.0, 0.0, 0.0]
+hand_r = [-70.0, 0.0, 0.0]
+
+[[poses]]
+start = 3
+use = "lunge"
+offset = [0.0, 0.071, -0.085]
+show = ["smear0"]
+
+[[poses]]
+start = 5
+use = "lunge"
+
+[[poses]]
+start = 13
+use = "ready"

@@ -1,0 +1,483 @@
+# Tussle: a kangaroo kickboxer (decision D-087). A rufous kangaroo with long ears, a long
+# snout and a cream belly, big haunches and long feet, a thick tail, small arms with big
+# wrapped fists, a headband whose tails stream out behind, and a sash knotted at the hip.
+# Puppet rig (decision D-044): rigid parts on joints, no skinning.
+#
+# Blender space: forward +y, the character's right +x, up +z, feet at the origin; 1 unit =
+# one tile edge. Joint names and leg lengths match Rook's (rig.toml there explains the
+# conventions), so poses and animations carry over; `cape` holds the tail and hangs from
+# the hips, so +x on it drops the tail toward the ground. Written by
+# build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[joints]]
+name = "origin"
+parent = ""
+at = [0.0, 0.0, 0.0]
+
+[[joints]]
+name = "hips"
+parent = ""
+at = [0.0, 0.0, 0.88]
+
+[[joints]]
+name = "chest"
+parent = "hips"
+at = [0.0, 0.0, 0.1]
+
+[[joints]]
+name = "head"
+parent = "chest"
+at = [0.0, 0.04, 0.5]
+
+[[joints]]
+name = "cape"
+parent = "hips"
+at = [0.0, -0.18, -0.02]
+
+[[joints]]
+name = "shoulder_r"
+parent = "chest"
+at = [0.25, 0.06, 0.36]
+
+[[joints]]
+name = "elbow_r"
+parent = "shoulder_r"
+at = [0.0, 0.0, -0.22]
+
+[[joints]]
+name = "hand_r"
+parent = "elbow_r"
+at = [0.0, 0.0, -0.2]
+
+[[joints]]
+name = "shoulder_l"
+parent = "chest"
+at = [-0.25, 0.06, 0.36]
+
+[[joints]]
+name = "elbow_l"
+parent = "shoulder_l"
+at = [0.0, 0.0, -0.22]
+
+[[joints]]
+name = "hand_l"
+parent = "elbow_l"
+at = [0.0, 0.0, -0.2]
+
+[[joints]]
+name = "hip_r"
+parent = "hips"
+at = [0.15, 0.0, -0.04]
+
+[[joints]]
+name = "knee_r"
+parent = "hip_r"
+at = [0.0, 0.0, -0.38]
+
+[[joints]]
+name = "ankle_r"
+parent = "knee_r"
+at = [0.0, 0.0, -0.36]
+
+[[joints]]
+name = "hip_l"
+parent = "hips"
+at = [-0.15, 0.0, -0.04]
+
+[[joints]]
+name = "knee_l"
+parent = "hip_l"
+at = [0.0, 0.0, -0.38]
+
+[[joints]]
+name = "ankle_l"
+parent = "knee_l"
+at = [0.0, 0.0, -0.36]
+
+[[parts]]
+name = "torso"
+joint = "chest"
+shape = "rod"
+a = [0.0, 0.0, -0.04]
+b = [0.0, 0.0, 0.42]
+r1 = 0.24
+r2 = 0.16
+material = "fur"
+
+[[parts]]
+name = "belly"
+joint = "chest"
+shape = "ball"
+centre = [0.0, 0.11, 0.12]
+radius = 0.17
+scale = [0.95, 0.7, 1.4]
+material = "cream"
+
+[[parts]]
+name = "chest_tuft"
+joint = "chest"
+shape = "ball"
+centre = [0.0, 0.1, 0.36]
+radius = 0.09
+scale = [1.1, 0.7, 0.8]
+material = "cream"
+
+[[parts]]
+name = "haunch"
+joint = "hips"
+shape = "ball"
+centre = [0.0, -0.04, 0.0]
+radius = 0.26
+scale = [1.08, 1.05, 0.9]
+material = "fur"
+
+[[parts]]
+name = "sash"
+joint = "hips"
+shape = "ball"
+centre = [0.0, 0.0, 0.1]
+radius = 0.27
+scale = [1.0, 1.0, 0.3]
+material = "band"
+
+[[parts]]
+name = "knot"
+joint = "hips"
+shape = "ball"
+centre = [0.18, 0.17, 0.1]
+radius = 0.065
+material = "band"
+
+[[parts]]
+name = "sash_end_1"
+joint = "hips"
+shape = "rod"
+a = [0.19, 0.19, 0.08]
+b = [0.25, 0.25, -0.16]
+r1 = 0.04
+r2 = 0.022
+material = "band"
+
+[[parts]]
+name = "sash_end_2"
+joint = "hips"
+shape = "rod"
+a = [0.17, 0.2, 0.08]
+b = [0.17, 0.29, -0.12]
+r1 = 0.035
+r2 = 0.02
+material = "band"
+
+[[parts]]
+name = "skull"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.0, 0.17]
+radius = 0.15
+scale = [0.95, 1.1, 1.0]
+material = "fur"
+
+[[parts]]
+name = "snout"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.17, 0.1]
+radius = 0.09
+scale = [0.85, 1.45, 0.85]
+material = "fur"
+
+[[parts]]
+name = "chin"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.15, 0.05]
+radius = 0.07
+scale = [0.8, 1.4, 0.6]
+material = "cream"
+
+[[parts]]
+name = "nose"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.3, 0.12]
+radius = 0.036
+material = "ink"
+
+[[parts]]
+name = "eye_r"
+joint = "head"
+shape = "box"
+low = [0.06, 0.1, 0.19]
+high = [0.115, 0.135, 0.25]
+material = "ink"
+
+[[parts]]
+name = "eye_l"
+joint = "head"
+shape = "box"
+low = [-0.115, 0.1, 0.19]
+high = [-0.06, 0.135, 0.25]
+material = "ink"
+
+[[parts]]
+name = "glint_r"
+joint = "head"
+shape = "box"
+low = [0.08, 0.13, 0.225]
+high = [0.1, 0.14, 0.245]
+material = "eye"
+
+[[parts]]
+name = "glint_l"
+joint = "head"
+shape = "box"
+low = [-0.1, 0.13, 0.225]
+high = [-0.08, 0.14, 0.245]
+material = "eye"
+
+[[parts]]
+name = "ear_r"
+joint = "head"
+shape = "rod"
+a = [0.07, -0.03, 0.27]
+b = [0.13, -0.1, 0.58]
+r1 = 0.058
+r2 = 0.02
+material = "fur"
+
+[[parts]]
+name = "ear_l"
+joint = "head"
+shape = "rod"
+a = [-0.07, -0.03, 0.27]
+b = [-0.13, -0.1, 0.58]
+r1 = 0.058
+r2 = 0.02
+material = "fur"
+
+[[parts]]
+name = "ear_in_r"
+joint = "head"
+shape = "rod"
+a = [0.075, 0.0, 0.3]
+b = [0.125, -0.06, 0.54]
+r1 = 0.03
+r2 = 0.01
+material = "cream"
+
+[[parts]]
+name = "ear_in_l"
+joint = "head"
+shape = "rod"
+a = [-0.075, 0.0, 0.3]
+b = [-0.125, -0.06, 0.54]
+r1 = 0.03
+r2 = 0.01
+material = "cream"
+
+[[parts]]
+name = "headband"
+joint = "head"
+shape = "ball"
+centre = [0.0, 0.0, 0.25]
+radius = 0.158
+scale = [1.0, 1.1, 0.24]
+material = "band"
+
+[[parts]]
+name = "band_tail_1"
+joint = "head"
+shape = "rod"
+a = [0.0, -0.16, 0.25]
+b = [0.06, -0.38, 0.13]
+r1 = 0.032
+r2 = 0.016
+material = "band"
+
+[[parts]]
+name = "band_tail_2"
+joint = "head"
+shape = "rod"
+a = [0.0, -0.16, 0.25]
+b = [-0.04, -0.4, 0.19]
+r1 = 0.028
+r2 = 0.014
+material = "band"
+
+[[parts]]
+name = "arm_r"
+joint = "shoulder_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.22]
+r1 = 0.062
+r2 = 0.05
+material = "fur"
+
+[[parts]]
+name = "forearm_r"
+joint = "elbow_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.2]
+r1 = 0.05
+r2 = 0.048
+material = "fur"
+
+[[parts]]
+name = "cuff_r"
+joint = "elbow_r"
+shape = "rod"
+a = [0.0, 0.0, -0.11]
+b = [0.0, 0.0, -0.2]
+r1 = 0.058
+r2 = 0.058
+material = "wrap"
+
+[[parts]]
+name = "fist_r"
+joint = "hand_r"
+shape = "ball"
+centre = [0.0, 0.01, -0.05]
+radius = 0.092
+scale = [1.0, 1.08, 1.0]
+material = "wrap"
+
+[[parts]]
+name = "thigh_r"
+joint = "hip_r"
+shape = "rod"
+a = [0.0, 0.0, 0.02]
+b = [0.0, 0.0, -0.38]
+r1 = 0.15
+r2 = 0.09
+material = "fur"
+
+[[parts]]
+name = "shin_r"
+joint = "knee_r"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.36]
+r1 = 0.075
+r2 = 0.055
+material = "fur"
+
+[[parts]]
+name = "foot_r"
+joint = "ankle_r"
+shape = "box"
+low = [-0.065, -0.1, -0.1]
+high = [0.065, 0.36, -0.02]
+material = "fur_dark"
+
+[[parts]]
+name = "toe_r"
+joint = "ankle_r"
+shape = "box"
+low = [-0.05, 0.36, -0.1]
+high = [0.05, 0.44, -0.04]
+material = "fur_dark"
+
+[[parts]]
+name = "arm_l"
+joint = "shoulder_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.22]
+r1 = 0.062
+r2 = 0.05
+material = "fur"
+
+[[parts]]
+name = "forearm_l"
+joint = "elbow_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.2]
+r1 = 0.05
+r2 = 0.048
+material = "fur"
+
+[[parts]]
+name = "cuff_l"
+joint = "elbow_l"
+shape = "rod"
+a = [0.0, 0.0, -0.11]
+b = [0.0, 0.0, -0.2]
+r1 = 0.058
+r2 = 0.058
+material = "wrap"
+
+[[parts]]
+name = "fist_l"
+joint = "hand_l"
+shape = "ball"
+centre = [0.0, 0.01, -0.05]
+radius = 0.092
+scale = [1.0, 1.08, 1.0]
+material = "wrap"
+
+[[parts]]
+name = "thigh_l"
+joint = "hip_l"
+shape = "rod"
+a = [0.0, 0.0, 0.02]
+b = [0.0, 0.0, -0.38]
+r1 = 0.15
+r2 = 0.09
+material = "fur"
+
+[[parts]]
+name = "shin_l"
+joint = "knee_l"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, 0.0, -0.36]
+r1 = 0.075
+r2 = 0.055
+material = "fur"
+
+[[parts]]
+name = "foot_l"
+joint = "ankle_l"
+shape = "box"
+low = [-0.065, -0.1, -0.1]
+high = [0.065, 0.36, -0.02]
+material = "fur_dark"
+
+[[parts]]
+name = "toe_l"
+joint = "ankle_l"
+shape = "box"
+low = [-0.05, 0.36, -0.1]
+high = [0.05, 0.44, -0.04]
+material = "fur_dark"
+
+[[parts]]
+name = "tail_1"
+joint = "cape"
+shape = "rod"
+a = [0.0, 0.0, 0.0]
+b = [0.0, -0.32, -0.28]
+r1 = 0.125
+r2 = 0.095
+material = "fur"
+
+[[parts]]
+name = "tail_2"
+joint = "cape"
+shape = "rod"
+a = [0.0, -0.32, -0.28]
+b = [0.0, -0.66, -0.56]
+r1 = 0.095
+r2 = 0.05
+material = "fur"
+
+[[parts]]
+name = "tail_tip"
+joint = "cape"
+shape = "ball"
+centre = [0.0, -0.68, -0.58]
+radius = 0.05
+material = "fur_dark"

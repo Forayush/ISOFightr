@@ -21,6 +21,7 @@ from isofightr.data.replay_io import match_for
 from isofightr.data.stage_loader import load_stage
 from isofightr.data.validation import DataError
 from isofightr.sim.character_def import CharacterDef
+from isofightr.sim.combat.hitbox import hurtbox_shape
 from isofightr.sim.events import HitEvent
 from isofightr.sim.fighter import Fighter, StateId
 from isofightr.sim.input_frame import VERTICAL_DOWN, Button, Dir8, InputFrame
@@ -94,6 +95,7 @@ def test_the_first_stance_is_the_characters_own_moveset_and_movement() -> None:
     spar, tail = TUSSLE.stances
     assert (spar.name, tail.name) == ("spar", "tail")
     assert spar.moveset is TUSSLE.moveset and spar.movement is TUSSLE.movement
+    assert spar.body is TUSSLE.body
 
 
 def test_a_later_stance_overrides_only_the_keys_it_names() -> None:
@@ -104,6 +106,9 @@ def test_a_later_stance_overrides_only_the_keys_it_names() -> None:
     assert tail.movement.run_speed < TUSSLE.movement.run_speed
     assert tail.movement.gravity == TUSSLE.movement.gravity
     assert tail.movement.air_speed == TUSSLE.movement.air_speed
+    assert tail.body.hurtbox.z1 < TUSSLE.body.hurtbox.z1, "it sits low"
+    assert (tail.body.radius, tail.body.height) == (TUSSLE.body.radius, TUSSLE.body.height)
+    assert tail.body.shield_radius_max == TUSSLE.body.shield_radius_max
 
 
 def test_tools_find_the_stance_a_move_belongs_to() -> None:
@@ -112,6 +117,10 @@ def test_tools_find_the_stance_a_move_belongs_to() -> None:
     assert TUSSLE.stance_for("nair") == SPAR, "a shared move is measured in the default stance"
     ids = TUSSLE.all_move_ids()
     assert len(ids) == len(set(ids)) and "fsmash_tail" in ids and "dspecial_tail" in ids
+
+
+TALL = {"radius": 0.36, "z0": 0.2, "z1": 2.1}
+"""A capsule above the Tail stance's standing hurtbox."""
 
 
 @pytest.mark.parametrize(
@@ -128,7 +137,14 @@ def test_tools_find_the_stance_a_move_belongs_to() -> None:
         (lambda d: d["stances"][1].update(hit_theme="glitter"), "glitter"),
         (lambda d: d.update(stances=d["stances"][:1]), "2 to 4"),
         (lambda d: d.update(stances=d["stances"] + [copy.deepcopy(d["stances"][1])] * 3), "2 to 4"),
-        (lambda d: d["stances"][1].pop("moveset") and d["stances"][1].pop("movement"), "change"),
+        (lambda d: d["stances"][1]["body"].update(radius=0.5), "radius"),
+        (lambda d: d["stances"][0].update(body={"hurtbox": TALL}), "body"),
+        (lambda d: d["stances"][1]["body"].update(crouch_hurtbox=TALL), "above"),
+        (lambda d: d["stances"][1]["body"].update(hurtbox={"radius": 0.4, "z1": 2.0}), "z0"),
+        (
+            lambda d: [d["stances"][1].pop(key) for key in ("moveset", "movement", "body")],
+            "change",
+        ),
         (lambda d: d["stances"][1].update(name="tailstand"), "unknown stance"),
         (lambda d: d.pop("stances"), "no stances"),
     ],
@@ -214,6 +230,19 @@ def run_speed(stance: int) -> float:
 def test_the_stance_sets_how_fast_the_fighter_runs() -> None:
     assert run_speed(SPAR) == pytest.approx(TUSSLE.stances[SPAR].movement.run_speed)
     assert run_speed(TAIL) == pytest.approx(TUSSLE.stances[TAIL].movement.run_speed)
+
+
+def test_the_stance_sets_the_hurtbox_standing_and_crouching() -> None:
+    """A stance may change the capsules its fighter is hit with, and nothing else of the body
+    (D-087): Tail sits low, so it is hit lower, standing and crouching."""
+    match, tussle, _ = duel()
+    assert hurtbox_shape(tussle) == TUSSLE.body.hurtbox
+    sit_back(match, tussle)
+    assert hurtbox_shape(tussle) == TUSSLE.stances[TAIL].body.hurtbox
+    run(match, hold(vertical=VERTICAL_DOWN, frames=12))
+    assert tussle.state is StateId.CROUCH
+    assert hurtbox_shape(tussle) == TUSSLE.stances[TAIL].body.crouch_hurtbox
+    assert tussle.body.radius == TUSSLE.body.radius, "the collision body stays the same"
 
 
 def test_the_stance_lasts_through_landing_shield_and_hits() -> None:

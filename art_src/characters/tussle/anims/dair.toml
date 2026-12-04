@@ -1,0 +1,50 @@
+# Tussle: a two-footed stomp. Adapted from Bramble's dair and retimed to Tussle's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "smear0"
+joint = "origin"
+shape = "rod"
+a = [0.259, 0.172, 0.69]
+b = [0.216, 0.172, -0.517]
+r1 = 0.017
+r2 = 0.103
+
+[[poses]]
+start = 1
+use = "tuck"
+shoulder_r = [150.0, 0.0, 0.0]
+elbow_r = [20.0, 0.0, 0.0]
+hand_r = [-60.0, 0.0, 0.0]
+shoulder_l = [150.0, 0.0, 0.0]
+
+[[poses]]
+start = 10
+use = "tuck"
+shoulder_r = [172.5, 0.0, 0.0]
+elbow_r = [23.0, 0.0, 0.0]
+hand_r = [-69.0, 0.0, 0.0]
+shoulder_l = [172.5, 0.0, 0.0]
+
+[[poses]]
+start = 12
+use = "tuck"
+offset = [0.0, 0.0, 0.278]
+shoulder_r = [0.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+shoulder_l = [0.0, 0.0, 0.0]
+show = ["smear0"]
+
+[[poses]]
+start = 14
+use = "tuck"
+offset = [0.0, 0.0, 0.278]
+shoulder_r = [10.0, 0.0, 0.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 33
+use = "air"

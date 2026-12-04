@@ -1,0 +1,41 @@
+# Tussle, Tail stance walk: small hops on both feet, the tail swinging for balance
+# (D-087). Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+loop = true
+fps = 8
+
+[[poses]]
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+
+[[poses]]
+use = "sit"
+offset = [0.0, -0.08, -0.14]
+hips = [10.0, 0.0, 0.0]
+chest = [-12.0, 0.0, 0.0]
+cape = [-40.0, 0.0, 0.0]
+hip_r = [36.0, 0.0, -6.0]
+knee_r = [-40.0, 0.0, 0.0]
+ankle_r = [-20.0, 0.0, 0.0]
+hip_l = [36.0, 0.0, 6.0]
+knee_l = [-40.0, 0.0, 0.0]
+ankle_l = [-20.0, 0.0, 0.0]
+
+[[poses]]
+use = "sit"
+offset = [0.0, -0.06, -0.08]
+hips = [14.0, 0.0, 0.0]
+chest = [-12.0, 0.0, 0.0]
+cape = [-40.0, 0.0, 0.0]
+hip_r = [36.0, 0.0, -6.0]
+knee_r = [-40.0, 0.0, 0.0]
+ankle_r = [-20.0, 0.0, 0.0]
+hip_l = [36.0, 0.0, 6.0]
+knee_l = [-40.0, 0.0, 0.0]
+ankle_l = [-20.0, 0.0, 0.0]
+
+[[poses]]
+use = "sit"
+offset = [0.0, -0.1, -0.2]
+hips = [20.0, 0.0, 0.0]
+cape = [-32.0, 0.0, 0.0]

@@ -1,0 +1,65 @@
+# Tussle: Sit Back. It drops back onto its tail, which thumps the ground (frames 8-9:
+# the stance changes to Tail on frame 8). Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "thump"
+joint = "origin"
+shape = "arc"
+centre = [0.0, -0.55, 0.04]
+r_in = 0.44
+r_out = 0.6
+a0 = -180.0
+a1 = 180.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+material = "dust"
+
+[[smears]]
+name = "thump_far"
+joint = "origin"
+shape = "arc"
+centre = [0.0, -0.55, 0.04]
+r_in = 0.83
+r_out = 0.95
+a0 = -180.0
+a1 = 180.0
+thickness = 0.04
+turn = [0.0, 0.0, 0.0]
+material = "dust"
+
+[[poses]]
+start = 1
+use = "ready"
+offset = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 4
+use = "ready"
+offset = [0.0, -0.06, -0.14]
+hips = [12.0, 0.0, 0.0]
+chest = [-10.0, 0.0, 0.0]
+cape = [-6.0, 0.0, 0.0]
+hip_r = [30.0, 0.0, -6.0]
+knee_r = [-50.0, 0.0, 0.0]
+ankle_r = [20.0, 0.0, 0.0]
+hip_l = [30.0, 0.0, 6.0]
+knee_l = [-50.0, 0.0, 0.0]
+ankle_l = [20.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "sit"
+offset = [0.0, -0.12, -0.3]
+show = ["thump"]
+cape = [-20.0, 0.0, 0.0]
+
+[[poses]]
+start = 10
+use = "sit"
+offset = [0.0, -0.12, -0.28]
+show = ["thump_far"]
+
+[[poses]]
+start = 14
+use = "sit"
+offset = [0.0, -0.12, -0.26]

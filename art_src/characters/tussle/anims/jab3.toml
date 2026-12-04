@@ -1,0 +1,45 @@
+# Tussle: a wide hook that ends the chain. Adapted from Rook's jab3 and retimed to Tussle's move
+# (a pose starts on each window's first active frame) by
+# build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[smears]]
+name = "sweep"
+joint = "origin"
+shape = "arc"
+centre = [0.2, 0.0, 1.3]
+r_in = 0.5
+r_out = 1.5
+a0 = -100.0
+a1 = 60.0
+thickness = 0.05
+turn = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 1
+use = "windup"
+shoulder_r = [95.0, 0.0, -95.0]
+elbow_r = [10.0, 0.0, 0.0]
+hand_r = [-90.0, 0.0, 0.0]
+
+[[poses]]
+start = 5
+use = "lunge"
+show = ["sweep"]
+shoulder_r = [88.0, 0.0, 35.0]
+chest = [-20.0, 0.0, 35.0]
+hips = [-10.0, 0.0, 40.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-85.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "lunge"
+shoulder_r = [85.0, 0.0, 60.0]
+chest = [-20.0, 0.0, 40.0]
+hips = [-10.0, 0.0, 40.0]
+elbow_r = [0.0, 0.0, 0.0]
+hand_r = [-85.0, 0.0, 0.0]
+
+[[poses]]
+start = 17
+use = "ready"

@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
 
-from isofightr.sim.character_def import CharacterDef, MovementStats, MoveSet
+from isofightr.sim.character_def import BodyStats, CharacterDef, MovementStats, MoveSet
 from isofightr.sim.combat.constants import SHIELD_MAX_HP
 from isofightr.sim.input_frame import Dir8, InputBuffer
 from isofightr.sim.math3d import ZERO2, ZERO3, Vec2, Vec3
@@ -286,6 +286,12 @@ class Fighter:
         """How the fighter moves now: the stance's (D-087), or the character's."""
         stances = self.character.stances
         return stances[self.stance].movement if stances else self.character.movement
+
+    @property
+    def body(self) -> BodyStats:
+        """The body the fighter is hit with now: the stance's (D-087), or the character's."""
+        stances = self.character.stances
+        return stances[self.stance].body if stances else self.character.body
 
     @property
     def move(self) -> MoveDef | None:

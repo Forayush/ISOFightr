@@ -62,8 +62,8 @@ def low_profile(fighter: Fighter) -> bool:
 
 def hurtbox_shape(fighter: Fighter) -> HurtboxDef:
     """Return the capsule a fighter is hit with now: the crouch capsule while it is low (see
-    :func:`low_profile`), else the standing one (decision D-069)."""
-    body = fighter.character.body
+    :func:`low_profile`), else the standing one (decision D-069), of its stance (D-087)."""
+    body = fighter.body
     return body.crouch_hurtbox if low_profile(fighter) else body.hurtbox
 
 

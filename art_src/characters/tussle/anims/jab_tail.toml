@@ -1,0 +1,39 @@
+# Tussle, Tail stance: a push kick, the right foot driven out straight from the tail
+# (active 5-7). Written by build/scratch/m29/author_tussle.py (throwaway; this file is the source).
+
+[[poses]]
+start = 1
+use = "sit"
+offset = [0.0, -0.12, -0.26]
+
+[[poses]]
+start = 3
+use = "sit"
+offset = [0.0, -0.14, -0.24]
+hips = [30.0, 0.0, 0.0]
+hip_r = [88.0, 0.0, -6.0]
+knee_r = [-120.0, 0.0, 0.0]
+ankle_r = [36.0, 0.0, 0.0]
+
+[[poses]]
+start = 5
+use = "sit"
+offset = [0.0, -0.08, -0.26]
+hips = [22.0, 0.0, 0.0]
+chest = [-10.0, 0.0, 0.0]
+hip_r = [68.0, 0.0, -4.0]
+knee_r = [0.0, 0.0, 0.0]
+ankle_r = [0.0, 0.0, 0.0]
+
+[[poses]]
+start = 8
+use = "sit"
+offset = [0.0, -0.1, -0.26]
+hip_r = [62.0, 0.0, -4.0]
+knee_r = [-16.0, 0.0, 0.0]
+ankle_r = [4.0, 0.0, 0.0]
+
+[[poses]]
+start = 16
+use = "sit"
+offset = [0.0, -0.12, -0.26]
