@@ -47,7 +47,7 @@ outline = false
 
 [[costumes]]
 name = "Fleece"
-wool = ["ffffff", "ffffff", "ffffff", "c7dcd0", "3e3546"]
+wool = ["ffffff", "ffffff", "c7dcd0", "9babb2", "3e3546"]   # D-086: a mid band, so it shades and the hit flash shows
 face = ["7f708a", "625565", "3e3546", "2e222f", "2e222f"]
 horn = ["ffffff", "fdcbb0", "ab947a", "966c6c", "45293f"]
 hoof = ["625565", "3e3546", "2e222f", "2e222f", "2e222f"]

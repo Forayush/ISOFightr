@@ -7,11 +7,13 @@ hangs where the stick put it and drips); Puff Up is its recovery; Static Nap is 
 gamble that KOs very early and then leaves it asleep.
 """
 
+import copy
 import itertools
 
 import pytest
 
 from helpers import hold, neutral, place, run, run_until
+from isofightr.audio.cues import SNORE, SNORE_EVERY, MatchSounds, required_sounds
 from isofightr.data.character_loader import list_character_ids, load_character
 from isofightr.data.stage_loader import load_stage
 from isofightr.sim.character_def import CharacterDef
@@ -315,3 +317,100 @@ def test_no_spring_throws_anyone_off_the_top() -> None:
                 if character is not NIMBUS:
                     place(match, fighter, x, y, top)
                     assert spring_speed(stage, fighter, bounce) == bounce, "never cut for them"
+
+
+# --- no setups into Static Nap (decision D-086) ------------------------------------------------
+
+THROW_INPUTS = {
+    "fthrow": InputFrame(Dir8.SE.world),
+    "bthrow": InputFrame(Dir8.NW.world),
+    "uthrow": InputFrame(vertical=VERTICAL_UP),
+    "dthrow": InputFrame(vertical=VERTICAL_DOWN),
+}
+NAP_PRESS = [DOWN_SPECIAL, InputFrame(vertical=VERTICAL_DOWN)]
+
+
+def _thrown(target: CharacterDef, throw: str, percent: float) -> Match:
+    """Nimbus grabs ``target`` at ``percent`` and throws; returns the match on the first frame
+    Nimbus can act again."""
+    match, nimbus, _victim = duel(NIMBUS, target, gap=0.9, damage=percent)
+    for tick in range(60):
+        frame = THROW_INPUTS[throw] if nimbus.state is StateId.GRAB_HOLD else NEUTRAL
+        run(match, [InputFrame(held=int(Button.GRAB)) if tick == 0 else frame])
+        if nimbus.state is StateId.THROW:
+            break
+    assert nimbus.state is StateId.THROW, "the grab took hold"
+    while nimbus.state is StateId.THROW:
+        run(match, [NEUTRAL])
+    return match
+
+
+def _nap_lands_while_stunned(thrown: Match, approach: str, wait: int) -> bool:
+    """From the thrown position: wait (standing, running or hopping toward the victim), then
+    Static Nap. True if the Nap hits while the victim is still stunned (it techs a landing)."""
+    match = copy.deepcopy(thrown)
+    nimbus, victim = match.fighters
+    teched = False
+    for tick in range(wait + 10):
+        gap = victim.pos.xy - nimbus.pos.xy
+        toward = max(Dir8, key=lambda d: d.world.x * gap.x + d.world.y * gap.y).world
+        if tick < wait:
+            held = int(Button.JUMP) if approach == "hop" and tick == 0 else 0
+            frame = NEUTRAL if approach == "stay" else InputFrame(toward, held=held)
+        else:
+            frame = NAP_PRESS[(tick - wait) % 2]
+        stunned = victim.hitstun > 0 or victim.hitlag > 0
+        tech = (
+            victim.state is StateId.TUMBLE and not victim.grounded and victim.pos.z < 0.5
+            and not teched
+        )  # fmt: skip
+        teched = teched or tech
+        run(match, [frame, InputFrame(held=int(Button.SHIELD)) if tech else NEUTRAL])
+        if any(isinstance(e, HitEvent) and e.move_id == "dspecial" for e in match.events):
+            return stunned
+    return False
+
+
+@pytest.mark.parametrize("throw", list(THROW_INPUTS))
+@pytest.mark.parametrize("target", ["rook", "morse"])
+def test_no_throw_leads_into_static_nap_at_a_knockout_percent(throw: str, target: str) -> None:
+    """Down throw and up throw used to leave a victim flinching beside Nimbus, so a grab was a
+    KO from about 40% whatever the victim did (D-086). Now nothing Nimbus does after a throw
+    lands the Nap on a victim still stunned, at the percent where the Nap would KO it."""
+    victim = load_character(target)
+    percent = kill_percent(load_stage("sky_ruins"), NIMBUS, victim, "dspecial")
+    assert percent is not None
+    thrown = _thrown(victim, throw, percent)
+    for approach in ("stay", "run", "hop"):
+        for wait in range(0, 30, 3):
+            assert not _nap_lands_while_stunned(thrown, approach, wait), (approach, wait)
+
+
+def test_raincloud_drips_are_chip_damage_that_stun_nobody() -> None:
+    """A drip used to flinch, so a Static Nap beside the cloud was a KO whatever the victim did
+    (D-086): rain now only soaks."""
+    match, _nimbus, rook = duel(NIMBUS, gap=2.5, damage=60.0)
+    run(match, SIDE_SPECIAL)
+    for _ in range(120):
+        run(match, [NEUTRAL])
+        drips = [e for e in match.events if isinstance(e, HitEvent) and e.attacker == 0]
+        if drips:
+            assert drips[0].hitlag == 0
+            assert rook.hitlag == 0 and rook.hitstun == 0 and rook.launch is None
+            assert rook.state in (StateId.IDLE, StateId.WALK)
+            assert rook.damage == pytest.approx(62.0, abs=0.3)
+            return
+    raise AssertionError("a drip landed")
+
+
+def test_nimbus_snores_while_it_naps() -> None:
+    match, _nimbus, _rook = duel(NIMBUS, gap=8.0)
+    sounds = MatchSounds()
+    heard: list[int] = []
+    run(match, [DOWN_SPECIAL])
+    for _ in range(NIMBUS.moves["dspecial"].total):
+        run(match, [NEUTRAL])
+        heard += [match.frame for cue in sounds.observe(match) if cue.name == SNORE]
+    assert len(heard) >= 2, "it snores, again and again"
+    assert all(later - earlier == SNORE_EVERY for earlier, later in itertools.pairwise(heard))
+    assert SNORE in required_sounds()

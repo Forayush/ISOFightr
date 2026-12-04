@@ -152,6 +152,8 @@ def _touches_body(projectile: Projectile, target: Fighter) -> bool:
 
 def _hitlag(projectile: Projectile) -> int:
     definition = projectile.hitbox
+    if not definition.flinch:
+        return 0  # chip damage freezes nobody (decision D-086)
     return kb_math.hitlag_frames(projectile.damage, definition.hitlag_mult, definition.effect)
 
 

@@ -2,7 +2,7 @@
   "sample_rate": 22050,
   "synth_version": "2",
   "sfx": {
-    "source": "05167f911ad07f85",
+    "source": "124bbb216c1718dc",
     "sounds": {
       "charge": 0.5,
       "clank": 0.12,
@@ -63,6 +63,7 @@
       "shoot": 0.15,
       "skid": 0.2,
       "slash": 0.1,
+      "snore": 0.66,
       "special": 0.16,
       "spring": 0.2,
       "static_full": 0.12,

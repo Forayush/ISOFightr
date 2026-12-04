@@ -14,8 +14,8 @@ frames = "6-8"
   radius = 0.5
   damage = 12.0
   angle = 361
-  bkb = 20
-  kbg = 105
+  bkb = 24
+  kbg = 118                  # D-086: 105 left Static Nap nearly all its KOs
   yaw = 180
 
 [[windows]]

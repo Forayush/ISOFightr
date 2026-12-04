@@ -65,8 +65,8 @@ pummel = { damage = 1.0, cooldown = 12 }
 [throws]
 forward = { damage = 5.0, angle = 45, bkb = 60, kbg = 50, release = 10, total = 30 }
 back = { damage = 7.0, angle = 40, bkb = 60, kbg = 60, release = 12, total = 32 }
-up = { damage = 5.0, angle = 88, bkb = 55, kbg = 55, release = 10, total = 30 }
-down = { damage = 4.0, angle = 70, bkb = 45, kbg = 35, release = 14, total = 30 }
+up = { damage = 5.0, angle = 88, bkb = 55, kbg = 55, release = 10, total = 46 }    # D-086: 30 led into Static Nap
+down = { damage = 4.0, angle = 70, bkb = 45, kbg = 35, release = 14, total = 44 }  # D-086: 30 led into Static Nap
 
 [cpu]                        # how the CPU plays Nimbus (D-071, D-080); every key optional, 1 = neutral
 # A floater: lives in the air, walls with its aerials, keeps hail coming.

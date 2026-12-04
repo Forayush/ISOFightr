@@ -253,3 +253,13 @@ def test_rook_forward_smash_matches_the_plan_example() -> None:
     assert (sweet.damage, sweet.angle, sweet.bkb, sweet.kbg) == (16.0, 38.0, 30.0, 105.0)
     assert (sour.damage, sour.bkb, sour.kbg) == (13.0, 25.0, 100.0)
     assert sweet.effect is Effect.SLASH
+
+
+def test_a_hitbox_stuns_unless_it_says_flinch_false() -> None:
+    """``flinch = false`` makes a hitbox chip damage that stuns nobody (decision D-086)."""
+    assert parse(TILT).windows[0].hitboxes[0].flinch
+    chip = TILT.replace("  bkb = 20\n", "  bkb = 20\n  flinch = false\n")
+    boxes = parse(chip).windows[0].hitboxes
+    assert {box.id: box.flinch for box in boxes} == {0: False, 1: True}
+    with pytest.raises(DataError):
+        parse(TILT.replace("  bkb = 20\n", '  bkb = 20\n  flinch = "no"\n'))

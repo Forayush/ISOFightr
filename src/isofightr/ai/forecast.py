@@ -111,8 +111,9 @@ def hit_launch(
     heading: Vec2,
     rate: float = 1.0,
 ) -> Launch:
-    """The launch a hit queues on its victim (``hit_resolution.strike``)."""
-    kb = hit_knockback(box, damage, percent_before, weight, rate)
+    """The launch a hit queues on its victim (``hit_resolution.strike``); none for chip
+    damage (``flinch = false``, D-086)."""
+    kb = hit_knockback(box, damage, percent_before, weight, rate) if box.flinch else 0.0
     return Launch(
         knockback=kb,
         heading=heading,

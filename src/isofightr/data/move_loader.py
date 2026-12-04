@@ -104,6 +104,7 @@ _HITBOX_KEYS = (
     "clank",
     "shield_damage",
     "field",
+    "flinch",
 )
 _HIT_TARGETS = ("ground", "air")
 MAX_ELEVATION = 90.0
@@ -467,6 +468,7 @@ def _hitbox(table: object, source: str, where: str, clank_default: bool) -> Hitb
         clank=reader.boolean("clank", default=clank_default),
         shield_damage=_shield_damage(reader),
         field=field,
+        flinch=reader.boolean("flinch", default=True),
     )
 
 

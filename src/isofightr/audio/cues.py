@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from isofightr import config
+from isofightr.render.effects import napping
 from isofightr.sim import events as ev
 from isofightr.sim.fighter import Fighter, StateId
 from isofightr.sim.match import Match
@@ -198,6 +199,8 @@ class MatchSounds:
         for fighter in match.fighters:
             cues += self._fighter(fighter)
             cues += self._static(fighter)
+            if napping(fighter) and fighter.state_frame % SNORE_EVERY == 0:
+                cues.append(Cue(SNORE, fighter.pos))  # asleep after a nap move (D-086)
         return cues
 
     def reset(self) -> None:
@@ -263,6 +266,10 @@ SEIZE = "seize"
 """A command grab takes hold: a throw that starts straight from a move (decision D-085)."""
 STATIC_FULL = "static_full"
 """A static meter is full (decision D-083)."""
+SNORE = "snore"
+"""A fighter asleep in a nap move (Nimbus's Static Nap, decision D-086)."""
+SNORE_EVERY: Final[int] = 40
+"""Ticks between snores while it sleeps."""
 UI_GLIDE = "ui_glide"
 """The camera sets off for another station of the Isle (decision D-072)."""
 UI_PRESS = "ui_press"
@@ -278,7 +285,7 @@ def required_sounds() -> set[str]:
     names |= {"respawn", "clank", "parry", "shield_hit", "shield_break", "grab", "ledge_grab"}
     names |= {"tech", "wall_bounce", "shoot", "shockwave", "counter", "sudden_death", "game"}
     names |= {"countdown", "go", "spring", HAZARD_WARNING} | set(HAZARD_SOUNDS.values())
-    names |= set(ISLE_SOUNDS) | {STATIC_FULL, FIELD_FORMS, FIELD_ERUPTS, SEIZE}
+    names |= set(ISLE_SOUNDS) | {STATIC_FULL, FIELD_FORMS, FIELD_ERUPTS, SEIZE, SNORE}
     names |= set(SWING_BY_KIND.values()) | set(STATE_SOUNDS.values())
     for tier in HIT_TIER_NAMES:
         names.add(tier)

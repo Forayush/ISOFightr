@@ -905,3 +905,27 @@ lowpass = 0.25
 delay = 0.02
 release = 0.06
 volume = 0.35
+
+# Nimbus asleep in Static Nap (decision D-086): a soft, slow snore, so whoever it missed hears
+# the opening. A muffled breath in, then a low wobble out.
+[snore]
+[[snore.layers]]
+wave = "noise"
+freq = 260
+freq_end = 180
+length = 0.42
+attack = 0.18
+release = 0.16
+lowpass = 0.12
+volume = 0.30
+[[snore.layers]]
+wave = "sine"
+freq = 92
+freq_end = 74
+length = 0.36
+attack = 0.12
+release = 0.14
+vibrato_depth = 0.06
+vibrato_rate = 14.0
+delay = 0.30
+volume = 0.28

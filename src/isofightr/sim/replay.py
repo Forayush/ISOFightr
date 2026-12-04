@@ -19,11 +19,12 @@ from isofightr.sim.match import Match, MatchRules
 from isofightr.sim.math3d import Vec2
 
 REPLAY_VERSION: Final[int] = 1
-SIM_VERSION: Final[int] = 2
+SIM_VERSION: Final[int] = 3
 """The version of the game's rules: a replay keeps the one it was recorded under, so one
 that no longer plays back the same can say why (decision D-081). Bump it with every
 change that moves a golden (``tests/test_match.py`` will not re-record the goldens
-otherwise). 2: the regrab guard (D-081); 1, or none in the file: anything before."""
+otherwise). 3: the four newest fighters' fixes (D-086); 2: the regrab guard (D-081); 1, or
+none in the file: anything before."""
 
 type Tick = tuple[InputFrame, ...]
 """One tick's input: a frame per player, in player order."""

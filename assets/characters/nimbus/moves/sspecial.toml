@@ -1,4 +1,4 @@
-# Nimbus: Raincloud, a small cloud puffed out along the stick that hangs and drips on whoever is under it
+# Nimbus: Raincloud, a small cloud puffed out along the stick that hangs and drips chip damage on whoever is under it
 # Frames are 1-indexed and ranges are inclusive. Units: world units, frames, percent.
 id = "sspecial"
 name = "Raincloud"
@@ -25,3 +25,4 @@ reflectable = false
   angle = 80
   fkb = 20
   rehit = 30                 # a drip every half second
+  flinch = false             # rain only soaks: chip that stuns nobody, so it sets nothing up (D-086)

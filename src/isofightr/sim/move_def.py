@@ -106,6 +106,10 @@ class HitboxDef:
     field: FieldDef | None = None
     """Ground it slows while it is out (projectile hitboxes and bursts only, D-084). A
     hitbox with a field and ``hits = []`` never strikes: it only slows."""
+    flinch: bool = True
+    """Whether a hit stuns its victim. ``flinch = false`` in data is chip damage alone: no
+    launch, no hitstun and no hitlag on either side, so nothing can follow it (decision
+    D-086: Nimbus's rain, which otherwise set up Static Nap whatever the victim did)."""
     sweet: bool = False
     """Its window's sweetspot: derived when the move loads, never written in data (decision
     D-068; only presentation reads it, through ``HitEvent.sweet``)."""

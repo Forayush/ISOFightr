@@ -209,8 +209,10 @@ def _apply_hits(match: Match, found: list[_Hit]) -> None:
             attacker.move_connected = True
             push_stale(attacker.stale_queue, attacker.move_id)
 
-        hitlag = kb_math.hitlag_frames(
-            damage, definition.hitlag_mult, definition.effect, full_charge
+        hitlag = (
+            kb_math.hitlag_frames(damage, definition.hitlag_mult, definition.effect, full_charge)
+            if definition.flinch
+            else 0
         )
         attacker.hitlag = max(attacker.hitlag, hitlag)
         target.hitlag = max(target.hitlag, hitlag)
@@ -282,6 +284,8 @@ def strike(
         rate,
     )
     target.last_knockback = knockback
+    if not definition.flinch:
+        return knockback  # chip damage: no launch (decision D-086)
     move = target.move
     threshold = None if move is None else move.armor_threshold(target.state_frame)
     if threshold is not None and knockback < threshold:
