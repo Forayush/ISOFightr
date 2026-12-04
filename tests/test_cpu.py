@@ -10,7 +10,7 @@ from dataclasses import fields
 
 import pytest
 
-from helpers import place, run
+from helpers import make_match, place, run
 from isofightr import config
 from isofightr.ai.controller import CpuController
 from isofightr.ai.knowledge import Start, knowledge_for
@@ -27,6 +27,7 @@ from isofightr.sim.match import Match, MatchRules
 from isofightr.sim.math3d import Vec2, Vec3
 from isofightr.sim.replay import Recorder, play_back
 from isofightr.sim.states.base import change_state
+from isofightr.sim.states.interrupts import start_move
 
 CHARACTERS = ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple", "morse")
 FOUR = CHARACTERS[:4]
@@ -110,6 +111,19 @@ def test_move_knowledge_is_recorded_from_the_real_moves(character_id: str) -> No
     assert knowledge.jump_distance > 3.0
 
 
+def test_a_forward_tilt_chain_is_recorded_for_the_cpu_to_use() -> None:
+    """Volt's ftilt cancels into ftilt2; the CPU never used it before D-086 because only jab
+    chains were recorded."""
+    volt = load_character("volt")
+    chain = knowledge_for(volt).extra("ftilt_x2")
+    first = volt.moves["ftilt"].windows[0].frames
+    hit_frames = [frame.frame for frame in chain.hit_frames]
+    assert any(frame > first.last + 1 for frame in hit_frames), "ftilt2 came out and hit"
+    for other in ("rook", "bramble", "zephyr", "morse"):
+        names = [action.name for action in knowledge_for(load_character(other)).extras]
+        assert "ftilt_x2" not in names
+
+
 def test_only_mote_and_nimbus_have_a_projectile_long_enough_to_zone() -> None:
     zoners = [
         c
@@ -137,6 +151,8 @@ def test_routes_cross_lily_pads_through_the_middle() -> None:
 
 
 FLOES_CLOSE_THE_GAP = "frostpeak"
+CLOUD_SETTLES = 40
+"""Ticks for a CPU to let go of the shield it raised as the cloud was put out over it."""
 
 
 @pytest.mark.parametrize("character_id", list_character_ids())
@@ -262,6 +278,27 @@ def test_a_launched_cpu_holds_survival_di_toward_the_middle() -> None:
     assert cpu is not None
     frame = cpu.think(match)
     assert frame.move.y < -0.9, "across the launch (+x), on the side of the stage's middle"
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_a_cpu_under_a_raincloud_never_shields_it_and_goes_for_its_owner(seed: int) -> None:
+    """A trap that stays (Nimbus's Raincloud) is a zone to leave, not a shot to shield: CPUs
+    used to stand under one shielding its drips for its whole life (D-086)."""
+    match = make_match("final_plateau", ("nimbus", "rook"), seed=seed, stocks=None)
+    nimbus, rook = match.fighters
+    spot = match.stage.respawn
+    place(match, nimbus, spot.x - 2.5, spot.y, facing=Dir8.SE)
+    place(match, rook, spot.x, spot.y, facing=Dir8.NW)
+    cpu = CpuController(1, 9, seed, match.stage)
+    start_move(match, nimbus, "sspecial")
+    shielded_late = 0
+    for tick in range(150):
+        match.tick([NEUTRAL_INPUT, cpu.think(match)])
+        formed = any(projectile.alive for projectile in match.projectiles)
+        if formed and tick > CLOUD_SETTLES and rook.state in (StateId.SHIELD, StateId.SHIELD_STUN):
+            shielded_late += 1
+    assert shielded_late == 0
+    assert nimbus.damage > 0.0, "it went for Nimbus instead of standing under the cloud"
 
 
 def test_a_cpu_lets_its_shield_drop_once_the_threat_has_passed() -> None:

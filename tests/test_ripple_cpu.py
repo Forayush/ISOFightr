@@ -80,6 +80,33 @@ def test_ripples_cpu_erupts_a_puddle_its_target_stands_in(level: int) -> None:
     assert ripple.move_id == "dspecial", cpu.plan
 
 
+def test_ripples_cpu_lays_a_puddle_in_front_of_a_target_out_of_reach() -> None:
+    """Before D-086 Ripple's CPU threw Tide Pool point blank as a 3% poke and hardly ever
+    made a puddle: now it lays one, from range, where the target has to cross it."""
+    match, ripple, rook = duel(gap=6.5)
+    cpu = CpuController(0, 9, 3, GRID)
+    for _ in range(60):
+        frame = cpu.think(match, observe(match))
+        match.tick([frame, NEUTRAL_INPUT])
+        if ripple.state is StateId.ATTACK and ripple.move_id == "sspecial":
+            break
+    assert ripple.move_id == "sspecial", cpu.plan
+    for _ in range(80):
+        match.tick([NEUTRAL_INPUT, NEUTRAL_INPUT])
+    pools = [p for p in observe(match).projectiles if p.owner == 0 and p.field > 0.0]
+    assert pools, "the bubble became a puddle"
+    assert (pools[0].pos.xy - rook.pos.xy).length() <= pools[0].field + 2.0
+
+
+def test_ripples_cpu_never_throws_tide_pool_point_blank() -> None:
+    match, ripple, _ = duel(gap=1.2)
+    cpu = CpuController(0, 9, 3, GRID)
+    for _ in range(120):
+        frame = cpu.think(match, observe(match))
+        match.tick([frame, NEUTRAL_INPUT])
+        assert not (ripple.state is StateId.ATTACK and ripple.move_id == "sspecial"), cpu.plan
+
+
 def test_a_puddle_is_never_a_hit_to_shield() -> None:
     match, _, _ = duel(gap=7.5)
     pool = lay_pool(match)

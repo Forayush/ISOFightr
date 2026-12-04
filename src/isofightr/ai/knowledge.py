@@ -763,7 +763,8 @@ def _extra_recipes(
     character: CharacterDef,
 ) -> list[tuple[str, tuple[Step, ...], bool, Start, float]]:
     """(name, steps, aimable, start, charge) for the actions the M10 CPU never had: each
-    longer jab chain, each smash held to full charge, and the up special aimed straight up."""
+    longer jab chain, a forward tilt's chain, each smash held to full charge, and the up
+    special aimed straight up."""
     fwd = Stick.FORWARD
     attack, strong, special = Button.ATTACK, Button.STRONG, Button.SPECIAL
     recipes: list[tuple[str, tuple[Step, ...], bool, Start, float]] = []
@@ -779,6 +780,13 @@ def _extra_recipes(
         steps += [_f(frames=gap), _f(attack)] if gap > 0 else [_f(), _f(attack)]
         pressed += max(gap, 1) + 1
         recipes.append((f"jab_x{count}", tuple(steps), False, Start.GROUND, 1.0))
+    # A forward tilt with a cancel into a second one (Volt's ftilt2, D-086): the second
+    # press goes in on the first frame of the window, the stick still forward.
+    cancel = character.moves[character.moveset.ftilt].cancel
+    if cancel is not None:
+        gap = cancel.frames.first - 2
+        presses = (_f(attack, stick=fwd), _f(stick=fwd, frames=max(gap, 1)), _f(attack, stick=fwd))
+        recipes.append(("ftilt_x2", presses, True, Start.GROUND, 1.0))
     held = (
         ("fsmash", character.moveset.fsmash, {"stick": fwd}, True),
         ("usmash", character.moveset.usmash, {"vertical": VERTICAL_UP}, False),

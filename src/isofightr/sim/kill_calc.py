@@ -2,6 +2,8 @@
 
 Plan note "16 - Testing Debug and Tooling" (``kill_calc.py``). The attacker performs the move
 on a target standing in front of it that never touches the controls (no DI, no recovery).
+A move that only hits behind (every hitbox yaw 180, a back air) is done with the attacker's
+back to the target (D-086).
 A hit "kills" when the target crosses a side or top blast zone, or the bottom one while
 still in hitstun: falling off the stage afterwards does not count, since a real player would
 recover from that.
@@ -23,6 +25,17 @@ SETTLE_TICKS = 120
 """After this many ticks, a target standing idle again has clearly survived."""
 DEFAULT_GAP = 0.9
 """Distance between attacker and target, in units: inside the sweet spot of most moves."""
+BEHIND_YAW = 180.0
+"""A hitbox with this yaw strikes behind its owner."""
+HALF_TURN = 4
+"""Dir8 steps in a half turn."""
+
+
+def hits_behind(attacker: CharacterDef, move_id: str) -> bool:
+    """Whether every hitbox of the move strikes behind its owner (a back air)."""
+    move = attacker.moves[move_id]
+    boxes = [box for window in move.windows for box in window.hitboxes]
+    return bool(boxes) and all(box.yaw == BEHIND_YAW for box in boxes)
 
 
 def move_kills(
@@ -39,7 +52,8 @@ def move_kills(
     """Return whether ``move_id`` KOs a target at ``percent`` (see the module docstring).
 
     ``position`` is where the target stands (default: the stage's respawn point); the
-    attacker stands ``gap`` units behind it, facing it. ``static`` is the charge the attacker
+    attacker stands ``gap`` units behind it, facing it, or facing away for a move that only
+    hits behind (:func:`hits_behind`). ``static`` is the charge the attacker
     has stored before the move (decision D-083).
     """
     match = Match.create(stage, [attacker, target], rules=MatchRules(stocks=None))
@@ -51,7 +65,9 @@ def move_kills(
     victim.damage = percent
     behind = spot - facing.world * gap
     striker.pos = Vec3(behind.x, behind.y, top)
-    striker.facing = facing
+    striker.facing = (
+        Dir8((facing + HALF_TURN) % len(Dir8)) if hits_behind(attacker, move_id) else facing
+    )
     striker.static_charge = static
     start_move(match, striker, move_id)
 

@@ -529,6 +529,15 @@ CPU_PUDDLE_HEIGHT: Final[float] = 1.0
 CPU_ERUPT_VALUE: Final[float] = 14.0
 """What the CPU thinks a target caught by its own field's trigger is worth, before the
 hit's damage: about a punish's worth, since the target is slowed and cannot see it coming."""
+CPU_LAY_VALUE: Final[float] = 9.0
+"""What laying one of its own fields near the target is worth to the CPU (decision D-086):
+less than a clean hit, more than the least a free target is worth acting on."""
+CPU_LAY_SLACK: Final[float] = 1.0
+"""A field is only laid this far beyond the target's strike reach."""
+CPU_LAY_REACH: Final[float] = 1.5
+"""A field is laid where it forms within its radius plus this of the target."""
+CPU_LAY_EDGE: Final[float] = 0.6
+"""Best of all, a field forms with its edge this far in front of the target."""
 CPU_ERUPT_SHARE: Final[float] = 0.6
 """A target counts as caught when its predicted place, plus this share of the doubt in it,
 is within the trigger's reach of a field on the frame the trigger's projectile appears."""

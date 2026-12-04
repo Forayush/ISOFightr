@@ -63,6 +63,7 @@ from isofightr.sim.input_frame import (
     VERTICAL_NONE,
     VERTICAL_UP,
     Button,
+    Dir8,
     InputFrame,
     facing_from_move,
 )
@@ -905,6 +906,12 @@ class CpuController:
             if safer is not None:
                 self.plan = Plan("space", "hazard")
                 return self._move_toward(me, safer)
+        traps = crowd.lingering(world.projectiles, me)
+        if traps:
+            out = self._out_of_hazards(me, self._move_goal, traps)
+            if out is not None:
+                self.plan = Plan("space", "trap")  # walk out from under a cloud (D-086)
+                return self._move_toward(me, out)
         if self.level.can(config.CPU_SKILL_PUDDLES):
             pools = crowd.puddles(world.projectiles, me)
             drier = self._out_of_hazards(me, self._move_goal, pools) if pools else None
@@ -1056,10 +1063,15 @@ class CpuController:
         # Against a free target a candidate must be clearly worth it: a marginal run-up into
         # an opponent that may already be moving is how a CPU gets itself punished. (The M10
         # rule skipped decisions on a dice roll instead.)
-        erupt = self._erupt(reading)
-        if erupt is not None:
-            found.append(erupt)
-            found.sort(key=lambda c: -c.value)
+        layer = self._field_layer()
+        if layer is not None:
+            # Laying a field is not a hit: thrown point blank it is a slow 3% poke that is
+            # hit out before it leaves (D-086). It is only weighed as a puddle (_lay).
+            found = [c for c in found if c.action.move_id != layer]
+        for extra in (self._erupt(reading), self._lay(reading)):
+            if extra is not None:
+                found.append(extra)
+        found.sort(key=lambda c: -c.value)
         least = config.CPU_ACT_VALUE if reading.track.locked else config.CPU_FREE_ACT_VALUE
         return intercept.choose(found, self.level.temperature, self.rng.random(), least)
 
@@ -1093,6 +1105,71 @@ class CpuController:
         chance = 1.0
         value = (0.0 if shielding else shot.hitbox.damage + config.CPU_ERUPT_VALUE) * chance
         return intercept.Candidate(action, me.facing.world, frame, chance, value, hit=chance)
+
+    def _field_layer(self) -> str | None:
+        """The move that lays its fields (Ripple's Tide Pool, D-084): the first special
+        whose projectile carries a field. ``None`` for a character without one."""
+        character = self.characters[self.player]
+        for move_id in character.moveset.all_ids():
+            move = character.moves[move_id]
+            for shot in move.projectiles:
+                for box in (shot.hitbox, shot.burst):
+                    if box is not None and box.field is not None:
+                        return move_id
+        return None
+
+    def _lay(self, reading: intercept.Reading) -> intercept.Candidate | None:
+        """Laying a field where the target will have to cross it (decision D-086): from
+        outside the target's reach, on solid ground, near the target, while the CPU has
+        fewer out than the move allows. The recording knows where the field forms on a flat
+        arena; the eight aims are tried against the real stage."""
+        layer = self._field_layer()
+        me, target = reading.me, reading.target
+        if layer is None or not me.grounded or not target.in_play:
+            return None
+        move = self.characters[self.player].moves[layer]
+        shot = move.projectiles[0]
+        field = shot.burst if shot.burst is not None and shot.burst.field else shot.hitbox
+        if field.field is None:
+            return None
+        mine = [
+            p for p in self._seen().projectiles if p.owner == self.player and p.move_id == layer
+        ]
+        if shot.max_per_owner and len(mine) >= shot.max_per_owner:
+            return None
+        wet = target.hurtbox.radius
+        if any((p.pos.xy - target.pos.xy).length() <= p.field + wet for p in mine if p.field):
+            return None  # the target already stands in one: set it off instead (_erupt)
+        if (
+            target.pos.xy - me.pos.xy
+        ).length() <= reading.theirs.strike_reach + config.CPU_LAY_SLACK:
+            return None  # inside its reach the long throw is a free punish
+        knowledge = self.knowledge[self.player]
+        action = next(
+            (a for a in knowledge.actions if a.move_id == layer and a.start is Start.GROUND), None
+        )
+        if action is None or not action.hit_frames:
+            return None
+        local = action.hit_frames[-1].spheres[0].centre  # the field, where it forms
+        best: tuple[float, Vec2] | None = None
+        for direction in Dir8:
+            aim = direction.world
+            spot = me.pos.xy + _rotate(local, aim).xy
+            floor = ground_below(self.live, spot.x, spot.y, me.pos.z + config.CPU_STEP_HEIGHT)
+            if floor is None or abs(floor - me.pos.z) > config.CPU_STEP_HEIGHT:
+                continue  # it would fall off the stage or land out of play
+            gap = (spot - target.pos.xy).length()
+            if gap > field.field.radius + config.CPU_LAY_REACH:
+                continue
+            # Best just in front of the target, which then has to cross it: a bubble that
+            # comes down on the target is shielded or spent on a 3% hit, and leaves no puddle.
+            miss = abs(gap - field.field.radius - config.CPU_LAY_EDGE)
+            if best is None or miss < best[0]:
+                best = (miss, aim)
+        if best is None:
+            return None
+        frame = action.hit_frames[-1].frame
+        return intercept.Candidate(action, best[1], frame, 1.0, config.CPU_LAY_VALUE, hit=0.0)
 
     def _flavour(self, candidate: intercept.Candidate, target: int | None = None) -> float:
         """What its style, its target's habits and its own recent moves add to a
@@ -1349,6 +1426,8 @@ class CpuController:
         for projectile in seen.projectiles:
             if projectile.owner == self.player or projectile.field > 0.0:
                 continue  # a field (a puddle, D-084) never hits: it is no threat
+            if crowd.lingers(projectile):
+                continue  # a trap that stays is a zone to walk out of, not to shield (D-086)
             for frame in range(1, horizon + 1):
                 t = frame + delay
                 centre = projectile.pos + projectile.vel * t

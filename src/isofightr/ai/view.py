@@ -129,6 +129,8 @@ class ProjectileView:
     field: float = 0.0
     """The radius of the field it lays on the ground now (a puddle, decision D-084); 0 for
     anything that is not a field yet."""
+    frames_left: int = 0
+    """Frames before it is gone (D-086: a trap that outlasts a threat is a zone to leave)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -305,6 +307,7 @@ def observe(match: Match) -> WorldView:
                 reflectable=projectile.definition.reflectable,
                 trap=projectile.definition.speed == 0.0 and projectile.definition.rise == 0.0,
                 field=_field_radius(projectile),
+                frames_left=max(projectile.lifetime - projectile.age, 0),
             )
             for projectile in match.projectiles
             if projectile.alive

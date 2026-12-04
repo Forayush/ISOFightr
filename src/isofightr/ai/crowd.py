@@ -137,6 +137,41 @@ def puddles(projectiles: Sequence[ProjectileView], me: FighterView) -> list[Haza
     return zones
 
 
+def lingers(projectile: ProjectileView) -> bool:
+    """Whether a projectile is a trap that stays (a hanging cloud, a glyph): it never comes
+    at anyone, so the CPU walks out of it instead of shielding it (decision D-086). A short
+    trap (a geyser rising) is still a hit on its way."""
+    return projectile.trap and projectile.frames_left > config.CPU_THREAT_FRAMES
+
+
+def lingering(projectiles: Sequence[ProjectileView], me: FighterView) -> list[HazardView]:
+    """The traps an opponent of ``me`` has left that stay (:func:`lingers`), as zones to keep
+    out of. A zone reaches from where ``me``'s feet would put its hurtbox's top at the trap's
+    bottom to where its feet would touch the trap's top, so a cloud at head height counts."""
+    zones = []
+    for projectile in projectiles:
+        if not lingers(projectile) or projectile.owner == me.index:
+            continue
+        if me.team >= 0 and projectile.team == me.team:
+            continue
+        bottom = projectile.pos.z - projectile.radius - me.hurtbox.z1
+        zones.append(
+            HazardView(
+                index=-1,
+                kind="trap",
+                pos=Vec3(projectile.pos.x, projectile.pos.y, bottom),
+                radius=projectile.radius + me.hurtbox.radius,
+                height=projectile.pos.z + projectile.radius - bottom,
+                phase="active",
+                frames_to_active=0,
+                frames_left=projectile.frames_left,
+                hits=True,
+                push=ZERO3,
+            )
+        )
+    return zones
+
+
 def clear_of(point: Vec3, zones: Sequence[HazardView]) -> Vec3 | None:
     """``point`` moved straight out of any danger zone it is in (``None`` if it is in none);
     the height is left for the caller to find ground at."""

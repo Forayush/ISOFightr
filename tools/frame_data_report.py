@@ -68,7 +68,7 @@ def move_row(character: CharacterDef, move: MoveDef, stage: Stage) -> str:
         "" if startup is None else str(startup),
         ", ".join(part for part in (active, *notes) if part),
         str(move.faf),
-        str(move.landing_lag) if move.autocancel else "",
+        str(move.landing_lag) if move.landing_lag else "",
         damage,
         growth,
         angle,
