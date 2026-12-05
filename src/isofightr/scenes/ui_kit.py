@@ -149,7 +149,7 @@ class Sampler:
 class UiKitView(MenuView):
     """Shows the kit. The stick, keys or mouse move the cursor; confirm presses a widget."""
 
-    surface = theme.STONE
+    carved = True
 
     def __init__(self, pixel_buffer: PixelBuffer, flow: GameFlow) -> None:
         """Lay everything out."""

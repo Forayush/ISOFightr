@@ -119,8 +119,10 @@ def test_a_counter_flashes_only_as_long_as_a_hit() -> None:
 def test_every_stage_names_a_dust_the_art_knows() -> None:
     from isofightr.data.stage_loader import list_stage_ids, load_stage
     from isofightr.scenes.menu_world_model import load_isle
+    from isofightr.ui.palettes import PALETTES
 
-    stages = [load_stage(stage_id) for stage_id in list_stage_ids()] + [load_isle()]
+    isles = [load_isle(palette.isle) for palette in PALETTES.values()]
+    stages = [load_stage(stage_id) for stage_id in list_stage_ids()] + isles
     for stage in stages:
         assert stage.dust in vfx_art.DUST_RAMPS, stage.id
     ramps = [{colour[:3] for colour in ramp} for ramp in vfx_art.DUST_RAMPS.values()]

@@ -816,7 +816,7 @@ class Stepper:
         self._focused = focused
         width, height = self.rect.width, self.rect.height
         surface = self.surface
-        if surface is theme.STONE:
+        if surface.menu:
             self._body.show(
                 ("stepper-well", width, height, focused, surface.name),
                 lambda: kit_art.well(width, height, surface, focused),

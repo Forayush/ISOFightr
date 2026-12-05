@@ -187,7 +187,11 @@ def test_frostpeak_is_excused_from_the_colours_rule_and_from_nothing_else() -> N
     its mountains may share them; they still have to be flat and near the sky's colour."""
     from isofightr.data.backdrop_rules import EXCUSED
 
-    assert EXCUSED == {"frostpeak": ("colours",), "dune_bazaar": ("haze",)}
+    assert EXCUSED == {
+        "frostpeak": ("colours",),
+        "dune_bazaar": ("haze",),
+        "isle_frost": ("colours",),  # the Frost palette's menu island (D-088): the same case
+    }
     reports = check_stage(load_stage("frostpeak"))
     peaks = [each for each in reports if "peaks" in each.image]
     assert len(peaks) == 2 and all(each.excused == ("colours",) for each in peaks)

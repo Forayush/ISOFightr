@@ -69,16 +69,22 @@ PLATE_TAG: Final[int] = 13
 
 
 def podium_plate(
-    width: int, height: int, ramp: Ramp, ready: bool = False, taken: bool = True
+    width: int,
+    height: int,
+    ramp: Ramp,
+    ready: bool = False,
+    taken: bool = True,
+    surface: theme.Surface = theme.STONE,
 ) -> Image.Image:
-    """Return the plate under a fighter's spot at the ring (decision D-072): a stone block
-    with a tag bar in the player's colours along its top, three leaning stripes at the bar's
-    right end; its outline gold once the player is ready. An open slot is the same in
-    greys."""
+    """Return the plate under a fighter's spot at the ring (decision D-072): a block of the
+    menus' ``surface`` with a tag bar in the player's colours along its top, three leaning
+    stripes at the bar's right end; its outline gold once the player is ready. An open slot
+    is the same in greys."""
     light, base, dark, deep = ramp
-    outline = theme.GOLD if ready else theme.INK
-    face = theme.STONE.face if taken else theme.FOG
-    image = kit_art.block(width, height, (face, theme.WHITE, dark, outline), theme.LIP)
+    outline = theme.GOLD if ready else surface.outline
+    open_face = theme.SLATE if surface.shadow else theme.FOG
+    face = surface.face if taken else open_face
+    image = kit_art.block(width, height, (face, surface.light, dark, outline), theme.LIP)
     pixels = image.load()
     assert pixels is not None
     for y in range(1, PLATE_TAG + 1):

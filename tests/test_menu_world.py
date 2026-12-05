@@ -13,12 +13,14 @@ from isofightr.data.character_loader import list_character_ids
 from isofightr.data.paths import ASSETS_DIR
 from isofightr.data.sprite_sheet import load_sprite_set
 from isofightr.data.stage_loader import list_stage_ids
+from isofightr.data.tileset_art import load_tileset_art
 from isofightr.render.backdrop import MOODS, PAINTERS
 from isofightr.scenes.menu_world_model import (
     DROP_HEIGHT,
     DROP_TICKS,
     GLIDE_TICKS,
     ISLE_DIR,
+    ISLE_ID,
     LAND_TICKS,
     READY_TICKS,
     REST_ZOOMS,
@@ -31,43 +33,87 @@ from isofightr.scenes.menu_world_model import (
     Pose,
     StandIn,
     camera_at,
+    isle_dir,
     load_isle,
     rest_pose,
     ring_look,
     ring_pose,
     screen_point,
 )
+from isofightr.ui.palettes import PALETTES
 
-TALL_PROPS = {"arch", "arch_broken", "arch_broken_r", "column", "cypress", "banner", "support"}
-"""Props tall enough to cover a fighter standing behind them."""
+ISLES = [palette.isle for palette in PALETTES.values()]
+"""Every island the menus can stand on: one per menu palette (D-072, D-088)."""
+PAINTED = {
+    "isle": ("cloud_sea", "day", 21),
+    "isle_ember": ("volcano", "ember", 23),
+    "isle_frost": ("peaks", "dawn", 25),
+    "isle_neon": ("city", "glow", 27),
+    "isle_grove": ("grove", "mist", 29),
+}
+"""Each island's backdrop: painter, mood and seed (``tools/build_backdrop.py``)."""
+TALL_PIXELS = 30
+"""A prop whose picture rises more than this above its foot is tall enough to cover a
+fighter standing behind it (on the Isle: the arches, columns, cypresses and banners)."""
 FIGHTER_HALF_WIDTH = 0.75
 """Half the width of the widest fighter, in tiles (Bramble), with a little room."""
 
 
-def test_the_isle_is_a_stage_nobody_can_pick() -> None:
-    isle = load_isle()
-    assert isle.id == "isle"
-    assert "isle" not in list_stage_ids()
+def test_every_palette_has_an_island_and_every_island_a_painter() -> None:
+    assert ISLES[0] == ISLE_ID, "the first palette is the Isle the menus always had"
+    assert set(PAINTED) == set(ISLES)
+    for isle in ISLES:
+        assert (isle_dir(isle) / "stage.toml").is_file(), isle
+
+
+@pytest.mark.parametrize("isle_id", ISLES)
+def test_an_isle_is_a_stage_nobody_can_pick(isle_id: str) -> None:
+    isle = load_isle(isle_id)
+    assert isle.id == isle_id
+    assert isle_id not in list_stage_ids()
     assert not isle.soft_platforms and not isle.hazards, "nothing on it moves or hurts"
+    assert not isle.has_mechanics
 
 
-def test_the_isles_backdrop_stays_behind_it() -> None:
-    reports = check_stage(load_isle(), stages_dir=ASSETS_DIR / "ui")
+@pytest.mark.parametrize("isle_id", ISLES[1:])
+def test_every_isle_is_the_isle_in_other_dress(isle_id: str) -> None:
+    """The stations, the ring and the plaza are where they always are whatever the palette:
+    only the tiles, props and backdrop change."""
+    isle, home = load_isle(isle_id), load_isle()
+    tops = [[None if cell is None else cell.top for cell in row] for row in isle.cells]
+    assert tops == [[None if cell is None else cell.top for cell in row] for row in home.cells]
+    assert all(
+        cell is None or (cell.traction, cell.bounce) == (1.0, 0.0)
+        for row in isle.cells
+        for cell in row
+    ), "plain ground: the strollers walk it as they walk the Isle"
+    assert (isle.spawns, isle.respawn) == (home.spawns, home.respawn)
+    assert (isle.blast_zone, isle.camera_bounds) == (home.blast_zone, home.camera_bounds)
+
+
+@pytest.mark.parametrize("isle_id", ISLES)
+def test_the_isles_backdrop_stays_behind_it(isle_id: str) -> None:
+    reports = check_stage(load_isle(isle_id), stages_dir=ASSETS_DIR / "ui")
     assert reports and reports[0].sky
     assert not failures(reports)
 
 
-def test_the_isles_backdrop_is_what_its_painter_draws() -> None:
-    layers = PAINTERS["cloud_sea"](MOODS["day"], 21)
-    assert list(layers) == [layer.image for layer in load_isle().backgrounds]
+@pytest.mark.parametrize("isle_id", ISLES)
+def test_the_isles_backdrop_is_what_its_painter_draws(isle_id: str) -> None:
+    painter, mood, seed = PAINTED[isle_id]
+    layers = PAINTERS[painter](MOODS[mood], seed)
+    folder = isle_dir(isle_id)
+    assert list(layers) == [layer.image for layer in load_isle(isle_id).backgrounds]
     for name, image in layers.items():
-        committed = Image.open(ISLE_DIR / name).convert("RGBA")
+        committed = Image.open(folder / name).convert("RGBA")
         assert committed.tobytes() == image.convert("RGBA").tobytes(), name
-    assert {path.name for path in ISLE_DIR.glob("bg_*.png")} == set(layers)
+    assert {path.name for path in folder.glob("bg_*.png")} == set(layers)
+    assert isle_dir(ISLE_ID) == ISLE_DIR
 
 
-def test_the_ring_is_a_row_across_the_screen_on_solid_ground() -> None:
-    isle = load_isle()
+@pytest.mark.parametrize("isle_id", ISLES)
+def test_the_ring_is_a_row_across_the_screen_on_solid_ground(isle_id: str) -> None:
+    isle = load_isle(isle_id)
     assert len(RING_SPOTS) == 4
     for x, y in RING_SPOTS:
         assert x + y == pytest.approx(RING_LINE), "side by side on screen"
@@ -80,19 +126,28 @@ def test_the_ring_is_a_row_across_the_screen_on_solid_ground() -> None:
     assert len({screen_point(pose, x, y)[1] for x, y in RING_SPOTS}) == 1
 
 
-def test_no_tall_prop_stands_in_front_of_a_ring_spot() -> None:
-    isle = load_isle()
+@pytest.mark.parametrize("isle_id", ISLES)
+def test_no_tall_prop_stands_in_front_of_a_ring_spot(isle_id: str) -> None:
+    isle = load_isle(isle_id)
+    art = load_tileset_art(isle.tileset)
+    assert art is not None
+    tall = 0
     for prop in isle.props:
-        if prop.sprite not in TALL_PROPS:
+        picture = art.prop(prop.sprite)
+        assert picture is not None, f"{prop.sprite} has no picture"
+        if picture.pivot_y <= TALL_PIXELS:
             continue
+        tall += 1
         for x, y in RING_SPOTS:
             in_front = prop.x + prop.y > x + y
             same_column = abs((prop.x - prop.y) - (x - y)) < 2 * FIGHTER_HALF_WIDTH
             assert not (in_front and same_column), f"{prop.sprite} covers the spot at {x}, {y}"
+    assert tall, "the check found tall props to check"
 
 
-def test_the_workshop_spot_and_the_plaza_are_open_ground() -> None:
-    isle = load_isle()
+@pytest.mark.parametrize("isle_id", ISLES)
+def test_the_workshop_spot_and_the_plaza_are_open_ground(isle_id: str) -> None:
+    isle = load_isle(isle_id)
     assert isle.surface_top(*WORKSHOP_SPOT) == 0.0
     for depth in (0.0, 0.5, 1.0):
         for across in (0.0, 0.5, 1.0):

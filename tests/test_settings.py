@@ -60,6 +60,7 @@ def test_settings_survive_the_file_exactly(tmp_path: Path) -> None:
         reduce_flashing=True,
         depth_aids="strong",
         hit_effects="minimal",
+        ui_palette="neon",
         slot_devices=("pad:1", "keyboard:solo", "", "pad:0"),
     ).with_pad(1, PAD_LAYOUTS[PRESET_BUMPERS])
     path = tmp_path / "nested" / "settings.toml"
@@ -75,6 +76,7 @@ def test_settings_survive_the_file_exactly(tmp_path: Path) -> None:
         "reduce_flashing": True,
         "depth_aids": "strong",
         "hit_effects": "minimal",
+        "ui_palette": "neon",
     }
     assert parsed["keyboard"]["solo"]["attack"] == "F"
     assert to_toml(settings) == path.read_text(encoding="utf-8")
@@ -93,6 +95,23 @@ def test_the_hit_effects_setting_is_saved_and_a_bad_value_falls_back(tmp_path: P
     assert from_data({"video": {"hit_effects": "loud"}}).hit_effects == "full"
     assert from_data({"video": {"hit_effects": 2}}).hit_effects == "full"
     assert from_data({}).hit_effects == "full", "a file from before the setting"
+
+
+def test_the_menu_palette_is_saved_and_a_bad_value_falls_back(tmp_path: Path) -> None:
+    """Decision D-088: "Menu palette" is Sky (the menus as M21 built them) unless the file
+    names another the game knows; a file from before the setting gives Sky."""
+    from isofightr.settings import UI_PALETTE_SKY, UI_PALETTES
+
+    assert UI_PALETTES == ("sky", "ember", "frost", "neon", "grove")
+    assert Settings().ui_palette == UI_PALETTE_SKY == "sky"
+    path = tmp_path / "settings.toml"
+    for value in UI_PALETTES:
+        save_settings(path, from_data({"video": {"ui_palette": value}}))
+        assert load_settings(path).ui_palette == value
+    assert from_data({"video": {"ui_palette": "plaid"}}).ui_palette == "sky"
+    assert from_data({"video": {"ui_palette": 3}}).ui_palette == "sky"
+    assert from_data({"video": {"ui_palette": "Neon"}}).ui_palette == "sky", "names are exact"
+    assert from_data({}).ui_palette == "sky", "a file from before the setting"
 
 
 def test_a_missing_or_broken_file_gives_the_defaults(tmp_path: Path) -> None:

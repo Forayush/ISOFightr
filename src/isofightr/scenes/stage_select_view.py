@@ -87,7 +87,7 @@ class StageSelectView(MenuView):
     station = "ring"
     """The Isle is not drawn here (the stage is); the camera waits at the ring for the way
     back to character select."""
-    surface = theme.STONE
+    carved = True
 
     def __init__(self, pixel_buffer: PixelBuffer, flow: GameFlow, setup: MatchSetup) -> None:
         """Draw every stage's picture (once a session), lay out the strip, and put the
@@ -244,20 +244,21 @@ class StageSelectView(MenuView):
         widths = [theme.ICON_SIZE + 3 * theme.GAP + text_width(text) for text in texts]
         left = NATIVE_W - theme.MARGIN - sum(widths) - CHIP_GAP * (len(widths) - 1)
         bottom = NATIVE_H - theme.HEADER_HEIGHT + (theme.HEADER_HEIGHT - CHIP_HEIGHT) // 2
+        surface = self.surface
         for text, width in zip(texts, widths, strict=True):
             first = text.split()[0]
             icon = CHIP_ICONS.get(first, "burst")
             rect = Rect(left, bottom, width, CHIP_HEIGHT)
             chip = Picture(self.ui, rect)
             chip.show(
-                ("stage-chip", width, CHIP_HEIGHT),
-                lambda width=width: kit_art.block_button(width, CHIP_HEIGHT, surface=theme.STONE),
+                ("stage-chip", width, CHIP_HEIGHT, surface.name),
+                lambda width=width: kit_art.block_button(width, CHIP_HEIGHT, surface=surface),
             )
             self.chips.append(chip)
-            self.ui.icon(icon, left + theme.GAP, bottom + theme.LIP + 1, theme.INK)
+            self.ui.icon(icon, left + theme.GAP, bottom + theme.LIP + 1, surface.text)
             self.ui.write(
                 text, left + theme.ICON_SIZE + 2 * theme.GAP, bottom + theme.LIP,
-                TextSize.BODY, theme.INK, shadow=False,
+                TextSize.BODY, surface.text, shadow=False,
             )  # fmt: skip
             left += width + CHIP_GAP
 

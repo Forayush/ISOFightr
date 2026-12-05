@@ -387,12 +387,14 @@ def look_colours(look: Look, surface: theme.Surface) -> BlockColours:
         return (theme.CRIMSON, theme.RED, theme.MAROON, theme.INK)
     if look is Look.LIT:
         return (theme.AQUA, theme.MINT, theme.TEAL, theme.INK)
+    # A dark surface (one whose text has the ink shadow) gets dark caution and disabled
+    # blocks; a pale one, pale blocks.
     if look is Look.CAUTION:
-        if surface is theme.STONE:
+        if not surface.shadow:
             return (surface.button, surface.button_light, surface.button_lip, theme.CRIMSON)
         return (theme.INK, theme.SLATE, theme.MAROON, theme.CRIMSON)
     if look is Look.DISABLED:
-        if surface is theme.STONE:
+        if not surface.shadow:
             return (theme.MIST, theme.FOG, theme.DUST, theme.ASH)
         return (theme.SLATE, theme.ASH, theme.INK, theme.INK)
     return (surface.button, surface.button_light, surface.button_lip, surface.outline)
@@ -455,8 +457,8 @@ def toggle_block(
     if on:
         colours: BlockColours = (theme.MINT, theme.WHITE, theme.AQUA, outline)
         return _lifted(width, height, colours, 0, theme.SMALL_CORNER, TILE_CORNERS)
-    face = theme.MIST if surface is theme.STONE else theme.SLATE
-    lip = theme.DUST if surface is theme.STONE else theme.INK
+    face = theme.SLATE if surface.shadow else theme.MIST
+    lip = theme.INK if surface.shadow else theme.DUST
     return _lifted(
         width, height, (face, face, lip, outline), lift_of(Look.NORMAL, True),
         theme.SMALL_CORNER, TILE_CORNERS,
@@ -475,7 +477,7 @@ def row_strip(
 
 def toggle_text(on: bool, surface: theme.Surface) -> Rgb:
     """Return the colour of the word on a block switch."""
-    if on or surface is theme.STONE:
+    if on or not surface.shadow:
         return theme.INK
     return theme.MIST
 

@@ -68,10 +68,23 @@ class TickedView(arcade.View):
         self._wipe_start = self.tick_count - (0 if closing else wipe.CLOSE_TICKS)
         self.fade_ticks = 0
 
+    def carry_wipe(self, other: "TickedView") -> None:
+        """Open this scene under the cloud wipe another scene is still running: the cloud
+        goes on rising from where it is, over the frame already put aside."""
+        assert other._wipe_start is not None
+        self._wipe_start = self.tick_count - (other.tick_count - other._wipe_start)
+        self.fade_ticks = 0
+
     @property
     def wiping(self) -> bool:
         """Whether the cloud wipe is still on screen."""
         return self._wipe_start is not None and wipe.running(self.tick_count - self._wipe_start)
+
+    @property
+    def showing_old(self) -> bool:
+        """Whether the cloud wipe still shows the scene that ended: the cloud has not yet
+        covered the screen, so nothing of this scene is seen."""
+        return self._wipe_start is not None and wipe.shows_old(self.tick_count - self._wipe_start)
 
     def _draw_wipe(self) -> None:
         assert self._wipe_start is not None

@@ -1,0 +1,162 @@
+# The Neon Isle: the island the menus are drawn on when the Neon palette is
+# chosen (Options > Display > Menu palette). Like the Isle (assets/ui/isle/stage.toml) it is a
+# real stage that nobody fights on, outside assets/stages/. It keeps the Isle's grid, spawns,
+# blast zone and camera, so the menus' stations, the ring and the plaza are where they always
+# are; only its dress is the neon tileset's.
+id = "isle_neon"
+display_name = "The Neon Isle"
+description = "Where the fighters wait between matches, on the roofs."
+tileset = "neon"
+dust = "stone"
+
+# The grid is top-down in WORLD space (row = world y, column = world x), as on the Isle.
+grid = """
+...gggggggg...
+..gmmmmmmmmg..
+.gmMMMMMMMImg.
+gmMMMMMMMIIImg
+gmMMMMMMIIIMmg
+gmMMMMMIIIMMmg
+gmMMMMIIIMMMmg
+gmMMMIIIMMMMmg
+gmMMIIIMMMMMmg
+gmMIIIMMMMMMmg
+gmIIIMMMMMMMmg
+.gmIMMMMMMMmg.
+..gmmmmmmmmg..
+...gggggggg...
+"""
+
+[legend]
+"g" = { height = 0, tile = "panel" }   # the rim
+"m" = { height = 0, tile = "panel" }   # roof panels
+"M" = { height = 0, tile = "panel" }   # the plaza
+"I" = { height = 0, tile = "belt" }    # the ring: a band of grating
+
+[spawns]                     # where the strolling fighters start: a row across the plaza
+p1 = [7.25, 11.75]
+p2 = [8.75, 10.25]
+p3 = [10.25, 8.75]
+p4 = [11.75, 7.25]
+respawn = [9.5, 9.5]
+
+[blast_zone]
+side = 7.0
+top = 12.0
+bottom = -8.0
+
+[camera]
+bounds_margin = 4.0
+
+# Parallax backdrop: tools/build_backdrop.py isle_neon --theme city --mood glow
+# --seed 27 --out assets/ui/isle_neon
+[[background]]
+image = "bg_0_sky.png"
+parallax = 0.0
+
+[[background]]
+image = "bg_1_traffic.png"   # lights crossing the sky
+parallax = 0.02
+scroll = 0.25
+
+[[background]]
+image = "bg_2_far_towers.png"   # two frames: windows go on and off
+parallax = 0.08
+frames = 2
+frame_ticks = 50
+
+[[background]]
+image = "bg_3_near_towers.png"
+parallax = 0.2
+frames = 2
+frame_ticks = 37
+
+# Looks only (decision D-063): none of this collides or changes how the stage plays.
+
+[underside]
+depth = 3.0
+hang = ["cable", "lamp"]
+
+[ambient]
+kind = "sparks"
+count = 10
+front = 3
+
+# Tall props stand behind the ring or in the gaps between its four spots (x - y = -7.5, -2.5,
+# 2.5 and 7.5), never in front of a spot; nothing stands in the plaza.
+
+# The workshop, in the back corner.
+[[props]]
+sprite = "sign"
+at = [3.5, 3.5]
+period = 34
+
+# Either side of it.
+[[props]]
+sprite = "pole"
+at = [1.6, 5.4]
+[[props]]
+sprite = "pole"
+at = [5.4, 1.6]
+
+# Before it, smaller.
+[[props]]
+sprite = "vending"
+at = [2.5, 6.5]
+period = 45
+[[props]]
+sprite = "aircon"
+at = [6.5, 2.5]
+
+# Behind the ring, in the gaps either side of the middle two spots.
+[[props]]
+sprite = "antenna"
+at = [3.4, 8.4]
+period = 30
+[[props]]
+sprite = "antenna"
+at = [8.4, 3.4]
+period = 30
+phase = 15
+
+# The side corners, beyond the outer spots.
+[[props]]
+sprite = "pole"
+at = [0.5, 9.9]
+[[props]]
+sprite = "pole"
+at = [9.9, 0.5]
+
+# On the back rim, left of the workshop. Nothing tall in front of the plaza.
+[[props]]
+sprite = "crates"
+at = [1.2, 7.4]
+
+# The front rim: low things only.
+[[props]]
+sprite = "crates"
+at = [0.5, 5.5]
+[[props]]
+sprite = "aircon"
+at = [5.5, 0.5]
+[[props]]
+sprite = "crates"
+at = [11.5, 11.4]
+[[props]]
+sprite = "aircon"
+at = [13.4, 6.5]
+[[props]]
+sprite = "crates"
+at = [4.5, 12.5]
+[[props]]
+sprite = "crates"
+at = [12.5, 4.5]
+[[props]]
+sprite = "aircon"
+at = [12.6, 9.4]
+[[props]]
+sprite = "crates"
+at = [1.5, 8.5]
+[[props]]
+sprite = "aircon"
+at = [10.5, 12.5]

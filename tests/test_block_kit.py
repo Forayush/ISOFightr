@@ -61,6 +61,10 @@ def test_text_reads_on_its_surface(surface: theme.Surface) -> None:
     for role in ("text", "text_muted", "accent", "warning"):
         assert contrast(getattr(surface, role), surface.face) >= MIN_CONTRAST, role
     assert contrast(surface.text, surface.button) >= MIN_CONTRAST
+    if surface.menu:
+        # A main menu button's second line and a tab not on show (D-088: Ember's first
+        # buttons failed it). Over a match (the ink) nothing puts muted text on a button.
+        assert contrast(surface.text_muted, surface.button) >= MIN_CONTRAST
     assert contrast(surface.text, surface.well) >= MIN_CONTRAST
     assert contrast(surface.text_muted, surface.well) >= MIN_CONTRAST
     # The one faint role: text that is switched off. It must still be the faintest.
@@ -79,6 +83,45 @@ def test_the_stone_surface_is_light_and_the_ink_surface_dark() -> None:
     assert luminance(theme.STONE.face) > 0.5 > luminance(theme.INKED.face)
     assert not theme.STONE.shadow and theme.INKED.shadow, "only light text has the ink shadow"
     assert theme.STONE.face[3] == 255, "a menu slab is solid: the bright world must not show"
+
+
+@pytest.mark.parametrize("surface", theme.MENU_SURFACES, ids=lambda surface: surface.name)
+def test_a_name_in_a_players_colour_reads_on_every_menu_surface(surface: theme.Surface) -> None:
+    """A team's name on character select is written in its colour (decision D-088)."""
+    for index in range(4):
+        ramp = theme.player_ramp(index)
+        shade = theme.shade_on(ramp, surface)
+        assert contrast(shade, surface.face) >= MIN_CONTRAST, index
+        assert shade in (*ramp, surface.text)
+    assert theme.contrast_ratio(theme.INK, theme.WHITE) == pytest.approx(
+        contrast(theme.INK, theme.WHITE)
+    ), "the theme measures as the tests do"
+    assert MIN_CONTRAST == theme.TEXT_CONTRAST
+
+
+@pytest.mark.parametrize("surface", theme.SURFACES, ids=lambda surface: surface.name)
+def test_a_surface_with_light_text_is_the_one_with_the_shadow(surface: theme.Surface) -> None:
+    """``shadow`` also says the surface is dark (decision D-088): caution buttons, switches
+    that are off and disabled keys are dark blocks on it."""
+    assert surface.shadow == (luminance(surface.text) > luminance(surface.face))
+
+
+def test_every_menu_palette_has_a_solid_surface_of_its_own() -> None:
+    """Decision D-088: one surface per palette, each named apart (picture keys carry the
+    name), solid, and only the ink of a match is not a menu surface."""
+    names = [surface.name for surface in theme.SURFACES]
+    assert len(set(names)) == len(names)
+    assert set(theme.MENU_SURFACES) == {s for s in theme.SURFACES if s.menu}
+    assert theme.INKED not in theme.MENU_SURFACES and theme.STONE in theme.MENU_SURFACES
+    for surface in theme.MENU_SURFACES:
+        assert surface.face[3] == 255 and surface.well[3] == 255, surface.name
+
+
+@pytest.mark.parametrize("surface", theme.SURFACES, ids=lambda surface: surface.name)
+def test_a_switch_that_is_off_says_so_legibly(surface: theme.Surface) -> None:
+    off = kit_art.toggle_block(40, 17, False, False, surface)
+    face = off.getpixel((20, 10))[:3]
+    assert contrast(kit_art.toggle_text(False, surface), face) >= MIN_CONTRAST
 
 
 # --- painters --------------------------------------------------------------------------------
@@ -142,7 +185,7 @@ def test_the_cursors_block_stands_higher_and_a_pressed_one_sinks() -> None:
     assert kit_art.face_span(22, sunk) == (1, 22 - theme.LIP)
 
 
-def test_a_caution_button_rests_quiet_on_both_surfaces() -> None:
+def test_a_caution_button_rests_quiet_on_every_surface() -> None:
     """D-070 kept: a button that overwrites things is the loudest thing only under the
     cursor."""
     for surface in theme.SURFACES:

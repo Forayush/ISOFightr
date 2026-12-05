@@ -33,6 +33,7 @@ from isofightr.settings import (
     KEYBOARD_SOLO,
     SCALES,
     SHAKE_STEPS,
+    UI_PALETTES,
     VOLUME_MAX,
     Settings,
 )
@@ -42,6 +43,7 @@ from isofightr.ui.focus import Rect
 from isofightr.ui.font import TextSize
 from isofightr.ui.hints import device_labels, fit_hint, is_pad
 from isofightr.ui.menu import MENU_SOUNDS, Menu, MenuAction, MenuInput, MenuItem
+from isofightr.ui.palettes import UiPalette, palette_named
 from isofightr.ui.pixel_text import GlyphAtlas
 from isofightr.ui.widgets import (
     Gauge,
@@ -55,6 +57,7 @@ from isofightr.ui.widgets import (
     add_panel,
     add_slab,
     icon_image,
+    icon_texture,
 )
 
 if TYPE_CHECKING:
@@ -87,14 +90,19 @@ LIST_HELP_HEIGHT = 18
 class MenuView(TickedView):
     """Base of the menu scenes: polls every device each tick and draws one UI layer."""
 
-    surface: ClassVar[theme.Surface] = theme.INKED
-    """What the scene's blocks are made of (decision D-072): a screen rebuilt in M21 is
-    ``theme.STONE``; one still to be rebuilt keeps the dark panels it was laid out for."""
+    carved: ClassVar[bool] = False
+    """Whether the scene is one of the screens rebuilt in M21 (decision D-072): its blocks
+    are then made of the menu palette's surface (decision D-088). A screen still to be
+    rebuilt keeps the dark ink panels it was laid out for."""
 
     def __init__(self, pixel_buffer: PixelBuffer, flow: GameFlow) -> None:
         """Create an empty scene with its own input devices."""
         super().__init__(pixel_buffer, flow.max_ticks)
         self.flow = flow
+        self.palette: UiPalette = palette_named(flow.settings.ui_palette)
+        """The menus' palette when the scene was built (a change rebuilds the scene)."""
+        self.surface: theme.Surface = self.palette.surface if self.carved else theme.INKED
+        """What the scene's blocks are made of."""
         self.hub = flow.hub()
         self.menu_input = MenuInput()
         self.ui = UiLayer(GlyphAtlas(), self.surface)
@@ -167,13 +175,14 @@ class MenuView(TickedView):
         if icon is not None and icon_image(icon) is not None:
             side = theme.ICON_SIZE + 6
             block = Rect(left, band.bottom + (band.height - side - theme.LIP) // 2, side, side)
+            surface = self.palette.surface
             self.ui.picture(
-                ("title-icon-block", side),
-                lambda: kit_art.block_button(side, side + theme.LIP, surface=theme.STONE),
+                ("title-icon-block", side, surface.name),
+                lambda: kit_art.block_button(side, side + theme.LIP, surface=surface),
                 block.left,
                 block.bottom,
             )
-            self.ui.icon(icon, block.left + 3, block.bottom + theme.LIP + 3, theme.INK)
+            self.ui.icon(icon, block.left + 3, block.bottom + theme.LIP + 3, surface.text)
             left += side + theme.GAP + 2
         caption = text.upper()
         title = logo.build_title(caption)
@@ -197,7 +206,7 @@ class MenuView(TickedView):
         self._footer_drop = drop
         if self._footer is None:
             strip = Rect(0, 0, NATIVE_W, theme.FOOTER_HEIGHT)
-            self._footer = PromptBar(self.ui, strip, theme.STONE)
+            self._footer = PromptBar(self.ui, strip, self.palette.surface)
             self._notice_band = self.ui.picture(
                 ("notice-band", NATIVE_W),
                 lambda: kit_art.filled(
@@ -227,7 +236,8 @@ class MenuView(TickedView):
         if notice:
             # A message: plain text, white on the red band for a warning, else in the
             # ledge's accent colour.
-            self._footer.set(notice, False, theme.WHITE if warning else theme.STONE.accent)
+            accent = self.palette.surface.accent
+            self._footer.set(notice, False, theme.WHITE if warning else accent)
             return
         labels = device_labels(self.flow.settings, self.active_device)
         width = NATIVE_W - 2 * theme.PAD
@@ -293,6 +303,10 @@ class MenuView(TickedView):
         """Start (or keep) the scene's music, and send the camera to the scene's station
         (with a soft whoosh when it sets off, unless the cloud covers the change)."""
         self.audio.play_music(self.music, self.music_loops)
+        if self.world.changing and self._wipe_start is None:
+            # A new palette's island waits to be built: open covered, so it is built
+            # under the cloud and never in plain sight (decision D-088).
+            self.start_wipe(from_kept=False)
         before = self.world.station
         self.world.go(self.station)
         if self.world.station is not before and not self.wiping:
@@ -307,6 +321,10 @@ class MenuView(TickedView):
         self.hub.end_tick()
         fired = self.menu_input.update([frames[device] for device in devices], extras)
         self.flow.menu_ticks += 1
+        if self.world.changing and not self.showing_old:
+            # A new palette's island, built while the cloud covers the screen (it takes
+            # a tenth of a second or more).
+            self.world.change()
         self.world.tick()
         if self._notice_ticks > 0:
             self._notice_ticks -= 1
@@ -389,7 +407,7 @@ class ListRows:
         self.strip_height = row_height
         self.row_height = row_height + LIST_ROW_GAP
         self.surface = layer.surface
-        stone = self.surface is theme.STONE
+        stone = self.surface.menu
         self.menu = menu
         self.bars = bars or {}
         self.danger = danger
@@ -399,13 +417,17 @@ class ListRows:
         self._switches: dict[str, Toggle] = {}
         self._gauges: dict[str, Gauge] = {}
         self._arrows: dict[str, Picture] = {}
+        self._icons: dict[int, tuple[arcade.Sprite, str]] = {}
+        """Each row's icon and its name: recoloured with the row (gold under the cursor)."""
         for index, item in enumerate(menu.items):
             rect = self.rect(index)
             self._strips.append(Picture(layer, rect))
             icon = (icons or {}).get(item.key)
             middle = rect.bottom + (rect.height - theme.ICON_SIZE) // 2
             if icon is not None:
-                layer.icon(icon, rect.left + theme.GAP, middle, self.surface.text_muted)
+                sprite = layer.icon(icon, rect.left + theme.GAP, middle, self.surface.text_muted)
+                if sprite is not None:
+                    self._icons[index] = (sprite, icon)
             box = Rect(rect.left + theme.ICON_SIZE + theme.GAP, rect.bottom, 200, rect.height)
             if stone:
                 label = layer.write_in(box, item.label, TextSize.TITLE, align="left", shadow=False)
@@ -445,7 +467,7 @@ class ListRows:
     def refresh(self) -> None:
         """Show the rows as the menu has them now."""
         surface = self.surface
-        stone = surface is theme.STONE
+        stone = surface.menu
         for index, item in enumerate(self.menu.items):
             focused = index == self.menu.cursor
             rect = self.rect(index)
@@ -476,6 +498,20 @@ class ListRows:
                 self._labels[index].color = theme.INK if focused else surface.text
             else:
                 self._labels[index].color = theme.FOCUS if focused else theme.TEXT
+            if index in self._icons:
+                # The icon goes with its row: ink on the gold strip under the cursor (a pale
+                # palette's muted text would vanish there, D-088), the caption's colour on a
+                # danger row, the surface's muted text at rest.
+                sprite, name = self._icons[index]
+                if danger and focused:
+                    tint = kit_art.look_text(look, surface)
+                elif stone and focused:
+                    tint = theme.INK
+                else:
+                    tint = surface.text_muted
+                texture = icon_texture(name, tint)
+                if texture is not None:
+                    sprite.texture = texture
             if item.key in self._arrows:
                 if stone:
                     color = theme.INK if focused else surface.text_muted
@@ -529,7 +565,7 @@ class MenuListView(MenuView):
         super().__init__(pixel_buffer, flow)
         self.menu = menu
         self.make_header(title, icon)
-        stone = self.surface is theme.STONE
+        stone = self.surface.menu
         row_height = self.row_height + LIST_ROW_GAP
         lip = theme.LIP if stone else 0
         height = len(menu.items) * row_height + 2 * theme.GAP + lip
@@ -538,7 +574,7 @@ class MenuListView(MenuView):
         left = (NATIVE_W - width) // 2 if self.list_left is None else self.list_left
         panel = Rect(left, top - height, width, height)
         if stone:
-            add_slab(self.ui, panel)
+            add_slab(self.ui, panel, self.surface)
         else:
             add_panel(self.ui, panel)
         self.rows = ListRows(
@@ -614,7 +650,7 @@ class MenuListView(MenuView):
 
 
 SETTINGS_PAGES: dict[str, tuple[str, ...]] = {
-    "display": ("scale", "fullscreen", "camera_zoom"),
+    "display": ("scale", "fullscreen", "camera_zoom", "ui_palette"),
     "sound": ("master_volume", "music_volume", "sfx_volume", "sound_test"),
     "feel": ("screen_shake", "reduce_flashing", "depth_aids", "hit_effects"),
 }
@@ -630,6 +666,7 @@ SETTING_FIELDS: dict[str, str] = {
     "reduce_flashing": "reduce_flashing",
     "depth_aids": "depth_aids",
     "hit_effects": "hit_effects",
+    "ui_palette": "ui_palette",
 }
 """The ``Settings`` field each row sets."""
 SHAKE_DEMO_PIXELS = 5
@@ -641,7 +678,7 @@ class SettingsView(MenuListView):
     is applied and saved at once; each page's reset puts back that page only."""
 
     station = "workshop"
-    surface = theme.STONE
+    carved = True
     list_left = theme.MARGIN + 8
     list_width = 340
     row_height = theme.ROW_TALL
@@ -658,6 +695,7 @@ class SettingsView(MenuListView):
         "reduce_flashing": "shield",
         "depth_aids": "fall",
         "hit_effects": "burst",
+        "ui_palette": "palette",
         "defaults": "cross",
         "back": "arrow_left",
     }
@@ -680,12 +718,16 @@ class SettingsView(MenuListView):
         "reduce_flashing": "No hit flashes, no screen shake, no pulsing clock.",
         "depth_aids": "A ring and a line show where a fighter is. Strong adds a grid.",
         "hit_effects": "How hits look. Minimal has no particles; off is the old spark.",
+        "ui_palette": "The menus' colours, and the island they stand on.",
         "defaults": "This page's settings back to how they came.",
         "back": "Back to the main menu.",
     }
 
-    def __init__(self, pixel_buffer: PixelBuffer, flow: GameFlow, tab: str = "display") -> None:
-        """Build the page's rows from the current settings."""
+    def __init__(
+        self, pixel_buffer: PixelBuffer, flow: GameFlow, tab: str = "display", cursor: str = ""
+    ) -> None:
+        """Build the page's rows from the current settings, the cursor on the row
+        ``cursor`` (the first if it is not on the page)."""
         self.tab = tab if tab in SETTINGS_PAGES else "display"
         settings = flow.settings
         volumes = tuple(str(level) for level in range(VOLUME_MAX + 1))
@@ -725,6 +767,9 @@ class SettingsView(MenuListView):
             "hit_effects": _setting(
                 "hit_effects", "Hit effects", list(HIT_EFFECTS), HIT_EFFECTS, settings.hit_effects
             ),
+            "ui_palette": _setting(
+                "ui_palette", "Menu palette", list(UI_PALETTES), UI_PALETTES, settings.ui_palette
+            ),
         }
         menu = Menu(
             [
@@ -733,6 +778,9 @@ class SettingsView(MenuListView):
                 MenuItem("back", "Back"),
             ]
         )
+        keys = [item.key for item in menu.items]
+        if cursor in keys:
+            menu.cursor = keys.index(cursor)
         super().__init__(pixel_buffer, flow, "SETTINGS", menu, "gear")
         self.footer(
             "{stick}: row and value   {attack}: pick   {tabs}: next tab   {special}: back",
@@ -763,7 +811,9 @@ class SettingsView(MenuListView):
 
     def changed(self) -> None:
         """Apply and save the rows that changed; a change of screen shake shakes the Isle
-        by that much, so the setting can be felt."""
+        by that much, so the setting can be felt. A change of palette opens the page again
+        through the cloud, made of the new stuff and over the new island (the island is
+        swapped while the cloud covers the screen)."""
         before = self.flow.settings
         values = {
             SETTING_FIELDS[item.key]: self._value(item.key)
@@ -774,6 +824,8 @@ class SettingsView(MenuListView):
         after = self.flow.settings
         if after.screen_shake != before.screen_shake:
             self.world.shake(round(SHAKE_DEMO_PIXELS * after.screen_shake / 100))
+        if after.ui_palette != before.ui_palette:
+            self.flow.show_settings(self.tab, self.menu.selected.key, wipe=True)
 
     def _value(self, key: str) -> object:
         """Return the value a row stands for now."""
@@ -788,6 +840,8 @@ class SettingsView(MenuListView):
             return DEPTH_AIDS[index]
         if key == "hit_effects":
             return HIT_EFFECTS[index]
+        if key == "ui_palette":
+            return UI_PALETTES[index]
         if key in ("fullscreen", "reduce_flashing"):
             return bool(index)
         return index
@@ -803,8 +857,10 @@ class SettingsView(MenuListView):
                 for name in SETTINGS_PAGES[self.tab]
                 if name in SETTING_FIELDS
             }
-            self.flow.update_settings(replace(self.flow.settings, **fields))
-            self.flow.show_settings(self.tab)
+            before = self.flow.settings
+            self.flow.update_settings(replace(before, **fields))
+            wipe = self.flow.settings.ui_palette != before.ui_palette
+            self.flow.show_settings(self.tab, wipe=wipe)
         else:
             self.back()
 

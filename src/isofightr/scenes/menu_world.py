@@ -29,7 +29,7 @@ from isofightr.render.pixel_buffer import PixelBuffer
 from isofightr.render.sprite_bank import SpriteBank
 from isofightr.render.world_renderer import WorldEntity, WorldRenderer
 from isofightr.scenes.menu_world_model import (
-    ISLE_DIR,
+    ISLE_ID,
     NUDGE_EASE,
     RING_PAD_BASE,
     RING_SPOTS,
@@ -40,6 +40,7 @@ from isofightr.scenes.menu_world_model import (
     StandIn,
     Station,
     camera_at,
+    isle_dir,
     load_isle,
     rest_pose,
     ring_look,
@@ -70,11 +71,17 @@ class MenuWorld:
     it first."""
 
     def __init__(
-        self, pixel_buffer: PixelBuffer, seed: int = 0, characters: Sequence[str] | None = None
+        self,
+        pixel_buffer: PixelBuffer,
+        seed: int = 0,
+        characters: Sequence[str] | None = None,
+        isle: str = ISLE_ID,
     ) -> None:
         """Build the island, stand the strollers on its plaza and the camera at the first
-        station. ``characters`` are who strolls (the first of the roster if not given)."""
-        self.stage = load_isle()
+        station. ``characters`` are who strolls (the first of the roster if not given);
+        ``isle`` is which island (the menu palette's, decision D-088)."""
+        self._pixel_buffer = pixel_buffer
+        self._seed = seed
         self.banks: dict[str, SpriteBank] = {}
         """Packed sprites by character id, for every character that has them. Shared with
         whoever asks (:meth:`bank`), so the menus open each character's sheets once."""
@@ -86,15 +93,12 @@ class MenuWorld:
                 continue
             if sprite_set is not None:
                 self.banks[name] = SpriteBank(sprite_set)
-        self.renderer = WorldRenderer(pixel_buffer, self.stage, self.banks, backdrop_dir=ISLE_DIR)
-        names = list(characters if characters is not None else list_character_ids())[:STROLLERS]
-        self.match = Match.create(
-            self.stage,
-            [load_character(name) for name in names],
-            seed=seed,
-            rules=MatchRules(stocks=None),
-        )
-        self.strollers = [Stroller(seed * 16 + index, STROLL_BOUNDS) for index in range(len(names))]
+        self._names = list(characters if characters is not None else list_character_ids())[
+            :STROLLERS
+        ]
+        self.wanted = isle
+        """The island the settings ask for: :meth:`change` builds it."""
+        self._build(isle)
         self.ring: list[StandIn | None] = [None] * len(RING_SPOTS)
         """Who stands on each of the ring's four spots."""
         self.pads: list[theme.Ramp | None] = [None] * len(RING_SPOTS)
@@ -110,6 +114,41 @@ class MenuWorld:
         self._nudge_goal = (0, 0)
         self._shake_from = -1
         self._shake_pixels = 0
+
+    def _build(self, isle: str) -> None:
+        """Build an island: its stage, its renderer, and the strollers on its plaza."""
+        self.isle = isle
+        """The island on show (a folder of ``assets/ui``)."""
+        self.stage = load_isle(isle)
+        self.renderer = WorldRenderer(
+            self._pixel_buffer, self.stage, self.banks, backdrop_dir=isle_dir(isle)
+        )
+        self.match = Match.create(
+            self.stage,
+            [load_character(name) for name in self._names],
+            seed=self._seed,
+            rules=MatchRules(stocks=None),
+        )
+        self.strollers = [
+            Stroller(self._seed * 16 + index, STROLL_BOUNDS) for index in range(len(self._names))
+        ]
+
+    def want(self, isle: str) -> None:
+        """Ask for another island (the menu palette changed). Nothing is built until
+        :meth:`change`, which a menu calls once the cloud covers the screen."""
+        self.wanted = isle
+
+    @property
+    def changing(self) -> bool:
+        """Whether another island was asked for and not built yet."""
+        return self.wanted != self.isle
+
+    def change(self) -> None:
+        """Build the island asked for in place of this one (a tenth of a second or more:
+        call it while the screen is covered). The camera, the ring, its markers and the
+        ticks carry on; the strollers start again on the new plaza."""
+        if self.changing:
+            self._build(self.wanted)
 
     # --- the camera --------------------------------------------------------------------------
 

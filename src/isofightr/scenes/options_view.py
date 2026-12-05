@@ -52,13 +52,14 @@ def add_option_tabs(view: MenuView, tab: str, icon: str = "gear") -> TabStrip:
     if icon_image(icon) is not None:
         side = theme.ICON_SIZE + 6
         bottom = NATIVE_H - theme.HEADER_HEIGHT + (theme.HEADER_HEIGHT - side - theme.LIP) // 2
+        surface = view.palette.surface
         view.ui.picture(
-            ("title-icon-block", side),
-            lambda: kit_art.block_button(side, side + theme.LIP, surface=theme.STONE),
+            ("title-icon-block", side, surface.name),
+            lambda: kit_art.block_button(side, side + theme.LIP, surface=surface),
             left,
             bottom,
         )
-        view.ui.icon(icon, left + 3, bottom + theme.LIP + 3, theme.INK)
+        view.ui.icon(icon, left + 3, bottom + theme.LIP + 3, surface.text)
         left += side + theme.GAP + 2
     strip = TabStrip(
         view.ui,
@@ -66,7 +67,7 @@ def add_option_tabs(view: MenuView, tab: str, icon: str = "gear") -> TabStrip:
         TABS_BOTTOM,
         [TAB_CAPTIONS[name] for name in OPTION_TABS],
         TAB_HEIGHT,
-        theme.STONE,
+        view.palette.surface,
         TextSize.BODY,
     )
     strip.set(OPTION_TABS.index(tab))

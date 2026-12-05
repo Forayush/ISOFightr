@@ -69,12 +69,22 @@ LIME: Final[Rgb] = rgb("d5e04b")
 OLIVE: Final[Rgb] = rgb("a2a947")
 MOSS: Final[Rgb] = rgb("676633")
 BARK: Final[Rgb] = rgb("4c3e24")
+MAUVE: Final[Rgb] = rgb("694f62")
+ROSEWOOD: Final[Rgb] = rgb("966c6c")
+PEACH: Final[Rgb] = rgb("fdcbb0")
+APRICOT: Final[Rgb] = rgb("fca790")
+HONEY: Final[Rgb] = rgb("fbb954")
+SAGE: Final[Rgb] = rgb("b2ba90")
+SPRING: Final[Rgb] = rgb("cddf6c")
+FERN: Final[Rgb] = rgb("547e64")
+LICHEN: Final[Rgb] = rgb("92a984")
 
 PALETTE: Final[tuple[Rgb, ...]] = (
     INK, SLATE, NIGHT, NAVY, STEEL, SKY, ICE, DEEP_TEAL, TEAL, AQUA, MINT, GOLD, PALE_GOLD,
     AMBER, WHITE, FOG, MIST, DUST, RED, CRIMSON, MAROON, GREEN, PLUM, VIOLET, ASH, SALMON,
     BRICK, LEAF, FOREST, PINE, TAN, CLAY, ROSE, MAGENTA, RASPBERRY, WINE, LILAC, AUBERGINE,
-    LIME, OLIVE, MOSS, BARK,
+    LIME, OLIVE, MOSS, BARK, FOAM, MAUVE, ROSEWOOD, PEACH, APRICOT, HONEY, SAGE, SPRING, FERN,
+    LICHEN,
 )  # fmt: skip
 """Every colour above, for the palette test."""
 
@@ -150,6 +160,24 @@ def player_ramp(index: int) -> Ramp:
     return PLAYER_RAMPS[index % len(PLAYER_RAMPS)]
 
 
+TEXT_CONTRAST: Final[float] = 4.5
+"""The least contrast text may have on what it is written on (decision D-072)."""
+
+
+def _luminance(colour: Rgb | Rgba) -> float:
+    def channel(value: int) -> float:
+        share = value / 255
+        return share / 12.92 if share <= 0.04045 else ((share + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * channel(colour[0]) + 0.7152 * channel(colour[1]) + 0.0722 * channel(colour[2])
+
+
+def contrast_ratio(first: Rgb | Rgba, second: Rgb | Rgba) -> float:
+    """Return the WCAG contrast ratio of two colours, 1 to 21 (alpha is ignored)."""
+    light, dark = sorted((_luminance(first), _luminance(second)), reverse=True)
+    return (light + 0.05) / (dark + 0.05)
+
+
 @dataclass(frozen=True, slots=True)
 class ArchetypeColours:
     """The colours of a kind of fighter on the Fighters screen (decision D-077)."""
@@ -186,7 +214,8 @@ UNKNOWN_ARCHETYPE: Final[ArchetypeColours] = ArchetypeColours("Fighter", EMPTY_R
 class Surface:
     """What a block is made of: the colours of a slab, of the things set into it and of the
     text written on it. Every widget is a block seen like a tile (a top face, a front lip,
-    an outline), in one of two surfaces: :data:`STONE` for menus, :data:`INKED` for anything
+    an outline). The menus are made of the surface of the palette chosen in the settings
+    (:data:`STONE` unless another is chosen, decision D-088); :data:`INKED` is for anything
     drawn over a match."""
 
     name: str
@@ -214,7 +243,13 @@ class Surface:
     warning: Rgb
     """The caption of a button that overwrites things, at rest (decision D-070)."""
     shadow: bool
-    """Whether text on this surface gets the ink drop shadow (light text does)."""
+    """Whether text on this surface gets the ink drop shadow (light text does). It also
+    says the surface is dark: a resting caution button, a switch that is off and a disabled
+    key are then dark blocks, else pale ones."""
+    menu: bool
+    """Whether this is a menu palette's surface (the rebuilt screens of D-072: block rows,
+    block switches and steppers sunk in wells) rather than the ink of a match, which the
+    screens not yet rebuilt keep too."""
 
 
 STONE: Final[Surface] = Surface(
@@ -234,8 +269,9 @@ STONE: Final[Surface] = Surface(
     accent=DEEP_TEAL,
     warning=CRIMSON,
     shadow=False,
+    menu=True,
 )
-"""Carved marble, the Isle's own stuff: the menus' surface."""
+"""Carved marble, the Isle's own stuff: the menus' surface (the Sky palette's)."""
 INKED: Final[Surface] = Surface(
     name="ink",
     face=with_alpha(NIGHT, PANEL_ALPHA),
@@ -253,10 +289,103 @@ INKED: Final[Surface] = Surface(
     accent=GOLD,
     warning=SALMON,
     shadow=True,
+    menu=False,
 )
 """Dark blocks with light text: what is drawn over a match (the HUD, the pause menu), where
 a pale slab would glare."""
-SURFACES: Final[tuple[Surface, ...]] = (STONE, INKED)
+EMBER: Final[Surface] = Surface(
+    name="ember",
+    face=with_alpha(AUBERGINE, 255),
+    light=BRICK,
+    lip=INK,
+    outline=INK,
+    well=with_alpha(INK, 255),
+    well_edge=MAUVE,
+    button=MAROON,
+    button_light=BRICK,
+    button_lip=AUBERGINE,
+    text=PEACH,
+    text_muted=APRICOT,
+    text_dim=ROSEWOOD,
+    accent=HONEY,
+    warning=SALMON,
+    shadow=True,
+    menu=True,
+)
+"""Basalt with a glowing edge, peach and honey text: the Ember palette's menus."""
+FROST: Final[Surface] = Surface(
+    name="frost",
+    face=with_alpha(ICE, 255),
+    light=WHITE,
+    lip=SKY,
+    outline=NIGHT,
+    well=with_alpha(WHITE, 255),
+    well_edge=ICE,
+    button=WHITE,
+    button_light=WHITE,
+    button_lip=ICE,
+    text=NIGHT,
+    text_muted=NAVY,
+    text_dim=STEEL,
+    accent=DEEP_TEAL,
+    warning=MAROON,
+    shadow=False,
+    menu=True,
+)
+"""Pale ice with snow-white keys and night-blue text: the Frost palette's menus."""
+NEON: Final[Surface] = Surface(
+    name="neon",
+    face=with_alpha(NIGHT, 255),
+    light=MAGENTA,
+    lip=WINE,
+    outline=INK,
+    well=with_alpha(INK, 255),
+    well_edge=VIOLET,
+    button=NAVY,
+    button_light=LILAC,
+    button_lip=AUBERGINE,
+    text=WHITE,
+    text_muted=ICE,
+    text_dim=DUST,
+    accent=MINT,
+    warning=SALMON,
+    shadow=True,
+    menu=True,
+)
+"""Night-blue panels lit by a magenta tube, white and mint text: the Neon palette's menus."""
+GROVE: Final[Surface] = Surface(
+    name="grove",
+    face=with_alpha(SAGE, 255),
+    light=SPRING,
+    lip=FERN,
+    outline=INK,
+    well=with_alpha(FOG, 255),
+    well_edge=LICHEN,
+    button=FOG,
+    button_light=WHITE,
+    button_lip=LICHEN,
+    text=INK,
+    text_muted=BARK,
+    text_dim=FERN,
+    accent=AUBERGINE,
+    warning=MAROON,
+    shadow=False,
+    menu=True,
+)
+"""Moss-grey wood with bark-brown and mushroom-purple text: the Grove palette's menus."""
+
+
+def shade_on(ramp: Ramp, surface: Surface) -> Rgb:
+    """Return the shade of a ramp to write text in that colour on a surface's face: the
+    light one on a dark surface, the deep one on a pale one, or the surface's own text when
+    neither reads (a team's name on a mid-light palette such as Grove's, decision D-088)."""
+    shade = ramp[0] if surface.shadow else ramp[3]
+    return shade if contrast_ratio(shade, surface.face) >= TEXT_CONTRAST else surface.text
+
+
+MENU_SURFACES: Final[tuple[Surface, ...]] = (STONE, EMBER, FROST, NEON, GROVE)
+"""The menus' surfaces, one per palette (decision D-088)."""
+SURFACES: Final[tuple[Surface, ...]] = (STONE, INKED, EMBER, FROST, NEON, GROVE)
 
 GRASS_LIGHT: Final[Rgb] = LEAF
 GRASS: Final[Rgb] = GREEN

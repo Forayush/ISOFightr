@@ -174,6 +174,7 @@ WINDOWLESS_MODULES = (
     "isofightr.ui.menu",
     "isofightr.ui.move_list",
     "isofightr.ui.pad_art",
+    "isofightr.ui.palettes",
     "isofightr.ui.pixel_font",
     "isofightr.ui.theme",
     "isofightr.ui.tips",

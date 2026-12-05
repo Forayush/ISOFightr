@@ -39,6 +39,7 @@ from isofightr.scenes.ticked_view import TickedView
 from isofightr.settings import Settings, save_settings
 from isofightr.sim.match import Match
 from isofightr.sim.rng import Rng
+from isofightr.ui.palettes import palette_named
 
 
 class GameFlow:
@@ -106,13 +107,16 @@ class GameFlow:
         D-072). One per session: it carries on from scene to scene. (:meth:`hub` is the
         input devices.)"""
         if self._world is None:
-            self._world = MenuWorld(self.pixel_buffer, self.seed)
+            isle = palette_named(self.settings.ui_palette).isle
+            self._world = MenuWorld(self.pixel_buffer, self.seed, isle=isle)
         return self._world
 
     # --- settings --------------------------------------------------------------------------
 
     def update_settings(self, settings: Settings) -> None:
-        """Take new settings: apply what affects the window, and save them."""
+        """Take new settings: apply what affects the window, and save them. A new menu
+        palette asks the Isle for its island (built when a menu next has the screen
+        covered)."""
         previous, self.settings = self.settings, settings
         if settings.fullscreen != previous.fullscreen:
             self.window.set_fullscreen(settings.fullscreen)
@@ -121,6 +125,8 @@ class GameFlow:
         audio = getattr(self.window, "audio", None)
         if audio is not None:
             audio.apply_settings(settings)
+        if self._world is not None and settings.ui_palette != previous.ui_palette:
+            self._world.want(palette_named(settings.ui_palette).isle)
         if self.settings_path is not None:
             save_settings(self.settings_path, settings)
 
@@ -140,11 +146,27 @@ class GameFlow:
     def through_cloud(self, view: TickedView) -> None:
         """Show a scene through the cloud wipe (decision D-072): the frame on screen now is
         put aside for the cloud to rise over, then the new scene is uncovered. For a change
-        of world: the Isle to a stage and back. Between screens of the Isle the camera
-        glides instead."""
-        self.pixel_buffer.keep()
-        view.start_wipe()
-        self.window.audio.play(UI_WIPE)
+        of world: the Isle to a stage and back, or a new menu palette's island. Between
+        screens of the Isle the camera glides instead. If the cloud is still rising over the
+        scene on screen, the new one carries on under it (keeping the frame now would keep
+        the cloud half risen)."""
+        current = self.window.current_view
+        if isinstance(current, TickedView) and current.showing_old:
+            view.carry_wipe(current)
+        else:
+            self.pixel_buffer.keep()
+            view.start_wipe()
+            self.window.audio.play(UI_WIPE)
+        self.window.show_view(view)
+
+    def _show(self, view: TickedView) -> None:
+        """Show a scene of the Isle. If the scene it replaces is still under a rising cloud
+        and a new palette's island waits to be built, the new scene carries on under that
+        cloud, so the island is never swapped in plain sight (decision D-088)."""
+        current = self.window.current_view
+        changing = self._world is not None and self._world.changing
+        if changing and isinstance(current, TickedView) and current.showing_old:
+            view.carry_wipe(current)
         self.window.show_view(view)
 
     def show_title(self, wipe: bool = False) -> None:
@@ -154,7 +176,7 @@ class GameFlow:
             self.world().settle(view.station)
             self.through_cloud(view)
         else:
-            self.window.show_view(view)
+            self._show(view)
 
     def show_options(self, tab: str = "rules") -> None:
         """Go to a tab of the options (decision D-072): ``rules``, ``controls``, or a page of
@@ -168,38 +190,43 @@ class GameFlow:
 
     def show_main_menu(self) -> None:
         """Go to the main menu."""
-        self.window.show_view(MainMenuView(self.pixel_buffer, self))
+        self._show(MainMenuView(self.pixel_buffer, self))
 
     def show_fighters(self, focus: int = 0) -> None:
         """Go to the Fighters screen (decision D-077), the cursor on card ``focus`` (the
         roster's order): its page is the one shown."""
-        self.window.show_view(FightersView(self.pixel_buffer, self, focus))
+        self._show(FightersView(self.pixel_buffer, self, focus))
 
     def show_rules(self, on_back: Callable[[], None] | None = None, cursor: str = "") -> None:
         """Go to the versus rules. ``on_back`` says where BACK leads (the options if not
         given: then it is a tab of the options); ``cursor`` names the row or button to start
         on."""
-        self.window.show_view(RulesView(self.pixel_buffer, self, on_back, cursor))
+        self._show(RulesView(self.pixel_buffer, self, on_back, cursor))
 
     def show_random_pool(self, on_back: Callable[[], None] | None = None) -> None:
         """Go to the list of stages "Random" may pick; ``on_back`` is where the rules screen
         it returns to leads."""
-        self.window.show_view(RandomPoolView(self.pixel_buffer, self, on_back))
+        self._show(RandomPoolView(self.pixel_buffer, self, on_back))
 
-    def show_settings(self, tab: str = "display") -> None:
-        """Go to a page of the settings: a tab of the options."""
-        self.window.show_view(SettingsView(self.pixel_buffer, self, tab))
+    def show_settings(self, tab: str = "display", cursor: str = "", wipe: bool = False) -> None:
+        """Go to a page of the settings: a tab of the options. ``cursor`` names the row to
+        start on; ``wipe`` opens it through the cloud (a change of menu palette)."""
+        view = SettingsView(self.pixel_buffer, self, tab, cursor)
+        if wipe:
+            self.through_cloud(view)
+        else:
+            self._show(view)
 
     def show_sound_test(self) -> None:
         """Go to the sound test (the jukebox, from the settings)."""
-        self.window.show_view(SoundTestView(self.pixel_buffer, self))
+        self._show(SoundTestView(self.pixel_buffer, self))
 
     def show_controls(
         self, on_back: Callable[[], None] | None = None, tab: int = 0, cursor: str = ""
     ) -> None:
         """Go to the controls screen: ``tab`` is the player whose device it shows,
         ``on_back`` where BACK leads (the options if not given)."""
-        self.window.show_view(ControlsView(self.pixel_buffer, self, on_back, tab, cursor))
+        self._show(ControlsView(self.pixel_buffer, self, on_back, tab, cursor))
 
     def show_character_select(self, setup: MatchSetup, wipe: bool = False) -> None:
         """Go to character select with the given setup (``wipe``: through the cloud, back
@@ -209,7 +236,7 @@ class GameFlow:
             self.world().settle(view.station)
             self.through_cloud(view)
         else:
-            self.window.show_view(view)
+            self._show(view)
 
     def show_stage_select(self, setup: MatchSetup) -> None:
         """Go to stage select, through the cloud: from the Isle to the stages."""

@@ -62,6 +62,7 @@ RULES: Final[tuple[str, ...]] = ("colours", "contrast", "haze")
 EXCUSED: Final[dict[str, tuple[str, ...]]] = {
     "frostpeak": ("colours",),
     "dune_bazaar": ("haze",),
+    "isle_frost": ("colours",),
 }
 """Rules a stage is excused from, with the reason in the Decision Log (D-065).
 
@@ -71,7 +72,10 @@ mountains and cloud behind it cannot avoid them and still look like mountains an
 Dune Bazaar, ``haze``: its paving is nearly the colour of the sky behind the island, so the
 rule leaves almost no room, and none of the palette's free colours fits in it. Its dunes are
 painted in the colour its sky has at the horizon, where they stand, which the rule (it
-measures against the sky behind the island, blue) counts as far off."""
+measures against the sky behind the island, blue) counts as far off.
+
+The Frost Isle (the menus' island under the Frost palette, D-088), ``colours``: Frostpeak's
+case again, with Frostpeak's tileset and painter."""
 Table = dict[Rgb, int]
 
 

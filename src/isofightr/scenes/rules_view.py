@@ -37,9 +37,12 @@ from isofightr.ui.widgets import (
     Toggle,
     add_panel,
     add_slab,
+    icon_texture,
 )
 
 if TYPE_CHECKING:
+    import arcade
+
     from isofightr.scenes.flow import GameFlow
 
 ROW_HEIGHT = 16
@@ -68,7 +71,7 @@ class RulesView(MenuView):
     its switch; DEFAULT puts every rule back."""
 
     station = "workshop"
-    surface = theme.STONE
+    carved = True
 
     def __init__(
         self,
@@ -106,6 +109,8 @@ class RulesView(MenuView):
         self._steppers: dict[str, Stepper] = {}
         self._switches: dict[str, Toggle] = {}
         self._labels = {}
+        self._icons: dict[str, arcade.Sprite] = {}
+        """Each row's icon: ink with its label on the gold strip under the cursor."""
         inner_left, inner_width = PANEL.left + theme.GAP, PANEL.width - 2 * theme.GAP
         switch_left = inner_left + inner_width - SWITCH_WIDTH - theme.GAP
         stepper_left = switch_left - STEPPER_WIDTH - theme.GAP
@@ -121,7 +126,7 @@ class RulesView(MenuView):
                 inner_left + theme.GAP,
                 y + 1,
                 TextSize.SMALL,
-                theme.STONE.accent,
+                self.surface.accent,
                 shadow=False,
             )
             rule_left = inner_left + 72
@@ -139,7 +144,9 @@ class RulesView(MenuView):
             rect = Rect(inner_left, bottom, inner_width, ROW_HEIGHT - ROW_GAP)
             self.rects[row.key] = rect
             self._rows[row.key] = Picture(self.ui, rect)
-            self.ui.icon(row.icon, rect.left + theme.GAP, bottom + 2, theme.STONE.text)
+            icon = self.ui.icon(row.icon, rect.left + theme.GAP, bottom + 2, self.surface.text)
+            if icon is not None:
+                self._icons[row.key] = icon
             label_box = Rect(rect.left + theme.ICON_SIZE + theme.GAP, bottom, 300, rect.height)
             self._labels[row.key] = self.ui.write_in(label_box, row.label, align="left")
             well = Rect(0, bottom + 1, 0, rect.height - 2)
@@ -263,20 +270,27 @@ class RulesView(MenuView):
         for row in RULE_ROWS:
             focused = row.key == self.cursor
             rect = self.rects[row.key]
+            surface = self.surface
             self._rows[row.key].show(
-                ("rule-row", rect.width, rect.height, focused),
-                lambda rect=rect, focused=focused: kit_art.row_strip(
-                    rect.width, rect.height, focused
+                ("rule-row", rect.width, rect.height, focused, surface.name),
+                lambda rect=rect, focused=focused, surface=surface: kit_art.row_strip(
+                    rect.width, rect.height, focused, surface
                 ),
             )
             on = rules_model.row_on(setup, row.key)
-            self._labels[row.key].color = theme.INK if focused else theme.STONE.text
+            colour = theme.INK if focused else surface.text
+            self._labels[row.key].color = colour
+            if row.key in self._icons:
+                # With its label: a light palette's text would vanish on the gold (D-088).
+                texture = icon_texture(row.icon, colour)
+                if texture is not None:
+                    self._icons[row.key].texture = texture
             if row.key in self._steppers:
                 stepper = self._steppers[row.key]
                 stepper.set(rules_model.row_value(setup, row.key), focused)
                 # A value whose switch is off is not in force: show it dimmed.
                 if on is False:
-                    stepper.label.color = theme.STONE.text_dim
+                    stepper.label.color = surface.text_dim
             if row.key in self._switches:
                 self._switches[row.key].set(bool(on), focused)
         stages = self._stage_ids

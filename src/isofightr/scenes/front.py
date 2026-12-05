@@ -31,6 +31,7 @@ from isofightr.ui.hints import device_labels, hint_text
 from isofightr.ui.kit_art import Look
 from isofightr.ui.logo import build_logo
 from isofightr.ui.menu import Menu, MenuAction, MenuItem
+from isofightr.ui.palettes import palette_named
 from isofightr.ui.widgets import BigButton, Button, Sign, picture_texture
 
 if TYPE_CHECKING:
@@ -47,8 +48,6 @@ PROMPT_PRESS_TICKS = 90
 """The prompt presses itself every this many ticks: a hint that it is a thing to press."""
 BOOT_TICKS = 2
 """The splash is drawn once, then the work of opening the devices and the Isle starts."""
-BOOT_SKY = theme.SKY
-"""What the splash clears to: the Isle's own sky, so the cloud that follows rises into it."""
 
 BUTTON_LEFT = 20
 BUTTON_WIDTH = 196
@@ -92,6 +91,9 @@ class BootView(TickedView):
         """Make the logo; nothing slow."""
         super().__init__(pixel_buffer, flow.max_ticks)
         self.flow = flow
+        self.sky = palette_named(flow.settings.ui_palette).sky
+        """What the splash clears to: the top of the menu palette's island's sky, so the
+        cloud that follows rises into it."""
         self.sprites: arcade.SpriteList[arcade.Sprite] = arcade.SpriteList()
         texture = logo_texture()
         self.sprites.append(
@@ -110,7 +112,7 @@ class BootView(TickedView):
 
     def paint(self) -> None:
         """Paint the logo on the sky into the native buffer."""
-        with self.pixel_buffer.drawing(BOOT_SKY):
+        with self.pixel_buffer.drawing(self.sky):
             self.sprites.draw(pixelated=True)
 
     def on_draw(self) -> None:
@@ -124,7 +126,7 @@ class TitleView(MenuView):
     """The title screen: the logo over the whole Isle; any confirm goes to the main menu."""
 
     station = "gate"
-    surface = theme.STONE
+    carved = True
 
     def __init__(self, pixel_buffer: PixelBuffer, flow: GameFlow) -> None:
         """Build the logo and the prompt."""
@@ -132,15 +134,17 @@ class TitleView(MenuView):
         texture = logo_texture()
         self.logo = arcade.Sprite(texture)
         self.ui.panels.append(self.logo)
-        # Straight on the sky: ink, with no shadow to thicken its thin strokes.
+        # Straight on the sky: ink on a light sky, with no shadow to thicken its thin
+        # strokes; a light colour with the shadow on a dark one.
+        sky_text, sky_shadow = self.palette.sky_text, self.palette.sky_shadow
         self.ui.write(
             "an isometric platform fighter",
             NATIVE_W // 2,
             LOGO_BOTTOM - 16,
             TextSize.TEXT,
-            theme.INK,
+            sky_text,
             "centre",
-            shadow=False,
+            shadow=sky_shadow,
         )
         self.prompt = Button(self.ui, PROMPT, "", size=TextSize.TITLE, look=Look.FOCUS)
         self.ui.write(
@@ -148,9 +152,9 @@ class TitleView(MenuView):
             NATIVE_W - theme.PAD,
             theme.PAD,
             TextSize.SMALL,
-            theme.INK,
+            sky_text,
             "right",
-            shadow=False,
+            shadow=sky_shadow,
         )
         self.refresh()
 
@@ -188,7 +192,7 @@ class MainMenuView(MenuView):
     """Versus, Training, Options, Quit: four blocks beside the Isle."""
 
     station = "plaza"
-    surface = theme.STONE
+    carved = True
 
     def __init__(self, pixel_buffer: PixelBuffer, flow: GameFlow) -> None:
         """Build the buttons and the sign under them."""

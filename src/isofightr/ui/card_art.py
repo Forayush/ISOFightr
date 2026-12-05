@@ -34,17 +34,17 @@ def fighter_card(
     band: int,
     dividers: Sequence[int] = (),
     focused: bool = False,
+    surface: theme.Surface = theme.STONE,
 ) -> Image.Image:
-    """Return a card: a stone block with its lip in the archetype's colour, a band ``band``
-    rows deep under its top outline in the band colour (lit along its top, a deep line
-    under it), thin lines across it at ``dividers`` (rows from the bottom), and the gold rim
-    of focus when ``focused``."""
+    """Return a card: a block of the menus' ``surface`` with its lip in the archetype's
+    colour, a band ``band`` rows deep under its top outline in the band colour (lit along
+    its top, a deep line under it), thin lines across it at ``dividers`` (rows from the
+    bottom, in the surface's lip colour), and the gold rim of focus when ``focused``."""
     lip = theme.LIP
-    face = theme.STONE.face
     image = kit_art.block(
         width,
         height,
-        (face, theme.STONE.light, colours.ramp[1], theme.INK),
+        (surface.face, surface.light, colours.ramp[1], surface.outline),
         lip,
         CARD_CORNER,
     )
@@ -64,7 +64,7 @@ def fighter_card(
     inset = 6
     for row in dividers:
         y = height - 1 - row
-        draw.line((inset, y, width - 1 - inset, y), fill=theme.MIST)
+        draw.line((inset, y, width - 1 - inset, y), fill=surface.lip)
     if focused:
         rim = kit_art.focus_frame(width, height, theme.FOCUS, CARD_CORNER)
         image.alpha_composite(rim)

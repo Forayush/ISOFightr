@@ -60,18 +60,19 @@ class CardWidgets:
         def at(box: Rect) -> Rect:
             return Rect(left + box.left, bottom + box.bottom, box.width, box.height)
 
+        surface = view.surface
+        self.surface = surface
         with SlideGroup(ui) as group:
             self.body = Picture(ui, self.rect)
             ui.write_in(
                 at(layout.band), colours.label, TextSize.TEXT, colours.band_text, "left",
                 shadow=False, pad=cards_model.INSET - 1,
             )  # fmt: skip
-            ui.write_in(at(layout.name), card.name, TextSize.TITLE, theme.INK, "left", pad=0)
+            ui.write_in(at(layout.name), card.name, TextSize.TITLE, surface.text, "left", pad=0)
             for box, line in zip(layout.description, card.description, strict=False):
-                ui.write_in(at(box), line, TextSize.TEXT, theme.INK, "left", pad=0)
+                ui.write_in(at(box), line, TextSize.TEXT, surface.text, "left", pad=0)
             for box, line in zip(layout.specials, card.specials, strict=True):
-                ui.write_in(at(box), line, TextSize.SMALL, theme.DEEP_TEAL, "left", pad=0)
-            surface = view.surface
+                ui.write_in(at(box), line, TextSize.SMALL, surface.accent, "left", pad=0)
             self.gauges: dict[str, Gauge] = {}
             for row, stat in zip(layout.stats, STAT_NAMES, strict=True):
                 ui.write_in(
@@ -99,10 +100,13 @@ class CardWidgets:
         if focused != self.focused:
             self.focused = focused
             width, height = self.rect.width, self.rect.height
-            colours, band = self.card.colours, cards_model.BAND
+            colours, band, surface = self.card.colours, cards_model.BAND, self.surface
+            key = ("fighter-card", width, height, colours, band, self.dividers, focused)
             self.body.show(
-                ("fighter-card", width, height, colours, band, self.dividers, focused),
-                lambda: card_art.fighter_card(width, height, colours, band, self.dividers, focused),
+                (*key, surface.name),
+                lambda: card_art.fighter_card(
+                    width, height, colours, band, self.dividers, focused, surface
+                ),
             )
         if costume != self.shown_costume:
             self.shown_costume = costume
@@ -119,7 +123,7 @@ class FightersView(MenuView):
     """Every character's card, with its fighter standing over it."""
 
     station = "gallery"
-    surface = theme.STONE
+    carved = True
 
     def __init__(self, pixel_buffer: PixelBuffer, flow: GameFlow, focus: int = 0) -> None:
         """Make the cards of the page the cursor starts on."""

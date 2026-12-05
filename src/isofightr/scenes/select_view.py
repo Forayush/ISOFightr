@@ -151,6 +151,7 @@ class PlayerPanel:
     def __init__(self, view: CharacterSelectView, index: int) -> None:
         """Create the plate's parts, empty."""
         ui = view.ui
+        surface = view.surface
         self.index = index
         self.spot = SPOTS[index]
         centre = self.spot[0]
@@ -168,7 +169,7 @@ class PlayerPanel:
         ui.panels.append(self.icon)
         self.tag = ui.write("", 0, rect.bottom + TAG_UP, TextSize.BODY, theme.INK, shadow=False)
         self.name = ui.write(
-            "", left + 7, rect.bottom + NAME_UP, TextSize.TITLE, theme.INK, shadow=False
+            "", left + 7, rect.bottom + NAME_UP, TextSize.TITLE, surface.text, shadow=False
         )
         right = rect.right - 6
         self.swatch_rects = [
@@ -182,14 +183,14 @@ class PlayerPanel:
         ]
         self.swatches = [Picture(ui, each) for each in self.swatch_rects]
         self.line1 = ui.write(
-            "", centre, rect.bottom + LINE1_UP, TextSize.BODY, theme.INK, "centre", False
+            "", centre, rect.bottom + LINE1_UP, TextSize.BODY, surface.text, "centre", False
         )
         self.options = ui.write(
-            "", centre, rect.bottom + OPTIONS_UP, text.OPTIONS_SIZE, theme.INK, "centre", False
+            "", centre, rect.bottom + OPTIONS_UP, text.OPTIONS_SIZE, surface.text, "centre", False
         )
         """A person's costume and CPU buttons, in the small font (where ``line1`` is)."""
         self.line2 = ui.write(
-            "", centre, rect.bottom + LINE2_UP, TextSize.BODY, theme.ASH, "centre", False
+            "", centre, rect.bottom + LINE2_UP, TextSize.BODY, surface.text_muted, "centre", False
         )
         self.banner_rect = Rect(left, rect.bottom, PLATE_WIDTH, PLATE_HEIGHT - 15)
         """The part of the plate a click readies on (all but the tag bar)."""
@@ -230,7 +231,7 @@ class CharacterSelectView(MenuView):
     """
 
     station = "ring"
-    surface = theme.STONE
+    carved = True
 
     def __init__(self, pixel_buffer: PixelBuffer, flow: GameFlow, setup: MatchSetup) -> None:
         """Build the roster, the detail slab and four plates, and rejoin the devices that
@@ -911,9 +912,10 @@ class CharacterSelectView(MenuView):
         ticks = self.flow.menu_ticks
         # An open slot's plate is only its tag bar: nothing to say yet but its number.
         height = rect.height if taken else OPEN_PLATE_HEIGHT
+        surface = self.surface
         panel.frame.show(
-            ("select-plate", rect.width, height, ramp, slot.ready, taken),
-            lambda: select_art.podium_plate(rect.width, height, ramp, slot.ready, taken),
+            ("select-plate", rect.width, height, ramp, slot.ready, taken, surface.name),
+            lambda: select_art.podium_plate(rect.width, height, ramp, slot.ready, taken, surface),
         )
         panel.frame.sprite.center_y = rect.top - height / 2
         strip = panel.strip_rect
@@ -968,13 +970,14 @@ class CharacterSelectView(MenuView):
         self._show_swatches(index)
 
         team_text = f"{TEAM_NAMES[slot.team].upper()} TEAM"
-        team_colour = ramp[2]
+        # The team's name in its colour, in a shade that reads on the plate.
+        team_colour = theme.shade_on(ramp, surface)
         panel.options.text = panel.line1.text = ""
         if slot.cpu:
             level = f"LEVEL {slot.cpu}"
             panel.line1.text = f"{ARROW_UP}{ARROW_DOWN} {level}" if editing else level
-            panel.line1.color = theme.CRIMSON if editing else theme.INK
-            panel.line2.color = theme.ASH
+            panel.line1.color = surface.warning if editing else surface.text
+            panel.line2.color = surface.text_muted
             if not editing and teams:
                 panel.line2.text = team_text
                 panel.line2.color = team_colour
@@ -992,7 +995,7 @@ class CharacterSelectView(MenuView):
             return
         # A person's hints are in that person's own keys, whoever acted last.
         device = slot.device
-        panel.line2.color = theme.ASH
+        panel.line2.color = surface.text_muted
         if slot.ready:
             panel.line2.text = text.panel_line(text.CANCEL_LINE, settings, device)
         elif device in self.focus:
@@ -1001,7 +1004,7 @@ class CharacterSelectView(MenuView):
             panel.options.text = text.options_line(
                 settings, device, team_text if teams else "", self.setup.training
             )
-            panel.options.color = team_colour if teams else theme.INK
+            panel.options.color = team_colour if teams else surface.text
             panel.line2.text = text.panel_line(text.READY_LINE, settings, device)
 
     def device_name(self, device: str) -> str:

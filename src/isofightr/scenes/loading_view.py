@@ -125,7 +125,7 @@ def card_rects(count: int) -> list[Rect]:
 class LoadingView(MenuView):
     """Builds the match a step a tick while it shows who is about to fight."""
 
-    surface = theme.STONE
+    carved = True
 
     def __init__(self, pixel_buffer: PixelBuffer, flow: GameFlow, plan: MatchPlan) -> None:
         """Lay the screen out. Nothing slow happens here: the work is done tick by tick."""
@@ -167,14 +167,15 @@ class LoadingView(MenuView):
         self._art_spots: dict[int, tuple[int, int]] = {}
         """Where each card's art stands: centre x and the y of its feet."""
         rects = card_rects(len(setup.characters))
+        surface = self.surface
         for player, rect in enumerate(rects):
             ramp = theme.player_ramp(self._color_of(player))
             with SlideGroup(ui) as group:
                 strip = Rect(rect.left, rect.top - TAG_HEIGHT, rect.width, TAG_HEIGHT)
                 ui.picture(
-                    ("card-tag", strip.width, strip.height, ramp),
+                    ("card-tag", strip.width, strip.height, ramp, surface.name),
                     lambda strip=strip, ramp=ramp: select_art.podium_plate(
-                        strip.width, strip.height, ramp
+                        strip.width, strip.height, ramp, surface=surface
                     ),
                     strip.left,
                     strip.bottom,
@@ -189,11 +190,11 @@ class LoadingView(MenuView):
                 self._busts[player] = bust
                 self._art_spots[player] = (rect.left + rect.width // 2, rect.bottom + ART_BOTTOM)
                 plate = Rect(rect.left, rect.bottom, rect.width, NAME_PLATE_HEIGHT)
-                add_slab(ui, plate, theme.STONE, theme.SMALL_CORNER)
+                add_slab(ui, plate, surface, theme.SMALL_CORNER)
                 name = load_character(setup.characters[player]).display_name.upper()
                 ui.write_in(
                     slab_face(plate),
-                    name, TextSize.TITLE, theme.INK, shadow=False,
+                    name, TextSize.TITLE, surface.text, shadow=False,
                 )  # fmt: skip
             from_left = rect.left + rect.width / 2 < NATIVE_W / 2
             self.cards.append((group, -(rect.right + 8) if from_left else NATIVE_W - rect.left + 8))
@@ -207,10 +208,10 @@ class LoadingView(MenuView):
                 middle - vs.width // 2,
                 CARD_BOTTOM + CARD_HEIGHT // 2 - vs.height // 2,
             )
-        add_slab(ui, BAR_SLAB, theme.STONE, theme.SMALL_CORNER)
+        add_slab(ui, BAR_SLAB, surface, theme.SMALL_CORNER)
         self.bar = Gauge(ui, BAR)
         self.status = ui.write(
-            "", BAR_SLAB.right - theme.PAD, BAR.bottom, TextSize.BODY, theme.INK, "right",
+            "", BAR_SLAB.right - theme.PAD, BAR.bottom, TextSize.BODY, surface.text, "right",
             shadow=False,
         )  # fmt: skip
         self.tip_sign = Sign(ui, TIP)
@@ -339,7 +340,7 @@ class LoadingView(MenuView):
         self.bar.value = self.progress
         skippable = self.ready and tick >= MIN_TICKS
         self.status.text = "READY" if skippable else ("LOADING" if not self.ready else "")
-        self.status.color = theme.DEEP_TEAL if skippable else theme.ASH
+        self.status.color = self.surface.accent if skippable else self.surface.text_muted
         self.tip_sign.text = tip_at(
             self.first_tip, tick, device_labels(self.flow.settings, self.active_device)
         )

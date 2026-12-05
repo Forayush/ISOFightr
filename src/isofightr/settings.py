@@ -100,6 +100,10 @@ HIT_EFFECTS_FULL: Final[str] = "full"
 HIT_EFFECTS: Final[tuple[str, ...]] = (HIT_EFFECTS_OFF, HIT_EFFECTS_MINIMAL, HIT_EFFECTS_FULL)
 """How hits look (decision D-068): the old spark and streak; the hit splash's burst and hold
 only; or the whole splash, with its dispersal."""
+UI_PALETTE_SKY: Final[str] = "sky"
+UI_PALETTES: Final[tuple[str, ...]] = (UI_PALETTE_SKY, "ember", "frost", "neon", "grove")
+"""The menus' palettes (decision D-088): what their blocks are made of and the island they
+stand on (:mod:`isofightr.ui.palettes`). Sky is the game's own marble over the clouds."""
 
 MIN_COUNT: Final[int] = 1
 MAX_COUNT: Final[int] = 99
@@ -242,6 +246,8 @@ class Settings:
     """One of :data:`HIT_EFFECTS` (decision D-068): ``full`` is the hit splash with its
     particles and the HUD's reaction, ``minimal`` the splash without particles, ``off`` the
     hit effects as they were before the splash."""
+    ui_palette: str = UI_PALETTE_SKY
+    """One of :data:`UI_PALETTES`: the menus' colours and the island they stand on."""
     master_volume: int = VOLUME_MAX
     music_volume: int = 8
     sfx_volume: int = VOLUME_MAX
@@ -531,6 +537,7 @@ def from_data(data: Mapping[str, Any]) -> Settings:
         ),
         depth_aids=_pick(video.get("depth_aids"), DEPTH_AIDS, defaults.depth_aids),
         hit_effects=_pick(video.get("hit_effects"), HIT_EFFECTS, defaults.hit_effects),
+        ui_palette=_pick(video.get("ui_palette"), UI_PALETTES, defaults.ui_palette),
         master_volume=_volume(audio.get("master"), defaults.master_volume),
         music_volume=_volume(audio.get("music"), defaults.music_volume),
         sfx_volume=_volume(audio.get("sfx"), defaults.sfx_volume),
@@ -564,6 +571,7 @@ def to_toml(settings: Settings) -> str:
         f"reduce_flashing = {'true' if settings.reduce_flashing else 'false'}",
         f"depth_aids = {text(settings.depth_aids)}",
         f"hit_effects = {text(settings.hit_effects)}",
+        f"ui_palette = {text(settings.ui_palette)}",
         "",
         "[audio]",
         f"master = {settings.master_volume}",

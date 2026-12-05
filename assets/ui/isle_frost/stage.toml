@@ -1,0 +1,169 @@
+# The Frost Isle: the island the menus are drawn on when the Frost palette is
+# chosen (Options > Display > Menu palette). Like the Isle (assets/ui/isle/stage.toml) it is a
+# real stage that nobody fights on, outside assets/stages/. It keeps the Isle's grid, spawns,
+# blast zone and camera, so the menus' stations, the ring and the plaza are where they always
+# are; only its dress is the frost tileset's.
+id = "isle_frost"
+display_name = "The Frost Isle"
+description = "Where the fighters wait between matches, up in the snow."
+tileset = "frost"
+dust = "snow"
+
+# The grid is top-down in WORLD space (row = world y, column = world x), as on the Isle.
+grid = """
+...gggggggg...
+..gmmmmmmmmg..
+.gmMMMMMMMImg.
+gmMMMMMMMIIImg
+gmMMMMMMIIIMmg
+gmMMMMMIIIMMmg
+gmMMMMIIIMMMmg
+gmMMMIIIMMMMmg
+gmMMIIIMMMMMmg
+gmMIIIMMMMMMmg
+gmIIIMMMMMMMmg
+.gmIMMMMMMMmg.
+..gmmmmmmmmg..
+...gggggggg...
+"""
+
+[legend]
+"g" = { height = 0, tile = "snow" }    # the rim
+"m" = { height = 0, tile = "snow" }    # snow
+"M" = { height = 0, tile = "snow" }    # the plaza
+"I" = { height = 0, tile = "ice" }     # the ring: a band of clear ice
+
+[spawns]                     # where the strolling fighters start: a row across the plaza
+p1 = [7.25, 11.75]
+p2 = [8.75, 10.25]
+p3 = [10.25, 8.75]
+p4 = [11.75, 7.25]
+respawn = [9.5, 9.5]
+
+[blast_zone]
+side = 7.0
+top = 12.0
+bottom = -8.0
+
+[camera]
+bounds_margin = 4.0
+
+# Parallax backdrop: tools/build_backdrop.py isle_frost --theme peaks --mood dawn
+# --seed 25 --out assets/ui/isle_frost
+[[background]]
+image = "bg_0_sky.png"
+parallax = 0.0
+
+[[background]]
+image = "bg_1_far_clouds.png"
+parallax = 0.04
+scroll = 0.015
+
+[[background]]
+image = "bg_2_far_peaks.png"
+parallax = 0.08
+
+[[background]]
+image = "bg_3_near_peaks.png"
+parallax = 0.16
+
+[[background]]
+image = "bg_4_bank.png"
+parallax = 0.3
+scroll = 0.03
+
+# Looks only (decision D-063): none of this collides or changes how the stage plays.
+
+[underside]
+depth = 3.0
+hang = ["icicles", "root"]
+
+[ambient]
+kind = "snow"
+count = 14
+front = 5
+
+# Tall props stand behind the ring or in the gaps between its four spots (x - y = -7.5, -2.5,
+# 2.5 and 7.5), never in front of a spot; nothing stands in the plaza.
+
+# The workshop, in the back corner.
+[[props]]
+sprite = "cairn"
+at = [3.5, 3.5]
+period = 12
+
+# Either side of it.
+[[props]]
+sprite = "pine"
+at = [1.6, 5.4]
+[[props]]
+sprite = "pine"
+at = [5.4, 1.6]
+phase = 4
+
+# Before it, smaller.
+[[props]]
+sprite = "snowman"
+at = [2.5, 6.5]
+[[props]]
+sprite = "boulder"
+at = [6.5, 2.5]
+
+# Behind the ring, in the gaps either side of the middle two spots.
+[[props]]
+sprite = "pine"
+at = [3.4, 8.4]
+phase = 2
+[[props]]
+sprite = "pine"
+at = [8.4, 3.4]
+phase = 6
+
+# The side corners, beyond the outer spots.
+[[props]]
+sprite = "pine"
+at = [0.5, 9.9]
+phase = 4
+[[props]]
+sprite = "pine"
+at = [9.9, 0.5]
+phase = 9
+
+# On the back rim, left of the workshop. Nothing tall in front of the plaza.
+[[props]]
+sprite = "boulder"
+at = [1.2, 7.4]
+
+# The front rim: low things only.
+[[props]]
+sprite = "drift"
+at = [0.5, 5.5]
+[[props]]
+sprite = "drift"
+at = [5.5, 0.5]
+[[props]]
+sprite = "boulder"
+at = [11.5, 11.4]
+[[props]]
+sprite = "drift"
+at = [13.4, 6.5]
+[[props]]
+sprite = "shine"
+at = [4.5, 12.5]
+layer = "ground"
+[[props]]
+sprite = "shine"
+at = [12.5, 4.5]
+layer = "ground"
+phase = 7
+[[props]]
+sprite = "drift"
+at = [12.6, 9.4]
+[[props]]
+sprite = "shine"
+at = [1.5, 8.5]
+layer = "ground"
+phase = 11
+[[props]]
+sprite = "drift"
+at = [10.5, 12.5]

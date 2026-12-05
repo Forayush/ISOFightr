@@ -1,0 +1,174 @@
+# The Ember Isle: the island the menus are drawn on when the Ember palette is
+# chosen (Options > Display > Menu palette). Like the Isle (assets/ui/isle/stage.toml) it is a
+# real stage that nobody fights on, outside assets/stages/. It keeps the Isle's grid, spawns,
+# blast zone and camera, so the menus' stations, the ring and the plaza are where they always
+# are; only its dress is the forge tileset's.
+id = "isle_ember"
+display_name = "The Ember Isle"
+description = "Where the fighters wait between matches, by the forge."
+tileset = "forge"
+dust = "ash"
+
+# The grid is top-down in WORLD space (row = world y, column = world x), as on the Isle.
+grid = """
+...gggggggg...
+..gmmmmmmmmg..
+.gmMMMMMMMImg.
+gmMMMMMMMIIImg
+gmMMMMMMIIIMmg
+gmMMMMMIIIMMmg
+gmMMMMIIIMMMmg
+gmMMMIIIMMMMmg
+gmMMIIIMMMMMmg
+gmMIIIMMMMMMmg
+gmIIIMMMMMMMmg
+.gmIMMMMMMMmg.
+..gmmmmmmmmg..
+...gggggggg...
+"""
+
+[legend]
+"g" = { height = 0, tile = "lava" }    # the rim: a seam of molten rock
+"m" = { height = 0, tile = "basalt" }  # black rock
+"M" = { height = 0, tile = "basalt" }  # the plaza
+"I" = { height = 0, tile = "iron" }    # the ring: iron plates
+
+[spawns]                     # where the strolling fighters start: a row across the plaza
+p1 = [7.25, 11.75]
+p2 = [8.75, 10.25]
+p3 = [10.25, 8.75]
+p4 = [11.75, 7.25]
+respawn = [9.5, 9.5]
+
+[blast_zone]
+side = 7.0
+top = 12.0
+bottom = -8.0
+
+[camera]
+bounds_margin = 4.0
+
+# Parallax backdrop: tools/build_backdrop.py isle_ember --theme volcano --mood ember
+# --seed 23 --out assets/ui/isle_ember
+[[background]]
+image = "bg_0_sky.png"
+parallax = 0.0
+
+[[background]]
+image = "bg_1_smoke.png"
+parallax = 0.04
+scroll = 0.03
+
+[[background]]
+image = "bg_2_volcano.png"   # two frames: beads of lava slide down the cone to the lake
+parallax = 0.0
+frames = 2
+frame_ticks = 18
+
+[[background]]
+image = "bg_3_near_smoke.png"
+parallax = 0.06
+scroll = 0.05
+
+[[background]]
+image = "bg_4_lake.png"      # crust drifting on the lake; two frames: its glints move
+parallax = 0.12
+scroll = 0.02
+frames = 2
+frame_ticks = 14
+
+[[background]]
+image = "bg_5_rim.png"       # the caldera's near rim
+parallax = 0.3
+
+# Looks only (decision D-063): none of this collides or changes how the stage plays.
+
+[underside]
+depth = 3.0
+hang = ["chain", "stalactite"]
+
+[ambient]
+kind = "embers"
+count = 12
+front = 4
+
+# Tall props stand behind the ring or in the gaps between its four spots (x - y = -7.5, -2.5,
+# 2.5 and 7.5), never in front of a spot; nothing stands in the plaza.
+
+# The workshop, in the back corner.
+[[props]]
+sprite = "furnace"
+at = [3.5, 3.5]
+period = 26
+
+# Either side of it.
+[[props]]
+sprite = "post"
+at = [1.6, 5.4]
+[[props]]
+sprite = "post"
+at = [5.4, 1.6]
+
+# Before it, smaller.
+[[props]]
+sprite = "crucible"
+at = [2.5, 6.5]
+period = 18
+[[props]]
+sprite = "crucible"
+at = [6.5, 2.5]
+period = 18
+phase = 7
+
+# Behind the ring, in the gaps either side of the middle two spots.
+[[props]]
+sprite = "post"
+at = [3.4, 8.4]
+[[props]]
+sprite = "post"
+at = [8.4, 3.4]
+
+# The side corners, beyond the outer spots.
+[[props]]
+sprite = "rack"
+at = [0.5, 9.9]
+[[props]]
+sprite = "rack"
+at = [9.9, 0.5]
+
+# On the back rim, left of the workshop. Nothing tall in front of the plaza.
+[[props]]
+sprite = "anvil"
+at = [1.2, 7.4]
+
+# The front rim: low things only.
+[[props]]
+sprite = "rocks"
+at = [0.5, 5.5]
+[[props]]
+sprite = "ingots"
+at = [5.5, 0.5]
+[[props]]
+sprite = "rocks"
+at = [11.5, 11.4]
+[[props]]
+sprite = "ingots"
+at = [13.4, 6.5]
+[[props]]
+sprite = "cracks"
+at = [4.5, 12.5]
+layer = "ground"
+[[props]]
+sprite = "cracks"
+at = [12.5, 4.5]
+layer = "ground"
+[[props]]
+sprite = "rocks"
+at = [12.6, 9.4]
+[[props]]
+sprite = "cracks"
+at = [1.5, 8.5]
+layer = "ground"
+[[props]]
+sprite = "rocks"
+at = [10.5, 12.5]

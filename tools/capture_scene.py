@@ -79,7 +79,14 @@ from isofightr.capture import (
     capture_vfx_sheet,
     parse_script,
 )
-from isofightr.settings import HIT_EFFECTS, HIT_EFFECTS_FULL, Settings, rules_from_data
+from isofightr.settings import (
+    HIT_EFFECTS,
+    HIT_EFFECTS_FULL,
+    UI_PALETTE_SKY,
+    UI_PALETTES,
+    Settings,
+    rules_from_data,
+)
 from isofightr.sim.input_frame import Dir8
 from isofightr.sim.move_def import Effect
 
@@ -173,6 +180,12 @@ def main() -> None:
         "--rules",
         default="",
         help='rules for a --screen, e.g. "player_tags=true,score_display=true,stocks=5"',
+    )
+    parser.add_argument(
+        "--ui-palette",
+        choices=UI_PALETTES,
+        default=UI_PALETTE_SKY,
+        help="the menus' palette and island for a --screen (decision D-088)",
     )
     parser.add_argument("--p1", default="rook")
     parser.add_argument("--p2", default="rook")
@@ -272,7 +285,9 @@ def main() -> None:
             scale=args.scale,
             players=args.players,
             seed=args.seed,
-            settings=replace(Settings(), rules=rules_from_data(_rules(args.rules))),
+            settings=replace(
+                Settings(), rules=rules_from_data(_rules(args.rules)), ui_palette=args.ui_palette
+            ),
             station=start or args.station,
             stage=args.stage or "",
             goal=goal,

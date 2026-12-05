@@ -29,9 +29,19 @@ from isofightr.sim.math3d import ZERO3, Vec3
 from isofightr.sim.stage import Stage
 from isofightr.ui.anim import ease_in_out, lerp
 
-ISLE_DIR: Final[Path] = ASSETS_DIR / "ui" / "isle"
-"""The Isle's stage file and backdrop pictures. Not under ``assets/stages``: it is never
-listed as a playable stage."""
+ISLE_ID: Final[str] = "isle"
+"""The Sky palette's island: the Isle itself. Each menu palette has one (decision D-088:
+``isle_ember``, ``isle_frost``...), all with this one's grid, spawns and camera."""
+
+
+def isle_dir(isle: str = ISLE_ID) -> Path:
+    """Return the folder of an island's stage file and backdrop pictures. Not under
+    ``assets/stages``: an island is never listed as a playable stage."""
+    return ASSETS_DIR / "ui" / isle
+
+
+ISLE_DIR: Final[Path] = isle_dir()
+"""The Isle's stage file and backdrop pictures."""
 GLIDE_TICKS: Final[int] = 24
 """How long the camera takes from one station to another."""
 REST_ZOOMS: Final[tuple[int, ...]] = (1, 2)
@@ -181,9 +191,9 @@ def screen_point(pose: Pose, x: float, y: float, z: float = 0.0) -> tuple[int, i
     )
 
 
-def load_isle() -> Stage:
-    """Load the Isle's stage."""
-    return load_stage_file(ISLE_DIR / STAGE_FILE_NAME)
+def load_isle(isle: str = ISLE_ID) -> Stage:
+    """Load an island's stage (the Isle's if not named)."""
+    return load_stage_file(isle_dir(isle) / STAGE_FILE_NAME)
 
 
 # --- the ring's fighters -----------------------------------------------------------------------

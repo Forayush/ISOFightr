@@ -81,7 +81,7 @@ class ResultsView(MenuView):
     music_loops = False
 
     station = "podium"
-    surface = theme.STONE
+    carved = True
 
     def __init__(
         self, pixel_buffer: PixelBuffer, flow: GameFlow, setup: MatchSetup, match: Match
@@ -159,21 +159,24 @@ class ResultsView(MenuView):
             theme.ICON_SIZE + 3 * theme.GAP + font.text_width(t, TextSize.TEXT) for t in texts
         ]
         left = (NATIVE_W - sum(widths) - AWARD_GAP * max(len(widths) - 1, 0)) // 2
+        surface = self.surface
+        colours = (surface.button, surface.button_light, surface.outline)
         for award, text, width in zip(self.awards, texts, widths, strict=True):
             ramp = self.ramps[award.player]
             with SlideGroup(ui) as group:
                 ui.picture(
-                    ("results-award", width, ramp),
+                    ("results-award", width, ramp, surface.name),
                     lambda width=width, ramp=ramp: kit_art.block(
-                        width, AWARD_HEIGHT, (theme.WHITE, theme.WHITE, ramp[1], theme.INK), 2
+                        width, AWARD_HEIGHT, (colours[0], colours[1], ramp[1], colours[2]), 2
                     ),
                     left,
                     AWARD_BOTTOM,
                 )
-                ui.icon(award.icon, left + theme.GAP, AWARD_BOTTOM + 3, ramp[2])
+                shade = ramp[0] if surface.shadow else ramp[2]
+                ui.icon(award.icon, left + theme.GAP, AWARD_BOTTOM + 3, shade)
                 ui.write(
                     text, left + theme.ICON_SIZE + 2 * theme.GAP, AWARD_BOTTOM + 1,
-                    TextSize.TEXT, theme.INK, shadow=False,
+                    TextSize.TEXT, surface.text, shadow=False,
                 )  # fmt: skip
             self._award_groups.append(group)
             left += width + AWARD_GAP
@@ -185,6 +188,8 @@ class ResultsView(MenuView):
         self._row_groups: list[SlideGroup] = []
         self._row_parts: list[tuple[Gauge, Gauge, TextLabel, TextLabel, TextLabel]] = []
         winners = {standing.player for standing in self.standings if standing.winner}
+        surface = self.surface
+        text, muted = surface.text, surface.text_muted
         for row in self.rows:
             ramp = self.ramps[row.player]
             centre = self._spot(row.player)[0]
@@ -193,27 +198,28 @@ class ResultsView(MenuView):
             winner = row.player in winners
             with SlideGroup(ui) as group:
                 ui.picture(
-                    ("results-plate", PLATE_WIDTH, PLATE_HEIGHT, ramp, winner),
+                    ("results-plate", PLATE_WIDTH, PLATE_HEIGHT, ramp, winner, surface.name),
                     lambda ramp=ramp, winner=winner: select_art.podium_plate(
-                        PLATE_WIDTH, PLATE_HEIGHT, ramp, ready=winner
+                        PLATE_WIDTH, PLATE_HEIGHT, ramp, ready=winner, surface=surface
                     ),
                     plate.left,
                     plate.bottom,
                 )
+                # On the tag bar, in the player's colour on every surface: ink.
                 ui.write(
                     f"{row.place}  {row.name}", left, plate.top - 15, TextSize.BODY, theme.INK,
                     shadow=False,
                 )  # fmt: skip
-                ui.write("DEALT", left, plate.bottom + 21, TextSize.SMALL, theme.ASH, shadow=False)
-                ui.write("TAKEN", left, plate.bottom + 10, TextSize.SMALL, theme.ASH, shadow=False)
+                ui.write("DEALT", left, plate.bottom + 21, TextSize.SMALL, muted, shadow=False)
+                ui.write("TAKEN", left, plate.bottom + 10, TextSize.SMALL, muted, shadow=False)
                 dealt = Gauge(ui, Rect(left + 28, plate.bottom + 21, 64, 8), 0.0, ramp[1])
                 taken = Gauge(ui, Rect(left + 28, plate.bottom + 10, 64, 8), 0.0, theme.DUST)
-            counts = ui.write("", left, plate.top - 24, TextSize.SMALL, theme.INK, shadow=False)
+            counts = ui.write("", left, plate.top - 24, TextSize.SMALL, text, shadow=False)
             dealt_text = ui.write(
-                "", right, plate.bottom + 19, TextSize.BODY, theme.INK, "right", shadow=False
+                "", right, plate.bottom + 19, TextSize.BODY, text, "right", shadow=False
             )
             taken_text = ui.write(
-                "", right, plate.bottom + 8, TextSize.BODY, theme.ASH, "right", shadow=False
+                "", right, plate.bottom + 8, TextSize.BODY, muted, "right", shadow=False
             )
             self._row_groups.append(group)
             self._row_parts.append((dealt, taken, counts, dealt_text, taken_text))

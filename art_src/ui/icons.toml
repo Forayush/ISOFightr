@@ -12,6 +12,10 @@ size = 12
 "#" = "ffffff"
 "+" = "9babb2"
 "o" = "2e222f"
+"r" = "e83b3b"
+"y" = "f9c22b"
+"b" = "4d9be6"
+"m" = "30e1b9"
 
 # name = "flip:other" mirrors another icon left to right; "turn:other" turns it a quarter
 # turn anticlockwise.
@@ -471,4 +475,19 @@ card = """
 ..#++++++#..
 ..########..
 ............
+"""
+
+palette = """
+............
+...######...
+.##########.
+.#rr##yy###.
+##rr##yy####
+##########..
+#bb#####....
+#bb######...
+##########..
+.###mm#####.
+..##mm####..
+....####....
 """
