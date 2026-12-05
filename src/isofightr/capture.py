@@ -663,6 +663,7 @@ def capture_hit_strip(
         windows = striking.moves[move_id].windows
         if guard == "parry" and windows:
             drop = min(window.frames.first for window in windows) - PARRY_LEAD
+    striker.stance = striking.stance_for(move_id)  # a move of another stance, in it (D-087)
     start_move(match, striker, move_id)
     landed: type[HitEvent] | type[ShieldHitEvent] = ShieldHitEvent if guard else HitEvent
 
