@@ -5,6 +5,8 @@ renderer maps ``(state, move, frame, facing)`` to ``(animation, pose, direction)
 shows the animation named after its move, timed by the pose start frames in the animation data;
 every other state has a named animation. An animation that is not drawn yet falls back along
 :data:`FALLBACKS` and finally to ``idle``, so a character is playable while its art is partial.
+A fighter out of its default stance (decision D-087) shows ``<anim>_<stance>`` wherever that
+is drawn (``idle_tail``), and the animation itself where it is not.
 
 Pure Python (no ``arcade``), so it is unit tested without a window. Reads the fighter; never
 changes it.
@@ -126,19 +128,29 @@ def wanted_anim(fighter: Fighter) -> str:
     return STATE_ANIMS.get(fighter.state, IDLE_ANIM)
 
 
+def stance_variant(fighter: Fighter, name: str, anims: Mapping[str, AnimInfo]) -> str:
+    """Return the animation to show for ``name`` in the fighter's stance (decision D-087):
+    ``<name>_<stance>`` out of the default stance when it is drawn, else ``name``."""
+    stances = fighter.character.stances
+    if not stances or fighter.stance == 0:
+        return name
+    variant = f"{name}_{stances[fighter.stance].name}"
+    return variant if variant in anims else name
+
+
 def select_anim(fighter: Fighter, anims: Mapping[str, AnimInfo]) -> AnimChoice | None:
     """Return the pose a fighter shows, or ``None`` if the character has no ``idle`` either."""
     wanted = wanted_anim(fighter)
     name = wanted
     seen = {name}
-    while name not in anims:
+    while stance_variant(fighter, name, anims) not in anims:
         name = FALLBACKS.get(name, IDLE_ANIM)
         if name in seen:
             name = IDLE_ANIM
-            if name not in anims:
+            if stance_variant(fighter, name, anims) not in anims:
                 return None
             break
         seen.add(name)
-    info = anims[name]
+    shown = stance_variant(fighter, name, anims)
     frame = fighter.state_frame if name == wanted else max(fighter.state_frame, 1)
-    return AnimChoice(name, info.pose_at(frame), exact=name == wanted)
+    return AnimChoice(shown, anims[shown].pose_at(frame), exact=name == wanted)

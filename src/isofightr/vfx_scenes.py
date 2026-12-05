@@ -14,6 +14,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Final
 
+from isofightr.data.character_loader import load_character
 from isofightr.sim.fighter import GroundKind, StateId
 from isofightr.sim.input_frame import (
     NEUTRAL_INPUT,
@@ -523,7 +524,48 @@ def _specials(character: str) -> tuple[VfxScene, ...]:
                 crop=crop,
             )
         )
+    for name in [stance.name for stance in load_character(character).stances[1:]]:
+        rows += _stance_specials(character, name, pair, crop)
     return tuple(rows)
+
+
+def in_stance(setup: Setup, stance: str) -> Setup:
+    """As ``setup``, with player 1 already in ``stance`` (decision D-087)."""
+
+    def staged(match: Match) -> None:
+        setup(match)
+        fighter = match.fighters[0]
+        fighter.stance = fighter.character.stance_index(stance)
+
+    return staged
+
+
+def _stance_specials(
+    character: str, stance: str, pair: Setup, crop: tuple[int, int]
+) -> list[VfxScene]:
+    """A stance character's side and down specials again, in one of its other stances, and
+    a switch seen from beside it (decision D-087)."""
+    start = ticks(4, 49, 5)
+    return [
+        VfxScene(
+            f"{character} side special ({stance})",
+            (character, "rook"),
+            steps((3, 4, frame(EAST, held=SPECIAL))),
+            start,
+            SPECIALS_STAGE,
+            in_stance(pair, stance),
+            crop=crop,
+        ),
+        VfxScene(
+            f"{character} down special ({stance})",
+            (character, "rook"),
+            steps((3, 4, frame(vertical=VERTICAL_DOWN, held=SPECIAL))),
+            ticks(3, 24, 3),
+            SPECIALS_STAGE,
+            in_stance(pair, stance),
+            crop=crop,
+        ),
+    ]
 
 
 def _dust_on(stage: str) -> VfxScene:
@@ -553,7 +595,17 @@ SHEETS: Final[dict[str, tuple[VfxScene, ...]]] = {
     "dust": tuple(_dust_on(stage) for stage in DUST_STAGES),
     **{
         f"specials_{name}": _specials(name)
-        for name in ("rook", "bramble", "zephyr", "mote", "nimbus", "volt", "ripple", "morse")
+        for name in (
+            "rook",
+            "bramble",
+            "zephyr",
+            "mote",
+            "nimbus",
+            "volt",
+            "ripple",
+            "morse",
+            "tussle",
+        )
     },
 }
 """Every review sheet by name (``capture_scene.py --vfx-sheet NAME``)."""

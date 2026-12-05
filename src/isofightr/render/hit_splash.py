@@ -170,6 +170,15 @@ def tier_of(knockback: float, sweet: bool, multi: bool, kills: bool) -> int:
     return tier
 
 
+def fighter_theme(fighter: Fighter) -> str:
+    """Return how a fighter's normal hits look now: its stance's ``hit_theme`` when the
+    stance sets one (decision D-087), else its character's."""
+    stances = fighter.character.stances
+    if stances and stances[fighter.stance].hit_theme:
+        return stances[fighter.stance].hit_theme
+    return fighter.character.hit_theme
+
+
 def theme_of(effect: Effect, hit_theme: str) -> str:
     """Return a hit's theme: its effect, or for a normal hit the attacker's ``hit_theme``
     (``"normal"`` when it has none)."""
@@ -490,7 +499,7 @@ class HitSplashes:
         splash.resolved = True
         splash.frame = frame
         attacker = None if splash.attacker is None else fighters.get(splash.attacker)
-        hit_theme = "" if attacker is None else attacker.character.hit_theme
+        hit_theme = "" if attacker is None else fighter_theme(attacker)
         splash.theme = theme_of(splash.effect, hit_theme)
         launch = None if target is None else target.launch
         kills = False
@@ -507,7 +516,7 @@ class HitSplashes:
         guard.resolved = True
         guard.frame = frame
         attacker = None if guard.attacker is None else fighters.get(guard.attacker)
-        hit_theme = "" if attacker is None else attacker.character.hit_theme
+        hit_theme = "" if attacker is None else fighter_theme(attacker)
         guard.theme = theme_of(guard.effect, hit_theme)
         guard.size = sum(guard.damage >= threshold for threshold in GUARD_DAMAGE)
         target = fighters.get(guard.target)
@@ -665,6 +674,9 @@ def match_themes(
 
     for character in characters:
         add(theme_of(Effect.NORMAL, character.hit_theme))
+        for stance in character.stances:
+            if stance.hit_theme:
+                add(theme_of(Effect.NORMAL, stance.hit_theme))
     for character in characters:
         for move in character.moves.values():
             boxes = [box for window in move.windows for box in window.hitboxes]

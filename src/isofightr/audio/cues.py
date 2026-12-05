@@ -160,6 +160,8 @@ class MatchSounds:
     phase: MatchPhase | None = None
     charges: dict[int, int] = field(default_factory=dict)
     """Per player: its static charge last tick (decision D-083)."""
+    stances: dict[int, int] = field(default_factory=dict)
+    """Per player: its stance last tick (decision D-087)."""
     fields: dict[int, bool] = field(default_factory=dict)
     """Per projectile id: whether it was a field (a puddle) last tick, or a projectile that
     may land as one (decision D-084)."""
@@ -199,6 +201,7 @@ class MatchSounds:
         for fighter in match.fighters:
             cues += self._fighter(fighter)
             cues += self._static(fighter)
+            cues += self._stance(fighter)
             if napping(fighter) and fighter.state_frame % SNORE_EVERY == 0:
                 cues.append(Cue(SNORE, fighter.pos))  # asleep after a nap move (D-086)
         return cues
@@ -209,6 +212,7 @@ class MatchSounds:
         self.countdown = 0
         self.phase = None
         self.charges = {}
+        self.stances = {}
         self.fields = {}
         self._places = {}
 
@@ -235,6 +239,16 @@ class MatchSounds:
         self.charges[fighter.player_index] = fighter.static_charge
         if fighter.static_charge >= static.max > before:
             return [Cue(STATIC_FULL, fighter.pos)]
+        return []
+
+    def _stance(self, fighter: Fighter) -> list[Cue]:
+        """A slap of the wraps as a fighter changes stance (decision D-087)."""
+        if not fighter.character.stances:
+            return []
+        before = self.stances.get(fighter.player_index)
+        self.stances[fighter.player_index] = fighter.stance
+        if before is not None and before != fighter.stance and fighter.in_play:
+            return [Cue(STANCE_SWITCH, fighter.pos)]
         return []
 
     def _fighter(self, fighter: Fighter) -> list[Cue]:
@@ -266,6 +280,8 @@ SEIZE = "seize"
 """A command grab takes hold: a throw that starts straight from a move (decision D-085)."""
 STATIC_FULL = "static_full"
 """A static meter is full (decision D-083)."""
+STANCE_SWITCH = "stance"
+"""A fighter changes stance (decision D-087); not a KO putting the default back."""
 SNORE = "snore"
 """A fighter asleep in a nap move (Nimbus's Static Nap, decision D-086)."""
 SNORE_EVERY: Final[int] = 40
@@ -285,7 +301,14 @@ def required_sounds() -> set[str]:
     names |= {"respawn", "clank", "parry", "shield_hit", "shield_break", "grab", "ledge_grab"}
     names |= {"tech", "wall_bounce", "shoot", "shockwave", "counter", "sudden_death", "game"}
     names |= {"countdown", "go", "spring", HAZARD_WARNING} | set(HAZARD_SOUNDS.values())
-    names |= set(ISLE_SOUNDS) | {STATIC_FULL, FIELD_FORMS, FIELD_ERUPTS, SEIZE, SNORE}
+    names |= set(ISLE_SOUNDS) | {
+        STATIC_FULL,
+        FIELD_FORMS,
+        FIELD_ERUPTS,
+        SEIZE,
+        SNORE,
+        STANCE_SWITCH,
+    }
     names |= set(SWING_BY_KIND.values()) | set(STATE_SOUNDS.values())
     for tier in HIT_TIER_NAMES:
         names.add(tier)

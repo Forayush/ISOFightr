@@ -37,6 +37,9 @@ BLUE: Final[Rgba] = _rgba("4d9be6")
 STONE_LIGHT: Final[Rgba] = _rgba("9babb2")
 STONE: Final[Rgba] = _rgba("7f708a")
 STONE_DARK: Final[Rgba] = _rgba("625565")
+PEBBLE_LIGHT: Final[Rgba] = _rgba("ab947a")
+PEBBLE: Final[Rgba] = _rgba("966c6c")
+PEBBLE_DARK: Final[Rgba] = _rgba("694f62")
 MOSS: Final[Rgba] = _rgba("1ebc73")
 MOSS_DARK: Final[Rgba] = _rgba("239063")
 MINT: Final[Rgba] = _rgba("8ff8e2")
@@ -108,6 +111,7 @@ LAMP: Final[Style] = Style(
 )
 GLYPH: Final[Style] = Style("glyph", 39, 4, 8, headed=False, decal=True, height=19, family="rune")
 HAIL: Final[Style] = Style("hail", 15, 4, 3, headed=False, family="pale")
+PEBBLE_STYLE: Final[Style] = Style("pebble", 13, 4, 3, headed=False, family="stone")
 RAINCLOUD: Final[Style] = Style("raincloud", 31, 4, 6, headed=False, family="pale")
 JET: Final[Style] = Style("jet", 17, 2, 3, family="pale")
 BUBBLE: Final[Style] = Style("bubble", 15, 4, 4, headed=False, family="pale")
@@ -128,6 +132,7 @@ STYLES: Final[dict[tuple[str, str], Style]] = {
     ("ripple", "nspecial"): JET,
     ("ripple", "sspecial"): BUBBLE,
     ("ripple", "dspecial"): GEYSER,
+    ("tussle", "nspecial"): PEBBLE_STYLE,
 }
 """Which style the projectiles of a (character, move) get."""
 FIELD_STYLES: Final[dict[tuple[str, str], Style]] = {
@@ -404,6 +409,36 @@ def build_hail(frame: int) -> Image.Image:
     return image
 
 
+def build_pebble(frame: int) -> Image.Image:
+    """Tussle's Pebble Punt (D-087): a rounded outback stone, kicked so it tumbles end over
+    end as it arcs (its flat sides turn from frame to frame)."""
+    size = PEBBLE_STYLE.size
+    image = Image.new("RGBA", (size, size), TRANSPARENT)
+    draw = ImageDraw.Draw(image)
+    centre = (size - 1) / 2
+    spin = frame * math.pi / 4
+    radii = (1.0, 0.86, 0.72, 0.86, 1.0, 0.86, 0.72, 0.86)
+
+    def ring(scale: float) -> list[tuple[float, float]]:
+        points = []
+        for index, lump in enumerate(radii):
+            angle = spin + index * math.pi / 4
+            reach = (size / 2 - 1.5) * lump * scale
+            points.append((centre + math.cos(angle) * reach, centre + math.sin(angle) * reach))
+        return points
+
+    draw.polygon(ring(1.0), fill=PEBBLE, outline=INK)
+    inner = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(inner).polygon(ring(0.78), fill=255)
+    low = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(low).rectangle((0, centre + 1, size, size), fill=255)
+    _paint(image, ImageChops.multiply(inner, low), PEBBLE_DARK)
+    high = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(high).ellipse((centre - 3, centre - 4, centre, centre - 1), fill=255)
+    _paint(image, ImageChops.multiply(inner, high), PEBBLE_LIGHT)
+    return image
+
+
 def build_raincloud(frame: int, player_index: int) -> Image.Image:
     """Nimbus's Raincloud (D-080): a small grey cloud in the top of the picture, so it sits
     over the head of whoever stands under it, with thin rain falling through the rest; the
@@ -549,6 +584,8 @@ def build(style: Style, heading: int, frame: int, step: int, player_index: int) 
         return build_glyph(frame, player_index)
     if style is HAIL:
         return build_hail(frame)
+    if style is PEBBLE_STYLE:
+        return build_pebble(frame)
     if style is RAINCLOUD:
         return build_raincloud(frame, player_index)
     if style is JET:

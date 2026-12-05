@@ -179,6 +179,60 @@ def static_pip(lit: bool) -> Image.Image:
     return image
 
 
+STANCE_MARK: Final[tuple[int, int]] = (7, 7)
+"""A stance mark (decision D-087): one small picture per stance of a stance character."""
+STANCE_MARKS: Final[dict[str, tuple[str, ...]]] = {
+    "spar": (  # a boxing glove
+        ".####..",
+        "######.",
+        "#######",
+        "#######",
+        ".######",
+        "..####.",
+        "..###..",
+    ),
+    "tail": (  # a long kangaroo foot, heel down
+        "##.....",
+        "##.....",
+        "##.....",
+        "###....",
+        "######.",
+        "#######",
+        ".######",
+    ),
+}
+"""The marks of the stances that have their own; any other stance is :data:`STANCE_DIAMOND`."""
+STANCE_DIAMOND: Final[tuple[str, ...]] = (
+    "...#...",
+    "..###..",
+    ".#####.",
+    "#######",
+    ".#####.",
+    "..###..",
+    "...#...",
+)
+STANCE_LIT: Final[tuple[Rgb, Rgb]] = (theme.rgb("ffffff"), theme.rgb("c7dcd0"))
+"""The stance a fighter is in: the top pixel of each column white, the rest pale."""
+STANCE_EMPTY: Final[Rgb] = STATIC_EMPTY
+
+
+def stance_mark(name: str, lit: bool) -> Image.Image:
+    """Return a stance's mark (decision D-087): pale when the fighter is in that stance, in a
+    dim socket grey when it is not."""
+    width, height = STANCE_MARK
+    rows = STANCE_MARKS.get(name, STANCE_DIAMOND)
+    image = Image.new("RGBA", (width, height), kit_art.TRANSPARENT)
+    light, pale = STANCE_LIT
+    for y, row in enumerate(rows):
+        for x, cell in enumerate(row):
+            if cell != "#":
+                continue
+            top = y == 0 or rows[y - 1][x] != "#"
+            colour = (light if top else pale) if lit else STANCE_EMPTY
+            image.putpixel((x, y), (*colour, 255))
+    return image
+
+
 def badge(width: int, height: int, color: Rgb) -> Image.Image:
     """Return a small solid badge (CPU level, team) in a colour with an ink rim."""
     return kit_art.filled(

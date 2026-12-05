@@ -929,3 +929,32 @@ vibrato_depth = 0.06
 vibrato_rate = 14.0
 delay = 0.30
 volume = 0.28
+
+# A stance character changes stance (decision D-087): the wraps slapped together, then a short
+# drop in pitch as it settles (Tussle sitting back on its tail or springing up off it).
+[stance]
+[[stance.layers]]
+wave = "noise"
+freq = 2400
+freq_end = 1200
+length = 0.05
+release = 0.03
+lowpass = 0.5
+volume = 0.40
+[[stance.layers]]
+wave = "noise"
+freq = 2200
+freq_end = 1100
+length = 0.05
+release = 0.03
+lowpass = 0.5
+delay = 0.06
+volume = 0.32
+[[stance.layers]]
+wave = "sine"
+freq = 220
+freq_end = 140
+length = 0.12
+release = 0.07
+delay = 0.06
+volume = 0.30

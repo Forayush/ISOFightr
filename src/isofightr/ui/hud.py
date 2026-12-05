@@ -68,6 +68,8 @@ class CardInfo:
     team: int | None = None
     static: int = 0
     """How many charges the character's static meter holds (0: it has none; D-083)."""
+    stances: tuple[str, ...] = ()
+    """The names of the character's stances (none: it has none; D-087)."""
 
 
 class DamageHud:
@@ -100,6 +102,8 @@ class DamageHud:
         """The empty sockets of the stocks a player has lost, under the pips."""
         self._stock_most: list[int] = [0] * len(cards)
         self._static_pips: list[list[tuple[arcade.Sprite, arcade.Sprite]]] = []
+        self._stance_marks: list[list[tuple[arcade.Sprite, arcade.Sprite]]] = []
+        """A dim and a lit mark per stance of each card (decision D-087)."""
         """The most pips each card has shown: how many sockets it has."""
         self._stock_text: list[TextLabel] = []
         self._crowns: list[arcade.Sprite] = []
@@ -196,6 +200,7 @@ class DamageHud:
                 sprites.append(sprite)
         self._stock_icons.append(row)
         self._static_pips.append(self._static_row(rect, card.static))
+        self._stance_marks.append(self._stance_row(rect, card))
         self._stock_sockets.append(sockets)
         self._shard_textures.append(self._shard_pieces(icon))
         self._stock_text.append(
@@ -334,6 +339,39 @@ class DamageHud:
             row.append(pair)
         return row
 
+    def _stance_row(self, rect: Rect, card: CardInfo) -> list[tuple[arcade.Sprite, arcade.Sprite]]:
+        """A stance character's marks on a card (decision D-087), in the static row after
+        any bolts: a dim and a lit mark per stance, one of each pair shown."""
+        left = rect.left + layout.STATIC_LEFT
+        if card.static:
+            left += card.static * layout.STATIC_STEP + layout.STANCE_GAP
+        row = []
+        for slot, name in enumerate(card.stances):
+            lit = picture_texture(
+                ("hud-stance", name, True), lambda n=name: hud_art.stance_mark(n, True)
+            )
+            dim = picture_texture(
+                ("hud-stance", name, False), lambda n=name: hud_art.stance_mark(n, False)
+            )
+            x = left + slot * layout.STANCE_STEP + lit.width / 2
+            y = rect.bottom + layout.STATIC_BOTTOM + lit.height / 2
+            pair = (
+                arcade.Sprite(dim, center_x=x, center_y=y),
+                arcade.Sprite(lit, center_x=x, center_y=y),
+            )
+            pair[1].visible = slot == 0
+            pair[0].visible = slot != 0
+            self.ui.panels.extend(pair)
+            row.append(pair)
+        return row
+
+    def stance_shown(self, player_index: int) -> int | None:
+        """Return which stance mark a card shows lit (``None``: it has no marks)."""
+        lit = [
+            slot for slot, (_, mark) in enumerate(self._stance_marks[player_index]) if mark.visible
+        ]
+        return lit[0] if lit else None
+
     def static_shown(self, player_index: int) -> int:
         """Return how many static bolts a card shows lit."""
         return sum(lit.visible for _, lit in self._static_pips[player_index])
@@ -446,6 +484,9 @@ class DamageHud:
             for slot, (empty, lit) in enumerate(self._static_pips[index]):
                 charged = fighter.in_play and slot < fighter.static_charge
                 lit.visible, empty.visible = charged, not charged
+            for slot, (dim, mark) in enumerate(self._stance_marks[index]):
+                mark.visible = slot == fighter.stance
+                dim.visible = not mark.visible
             self._update_combo(index, effects)
         self._update_shards(state)
 

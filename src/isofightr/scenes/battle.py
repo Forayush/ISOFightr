@@ -855,6 +855,7 @@ class BattleView(TickedView):
                     cpu=level,
                     team=fighter.team if team_play else None,
                     static=0 if fighter.character.static is None else fighter.character.static.max,
+                    stances=tuple(stance.name for stance in fighter.character.stances),
                 )
             )
         return cards
@@ -1314,9 +1315,11 @@ def combat_info(fighter: Fighter) -> str:
     charge = f" charge {fighter.charge_frames}" if fighter.charge_frames else ""
     kb_vel = fighter.kb_vel
     intangible = f" intang {fighter.intangible_frames}" if fighter.intangible else ""
+    stances = fighter.character.stances
+    stance = f" stance {stances[fighter.stance].name}" if stances else ""  # D-087
     return (
         f"   dmg {fighter.damage:.1f} move {move}{charge} hitlag {fighter.hitlag} "
         f"hitstun {fighter.hitstun} kb {fighter.last_knockback:.1f} "
         f"kbvel {kb_vel.x:+.3f} {kb_vel.y:+.3f} {kb_vel.z:+.3f} stale {len(fighter.stale_queue)} "
-        f"shield {fighter.shield_hp:.0f}{intangible}"
+        f"shield {fighter.shield_hp:.0f}{intangible}{stance}"
     )

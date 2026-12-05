@@ -5,7 +5,9 @@ animations: ``crouch_enter`` over the crouch's first frames (skipped when the fi
 already low, out of a down tilt, which ends in the crouch), then the ``crouch`` hold looping,
 and ``crouch_exit`` for the first ticks after a crouch or a down tilt hands back to standing or
 walking. A :class:`CrouchMotion` remembers, per player, what one tick ago it cannot read from
-the sim (like :mod:`isofightr.render.hurt_motion`): step it once per sim tick.
+the sim (like :mod:`isofightr.render.hurt_motion`): step it once per sim tick. Out of its
+default stance a fighter crouches with that stance's animations where they are drawn
+(``crouch_tail``; decision D-087).
 
 Pure Python (no ``arcade``), so it is unit tested without a window. Reads the fighters; never
 changes them.
@@ -16,7 +18,7 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from isofightr.data.sprite_sheet import AnimInfo
-from isofightr.render.anim_select import AnimChoice
+from isofightr.render.anim_select import AnimChoice, stance_variant
 from isofightr.sim.combat.hitbox import low_profile
 from isofightr.sim.fighter import Fighter, StateId
 
@@ -72,9 +74,10 @@ class CrouchMotion:
         return self.tracks.get(player)
 
 
-def enter_frames(anims: Mapping[str, AnimInfo]) -> int:
-    """Return how many frames ``crouch_enter`` lasts (0 without it): its last pose's start."""
-    enter = anims.get(ENTER_ANIM)
+def enter_frames(anims: Mapping[str, AnimInfo], name: str = ENTER_ANIM) -> int:
+    """Return how many frames ``crouch_enter`` (or a stance's ``name``) lasts (0 without it):
+    its last pose's start."""
+    enter = anims.get(name)
     return max(enter.starts, default=0) if enter is not None else 0
 
 
@@ -83,15 +86,16 @@ def crouch_choice(
 ) -> AnimChoice | None:
     """Return the crouch pose a fighter shows, or ``None`` when its own state's animation (or
     the selector's fallback, without the crouch animations) should show instead."""
+    enter, hold, leave = (stance_variant(fighter, name, anims) for name in CROUCH_ANIMS)
     if fighter.state is StateId.CROUCH:
-        if HOLD_ANIM not in anims:
+        if hold not in anims:
             return None
-        frames = 0 if track is not None and track.skip_enter else enter_frames(anims)
+        frames = 0 if track is not None and track.skip_enter else enter_frames(anims, enter)
         if fighter.state_frame <= frames:
-            return AnimChoice(ENTER_ANIM, anims[ENTER_ANIM].pose_at(fighter.state_frame), True)
-        return AnimChoice(HOLD_ANIM, anims[HOLD_ANIM].pose_at(fighter.state_frame - frames), True)
+            return AnimChoice(enter, anims[enter].pose_at(fighter.state_frame), True)
+        return AnimChoice(hold, anims[hold].pose_at(fighter.state_frame - frames), True)
     if track is not None and track.rising and fighter.state in RISING_STATES:
-        exit_anim = anims.get(EXIT_ANIM)
+        exit_anim = anims.get(leave)
         if exit_anim is not None:
-            return AnimChoice(EXIT_ANIM, exit_anim.pose_at(track.rising), True)
+            return AnimChoice(leave, exit_anim.pose_at(track.rising), True)
     return None

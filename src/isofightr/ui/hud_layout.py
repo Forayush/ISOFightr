@@ -61,6 +61,9 @@ STATIC_LEFT: Final[int] = 40
 STATIC_BOTTOM: Final[int] = 15
 STATIC_STEP: Final[int] = 6
 """A static meter's bolts (decision D-083) sit in a row over the stock pips."""
+STANCE_STEP: Final[int] = 8
+STANCE_GAP: Final[int] = 3
+"""A stance character's marks (decision D-087) sit in the static row, after any bolts."""
 SIGN_GAP: Final[int] = -2
 """Pixels between the damage number and its smaller percent sign (negative: the sign's
 glyph has room of its own on its left)."""

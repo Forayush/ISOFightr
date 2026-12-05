@@ -234,6 +234,7 @@ CHARACTER_FAMILIES: Final[dict[str, str]] = {
     "volt": "gold",  # static (D-083)
     "ripple": "pale",  # water (D-084)
     "morse": "pale",  # spray and ice (D-085)
+    "tussle": "stone",  # pebbles and dust (D-087)
 }
 """Colour family of each character's own move effects (others get the default)."""
 DEFAULT_FAMILY: Final[str] = "pale"
@@ -550,6 +551,8 @@ class BattleEffects:
     _last_pos: dict[int, Vec3] = field(default_factory=dict)
     _dashing: dict[int, bool] = field(default_factory=dict)
     """Whether each player's special was already moving it fast last tick."""
+    _stances: dict[int, int] = field(default_factory=dict)
+    """Each stance character's stance last tick (decision D-087)."""
     _struck: set[int] = field(default_factory=set)
     """Players that took a hit this tick (to glint armour that absorbed it)."""
     combos: dict[int, ComboReadout] = field(default_factory=dict)
@@ -775,6 +778,7 @@ class BattleEffects:
             self._observe_combo(fighter)
             self._observe_charge(fighter)
             self._observe_special(fighter, stage)
+            self._observe_stance(fighter)
             self._families[fighter.player_index] = CHARACTER_FAMILIES.get(
                 fighter.character.id, DEFAULT_FAMILY
             )
@@ -1030,6 +1034,24 @@ class BattleEffects:
             self._next_decal += 1
             self.fx.append(Fx("burst_ground", pos, "stone"))
 
+    def _observe_stance(self, fighter: Fighter) -> None:
+        """A stance change (decision D-087): dust thrown up around its feet and a ring on the
+        ground when it settles into the new stance standing, a burst in the air."""
+        if not fighter.character.stances:
+            return
+        player = fighter.player_index
+        before = self._stances.get(player)
+        self._stances[player] = fighter.stance
+        if before is None or before == fighter.stance or not fighter.in_play:
+            return
+        pos = fighter.pos
+        if fighter.grounded:
+            self._dust("land", pos)
+            self._ring(pos, "dust")
+            return
+        family = CHARACTER_FAMILIES.get(fighter.character.id, DEFAULT_FAMILY)
+        self.fx.append(Fx("burst_fade", Vec3(pos.x, pos.y, pos.z + BODY_CENTRE_HEIGHT), family))
+
     def _vine(self, fighter: Fighter, stage: Stage) -> None:
         """Draw the tether from the fighter's hands to the ledge point it caught."""
         if fighter.tether_ledge >= len(stage.ledges):
@@ -1192,6 +1214,7 @@ class BattleEffects:
         self.decals = []
         self._last_pos = {}
         self._dashing = {}
+        self._stances = {}
         self._struck = set()
         self.splashes.clear()
         self.reactions.clear()
