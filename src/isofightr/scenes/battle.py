@@ -32,7 +32,7 @@ import arcade
 from isofightr import gc_quiet
 from isofightr.ai.controller import CpuController
 from isofightr.ai.dummy import DummyBehavior, dummy_frame
-from isofightr.ai.knowledge import knowledge_for
+from isofightr.ai.knowledge import every_stance
 from isofightr.ai.view import observe
 from isofightr.audio.cues import MatchSounds, event_cues, hazard_cues
 from isofightr.config import (
@@ -789,7 +789,8 @@ class BattleView(TickedView):
             if self.cpu_level_of(player) > 0:
                 # Recorded once per character (the loading screen already has, from the
                 # menus); here rather than on a CPU's first think, and before the freeze.
-                knowledge_for(character)
+                # Every stance (D-087), so a switch mid-match never records.
+                every_stance(character)
         gc_quiet.settle()
 
     def _pan_of(self, position: Vec3) -> float:

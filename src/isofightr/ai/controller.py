@@ -30,15 +30,31 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from itertools import chain
 from typing import Final, NamedTuple
 
 from isofightr import config
-from isofightr.ai import advantage, crowd, disadvantage, habits, intercept, predict
+from isofightr.ai import (
+    advantage,
+    crowd,
+    disadvantage,
+    forecast,
+    habits,
+    intercept,
+    predict,
+    stance,
+)
 from isofightr.ai.belief import Beliefs
-from isofightr.ai.knowledge import Action, CharacterKnowledge, Start, frames_for, knowledge_for
+from isofightr.ai.knowledge import (
+    Action,
+    CharacterKnowledge,
+    Start,
+    frames_for,
+    in_stance,
+    knowledge_for,
+)
 from isofightr.ai.levels import CpuLevel, cpu_level
 from isofightr.ai.situation import Situation, Standing, classify
 from isofightr.ai.style import RANGE_OFFSET, Style, style_for
@@ -53,7 +69,7 @@ from isofightr.ai.terrain import (
     safe_spot,
 )
 from isofightr.ai.view import FighterView, HazardView, WorldView, observe
-from isofightr.sim.character_def import CharacterDef
+from isofightr.sim.character_def import CharacterDef, MovementStats
 from isofightr.sim.combat import constants as combat
 from isofightr.sim.events import HitEvent
 from isofightr.sim.fighter import StateId
@@ -208,6 +224,19 @@ class CpuController:
         self.plan = Plan("idle")
         self.knowledge: dict[int, CharacterKnowledge] = {}
         self.gravity: dict[int, float] = {}
+        self._stance_characters: dict[int, CharacterDef] = {}
+        """Every player whose character has stances, with its definition (decision D-087)."""
+        self._stances: dict[int, int] = {}
+        """The stance each of them is known to stand in: its knowledge and stats are that
+        stance's (``self.knowledge`` and ``self.characters`` follow it)."""
+        self._switch_moves: frozenset[str] = frozenset()
+        """Its own moves that change stance: never weighed as attacks (``ai.stance``)."""
+        self._stance_look = 0
+        """The frame from which it weighs its stances again."""
+        self._stance_mind = stance.StanceMind()
+        """What it has learnt about its stances lately."""
+        self._stance_rest = 0
+        """The frame until which it keeps the stance it changed to."""
         self._next_decision = 0
         self._edge_lookahead = config.CPU_EDGE_LOOKAHEAD
         self._destination: Vec2 | None = None
@@ -244,17 +273,19 @@ class CpuController:
                 self.knowledge[index] = knowledge_for(fighter.character)
                 self.characters[index] = fighter.character
                 self.gravity[index] = fighter.character.movement.gravity
-                self._projectiles[index] = frozenset(
-                    action.move_id
-                    for action in self.knowledge[index].actions
-                    if action.projectile and action.move_id
-                )
+                self._projectiles[index] = self._projectile_moves(index)
+                if fighter.character.stances:
+                    self._stance_characters[index] = fighter.character
+                    self._stances[index] = 0
                 if index == self.player:
+                    self._switch_moves = stance.switch_moves(fighter.character)
                     self.style = style_for(
                         fighter.character, self.knowledge[index], self._style_seed
                     )
-                    stats = fighter.character.movement
-                    skid = stats.run_speed * stats.run_speed / (2.0 * stats.traction)
+                    skid = max(
+                        stats.run_speed * stats.run_speed / (2.0 * stats.traction)
+                        for stats in self._every_movement(fighter.character)
+                    )
                     self._edge_lookahead = max(
                         config.CPU_EDGE_LOOKAHEAD, skid + config.CPU_EDGE_MARGIN
                     )
@@ -269,6 +300,8 @@ class CpuController:
             world = observe(match)
         self.history.append(world)
         self.beliefs.update(self.history, self._focus)
+        if self._stance_characters:
+            self._follow_stances(world)
         self.habits.observe(self.beliefs.views(), world.frame)
         for view in self.beliefs.views():
             if view.state in (StateId.ATTACK, StateId.GRAB, StateId.DASH_GRAB):
@@ -1050,14 +1083,7 @@ class CpuController:
         self._own_air_jumps = self.characters[self.player].movement.air_jumps
         if target.invincible or (target.intangible and reading.track.locked == 0):
             return None
-        knowledge = self.knowledge[self.player]
-        # Run-ups and walk-ups are recorded from a standstill: from a run they go further.
-        still = me.grounded and me.vel.xy.length() <= config.CPU_STILL_SPEED
-        approaches = knowledge.approaches if still else ()
-        if not self.level.can(config.CPU_SKILL_RUN):
-            approaches = tuple(a for a in approaches if not a.name.startswith("run"))
-        extras = knowledge.extras if self.level.can(config.CPU_SKILL_EXTRAS) else ()
-        actions = chain(knowledge.actions, extras, approaches)
+        actions = self._options(self.knowledge[self.player], me)
         zones = crowd.danger_zones(self._seen().hazards)
 
         def allowed(action: Action, aim: Vec2) -> bool:
@@ -1072,6 +1098,12 @@ class CpuController:
             return not crowd.hit_during(me.pos, path, zones)
 
         found = intercept.search(reading, actions, allowed)
+        if self._switch_moves:
+            # A stance switch is a choice of its own, never an attack (decision D-087).
+            found = [c for c in found if c.action.move_id not in self._switch_moves]
+            changed = self._stance_change(reading, found, allowed)
+            if changed is not None:
+                return changed
         found = [replace(c, value=c.value + self._flavour(c, target.index)) for c in found]
         allies = self._allies(me)
         if allies:
@@ -1097,6 +1129,96 @@ class CpuController:
         found.sort(key=lambda c: -c.value)
         least = config.CPU_ACT_VALUE if reading.track.locked else config.CPU_FREE_ACT_VALUE
         return intercept.choose(found, self.level.temperature, self.rng.random(), least)
+
+    def _options(self, knowledge: CharacterKnowledge, me: FighterView) -> Iterable[Action]:
+        """Every action it may weigh from where it stands: the recorded ones, the extras
+        from ``CPU_SKILL_EXTRAS``, and run-ups and walk-ups from a standstill."""
+        # Run-ups and walk-ups are recorded from a standstill: from a run they go further.
+        still = me.grounded and me.vel.xy.length() <= config.CPU_STILL_SPEED
+        approaches = knowledge.approaches if still else ()
+        if not self.level.can(config.CPU_SKILL_RUN):
+            approaches = tuple(a for a in approaches if not a.name.startswith("run"))
+        extras = knowledge.extras if self.level.can(config.CPU_SKILL_EXTRAS) else ()
+        return chain(knowledge.actions, extras, approaches)
+
+    def _stance_change(
+        self,
+        reading: intercept.Reading,
+        found: Sequence[intercept.Candidate],
+        allowed: Callable[[Action, Vec2], bool],
+    ) -> intercept.Candidate | None:
+        """A switch to another stance, if one has served better lately (decision D-087;
+        see :mod:`isofightr.ai.stance`): from level ``CPU_SKILL_STANCES``, the stances are
+        weighed every ``CPU_STANCE_EVERY`` frames; a switch waits for nothing threatening
+        it and the target out of reach."""
+        character = self._stance_characters.get(self.player)
+        if character is None or not self.level.can(config.CPU_SKILL_STANCES):
+            return None
+        frame = self._seen().frame
+        me, target = reading.me, reading.target
+        current = self._stances[self.player]
+        if frame >= self._stance_look:
+            self._stance_look = frame + config.CPU_STANCE_EVERY
+            best = {current: stance.best_value(c.value for c in found)}
+            for other in range(len(character.stances)):
+                if other == current:
+                    continue
+                knowledge = knowledge_for(character, other)
+                options = intercept.search(
+                    replace(reading, mine=knowledge), self._options(knowledge, me), allowed
+                )
+                best[other] = stance.best_value(
+                    c.value for c in options if c.action.move_id not in self._switch_moves
+                )
+            kills = {s: self._finishes(character, s, me, target) for s in best}
+            self._stance_mind.weigh(best, kills)
+        if frame < self._stance_rest or reading.threat_frames:
+            return None
+        gap = (target.pos.xy - me.pos.xy).length()
+        if gap <= reading.theirs.strike_reach + config.CPU_STANCE_SLACK:
+            return None
+        speeds = {s: own.movement.run_speed for s, own in enumerate(character.stances)}
+        worth = self._stance_mind.worth_now(speeds)
+        wanted = stance.prefer(worth, current)
+        if wanted is None:
+            return None
+        action = stance.switch_to(character, self.knowledge[self.player], wanted, me.grounded)
+        if action is None:
+            return None
+        self._stance_rest = frame + config.CPU_STANCE_REST
+        gain = worth[wanted] - worth[current]
+        return intercept.Candidate(action, me.facing.world, action.move_start, 1.0, gain, hit=0.0)
+
+    def _finishes(
+        self, character: CharacterDef, which: int, me: FighterView, target: FighterView
+    ) -> bool:
+        """Whether a stance's strongest grounded move would KO the target where it stands,
+        sent away from the CPU (decision D-087; the forecast, without DI)."""
+        knowledge = knowledge_for(character, which)
+        strongest = max(
+            (
+                action
+                for action in knowledge.actions
+                if action.start is Start.GROUND
+                and action.strongest is not None
+                and action.move_id not in self._switch_moves
+            ),
+            key=lambda action: action.knockback_100,
+            default=None,
+        )
+        if strongest is None or strongest.strongest is None:
+            return False
+        away = target.pos.xy - me.pos.xy
+        heading = away.normalized() if away.length() > 0.0 else me.facing.world
+        percent = forecast.kill_percent(
+            self.live,
+            strongest.strongest,
+            heading,
+            target.pos,
+            self.characters[target.index],
+            target.grounded,
+        )
+        return percent is not None and target.damage >= percent
 
     def _erupt(self, reading: intercept.Reading) -> intercept.Candidate | None:
         """Setting off its own fields with a target standing in one (decision D-084): the
@@ -1128,6 +1250,38 @@ class CpuController:
         chance = 1.0
         value = (0.0 if shielding else shot.hitbox.damage + config.CPU_ERUPT_VALUE) * chance
         return intercept.Candidate(action, me.facing.world, frame, chance, value, hit=chance)
+
+    def _projectile_moves(self, index: int) -> frozenset[str]:
+        """The moves a player's knowledge says fire projectiles."""
+        return frozenset(
+            action.move_id
+            for action in self.knowledge[index].actions
+            if action.projectile and action.move_id
+        )
+
+    @staticmethod
+    def _every_movement(character: CharacterDef) -> list[MovementStats]:
+        """A character's movement in each of its stances (one without stances: its own)."""
+        if not character.stances:
+            return [character.movement]
+        return [stance.movement for stance in character.stances]
+
+    def _follow_stances(self, world: WorldView) -> None:
+        """Make each stance character's knowledge and stats those of the stance it stands in
+        (decision D-087): its own stance as it is, an opponent's as the CPU believes it (a
+        switch is noticed with the CPU's reaction time, like any change of state)."""
+        for index, character in self._stance_characters.items():
+            if index == self.player:
+                stance = world.fighters[index].stance
+            else:
+                stance = self.beliefs.of(index).stance
+            if stance == self._stances[index]:
+                continue
+            self._stances[index] = stance
+            self.knowledge[index] = knowledge_for(character, stance)
+            self.characters[index] = in_stance(character, stance)
+            self.gravity[index] = self.characters[index].movement.gravity
+            self._projectiles[index] = self._projectile_moves(index)
 
     def _field_layer(self) -> str | None:
         """The move that lays its fields (Ripple's Tide Pool, D-084): the first special
@@ -1251,8 +1405,12 @@ class CpuController:
     ) -> InputFrame:
         """Start the chosen action; remember a run-up so it can be called off."""
         action = choice.action
-        self.plan = Plan("attack", action.name)
-        self._last_attack = world.frame
+        if action.move_id in self._switch_moves:
+            # A change of stance (D-087) is no attack: its patience runs on.
+            self.plan = Plan("stance", action.name)
+        else:
+            self.plan = Plan("attack", action.name)
+            self._last_attack = world.frame
         self.own.used(action.move_id or action.name)
         self.queue.extend([NEUTRAL_INPUT] * self.level.hesitate)  # slow hands at low levels
         self._enqueue(frames_for(action.steps, self._jitter(choice.aim)))

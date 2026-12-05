@@ -551,6 +551,27 @@ CPU stops laying for ``CPU_LAY_REST`` frames: two Ripples threw Tide Pools at ea
 for whole matches, every bubble meeting the other's in the air (decision D-086)."""
 CPU_LAY_REST: Final[int] = 240
 """How long a CPU whose lays keep failing waits before laying again."""
+CPU_SKILL_STANCES: Final[int] = 3
+"""From this level a CPU changes stance on purpose (decision D-087); below it, it stays in
+its first stance (a stance switch is never weighed as an attack)."""
+CPU_STANCE_EVERY: Final[int] = 30
+"""How often (frames) a CPU in neutral weighs its other stances: a second search, so not on
+every decision."""
+CPU_STANCE_MARGIN: Final[float] = 4.0
+"""Another stance's remembered worth must beat the current one's by this much to switch."""
+CPU_STANCE_MEMORY: Final[float] = 0.3
+"""How much one weighing moves a stance's remembered worth (a running mean)."""
+CPU_STANCE_KO_VALUE: Final[float] = 20.0
+"""What a stance is worth more while its strongest move would KO the target (the search
+alone undervalues a slow finishing stance)."""
+CPU_STANCE_CHASE_WEIGHINGS: Final[int] = 4
+"""After this many weighings in a row with nothing in reach, the CPU chases the target."""
+CPU_STANCE_CHASE_VALUE: Final[float] = 20.0
+"""What its fastest stance is worth more while it chases."""
+CPU_STANCE_REST: Final[int] = 180
+"""After a switch the CPU keeps its stance at least this long (no flip-flopping)."""
+CPU_STANCE_SLACK: Final[float] = 0.5
+"""A switch only starts with the target this far beyond its strike reach."""
 CPU_ERUPT_SHARE: Final[float] = 0.6
 """A target counts as caught when its predicted place, plus this share of the doubt in it,
 is within the trigger's reach of a field on the frame the trigger's projectile appears."""

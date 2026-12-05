@@ -107,7 +107,8 @@ class Beliefs:
 
     @staticmethod
     def _compose(tracked: FighterView, seen: _Seen, frame: int, lag: int) -> FighterView:
-        """Smooth values as tracked, the doing as last noticed and run on to now.
+        """Smooth values as tracked, the doing as last noticed and run on to now (its stance
+        too: a switch is seen as the move that made it is noticed ending).
 
         Once the tracked snapshot shows the same state and move as the one noticed, its own
         frame count is the better one: a charging smash holds its frame still in the sim
@@ -137,6 +138,7 @@ class Beliefs:
             countering=doing.countering,
             reflecting=doing.reflecting,
             intangible_left=max(doing.intangible_left - elapsed, 0),
+            stance=doing.stance,
         )
 
     def of(self, index: int) -> FighterView:

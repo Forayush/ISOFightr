@@ -484,10 +484,14 @@ def arena() -> Stage:
 
 
 def _fresh(character: CharacterDef, airborne: bool) -> tuple[Match, Fighter]:
-    """A private match with the character standing in the middle (or at a jump's apex)."""
+    """A private match with the character standing in the middle (or at a jump's apex). A
+    stance view (:func:`in_stance`) is played as its character, standing in that stance."""
+    real, stance = _real(character)
     stage = arena()
-    match = Match.create(stage, [character], seed=0, rules=MatchRules(stocks=None))
+    match = Match.create(stage, [real], seed=0, rules=MatchRules(stocks=None))
     fighter = match.fighters[0]
+    if stance:
+        fighter.stance = stance
     middle = ARENA_SIZE / 2
     fighter.pos = Vec3(middle, middle, 0.0)
     fighter.facing = FACING
@@ -988,16 +992,57 @@ def _build(character: CharacterDef) -> CharacterKnowledge:
     )
 
 
-_CACHE: dict[str, tuple[CharacterDef, CharacterKnowledge]] = {}
+_STANCE_VIEWS: dict[tuple[str, int], tuple[CharacterDef, CharacterDef]] = {}
+"""(character id, stance) -> (the character, the character as it stands in that stance)."""
+_VIEWED: dict[int, tuple[CharacterDef, CharacterDef, int]] = {}
+"""id of a stance view -> (the view, its character, its stance)."""
 
 
-def knowledge_for(character: CharacterDef) -> CharacterKnowledge:
-    """Return (and cache) what a CPU knows about a character. Reloaded character data
-    (a new ``CharacterDef``) is recorded again."""
-    cached = _CACHE.get(character.id)
+def in_stance(character: CharacterDef, stance: int) -> CharacterDef:
+    """The character as it stands in ``stance`` (decision D-087): the same definition with
+    the stance's moveset, movement and body, for reading stats and move ids. The default
+    stance, and a character without stances, is the character itself. Never play a match
+    with a view: :func:`_fresh` plays its character in the stance instead."""
+    if stance == 0 or not character.stances:
+        return character
+    key = (character.id, stance)
+    cached = _STANCE_VIEWS.get(key)
+    if cached is not None and cached[0] is character:
+        return cached[1]
+    own = character.stances[stance]
+    view = replace(character, moveset=own.moveset, movement=own.movement, body=own.body)
+    _STANCE_VIEWS[key] = (character, view)
+    _VIEWED[id(view)] = (view, character, stance)
+    return view
+
+
+def _real(character: CharacterDef) -> tuple[CharacterDef, int]:
+    """The definition a stance view stands for and its stance (a character: itself, 0)."""
+    viewed = _VIEWED.get(id(character))
+    if viewed is not None and viewed[0] is character:
+        return viewed[1], viewed[2]
+    return character, 0
+
+
+_CACHE: dict[tuple[str, int], tuple[CharacterDef, CharacterKnowledge]] = {}
+
+
+def knowledge_for(character: CharacterDef, stance: int = 0) -> CharacterKnowledge:
+    """Return (and cache) what a CPU knows about a character, standing in ``stance``
+    (decision D-087: each stance is recorded on its own, its moves and its movement).
+    Reloaded character data (a new ``CharacterDef``) is recorded again."""
+    stance = stance if character.stances else 0
+    cached = _CACHE.get((character.id, stance))
     # The same data loaded twice (two players on one character) is the same knowledge.
     if cached is not None and (cached[0] is character or cached[0] == character):
         return cached[1]
-    built = _build(character)
-    _CACHE[character.id] = (character, built)
+    built = _build(in_stance(character, stance))
+    _CACHE[character.id, stance] = (character, built)
     return built
+
+
+def every_stance(character: CharacterDef) -> tuple[CharacterKnowledge, ...]:
+    """Record (and cache) what a CPU knows about a character in each of its stances, one
+    for a character without stances: done before a match, so a switch never records."""
+    count = max(len(character.stances), 1)
+    return tuple(knowledge_for(character, stance) for stance in range(count))

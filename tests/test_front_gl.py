@@ -643,9 +643,10 @@ def test_the_loading_screen_records_what_a_cpu_must_know(window: Any) -> None:
         step(window, 1)
     assert view.battle is not None
     fighters = view.battle.match.fighters
-    assert set(knowledge._CACHE) == {fighter.character.id for fighter in fighters}
+    # Cached by character and stance (D-087); characters without stances have one.
+    assert set(knowledge._CACHE) == {(fighter.character.id, 0) for fighter in fighters}
     for fighter in fighters:
-        cached = knowledge._CACHE[fighter.character.id][1]
+        cached = knowledge._CACHE[fighter.character.id, 0][1]
         assert knowledge.knowledge_for(fighter.character) is cached
 
 

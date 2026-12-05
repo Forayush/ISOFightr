@@ -90,6 +90,8 @@ class FighterView:
     """Static it has stored for a boosted special (decision D-083)."""
     speed_scale: float = 1.0
     """What a puddle under it does to its ground speed this tick (decision D-084)."""
+    stance: int = 0
+    """Which of its character's stances it stands in (decision D-087; 0 without stances)."""
 
     @property
     def free(self) -> bool:
@@ -228,6 +230,7 @@ def view_fighter(fighter: Fighter, stats: PlayerStats | None = None) -> FighterV
         stored_charge=fighter.stored_charge,
         static_charge=fighter.static_charge,
         speed_scale=fighter.speed_scale,
+        stance=fighter.stance,
         armored=attacking and move is not None and move.armor_threshold(frame) is not None,
         countering=attacking
         and move is not None
